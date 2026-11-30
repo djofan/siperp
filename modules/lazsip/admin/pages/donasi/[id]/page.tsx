@@ -38,6 +38,10 @@ export default async function CampaignDetailPage({
         </Link>
       </div>
 
+      <section aria-label="Rincian jumlah donatur" className="mb-5 grid gap-3 sm:grid-cols-3">
+        {[["Donatur offline",campaign.offlineDonorCount??0],["Donatur transaksi website",campaign.recordedDonorCount??0],["Total tampil di publik",campaign.donorCount]].map(([label,count])=><div key={String(label)} className="rounded-2xl bg-surface p-5"><p className="text-xs text-foreground/60">{label}</p><p className="mt-2 text-2xl font-bold text-foreground">{Number(count).toLocaleString("id-ID")}</p></div>)}
+      </section>
+
       <CampaignHistoryPanel
         campaignId={campaign.id}
         currentAmount={campaign.currentAmount}

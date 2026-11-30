@@ -18,6 +18,8 @@ interface CampaignFormValues {
   title: string;
   description: string;
   targetAmount: string;
+  offlineDonorCount: string;
+  recordedDonorCount: number;
   image: string;
   uniqueCode: string;
   isPinned: boolean;
@@ -36,6 +38,8 @@ export function CampaignForm({
   const [title, setTitle] = useState(initialValues?.title ?? "");
   const [description, setDescription] = useState(initialValues?.description ?? "");
   const [targetAmount, setTargetAmount] = useState(initialValues?.targetAmount === "0" ? "" : initialValues?.targetAmount ?? "");
+  const [offlineDonorCount, setOfflineDonorCount] = useState(initialValues?.offlineDonorCount ?? "");
+  const recordedDonorCount = initialValues?.recordedDonorCount ?? 0;
   const [image, setImage] = useState(initialValues?.image ?? "");
   const [uniqueCode, setUniqueCode] = useState(initialValues?.uniqueCode ?? "");
   const [isPinned, setIsPinned] = useState(initialValues?.isPinned ?? false);
@@ -71,7 +75,7 @@ export function CampaignForm({
     const response = await fetch(url, {
       method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, description, targetAmount: Number(targetAmount), image, uniqueCode: uniqueCode.trim() || null, isPinned, status, documentationPhotos }),
+      body: JSON.stringify({ title, description, offlineDonorCount: Number(offlineDonorCount), targetAmount: Number(targetAmount), image, uniqueCode: uniqueCode.trim() || null, isPinned, status, documentationPhotos }),
     }).catch(()=>null);
 
     if(!response){setError("Koneksi terputus. Isian tetap tersimpan, silakan coba lagi.");setIsSubmitting(false);return;}
@@ -175,6 +179,18 @@ export function CampaignForm({
                 <option value="active" className="bg-white text-lazsip-primary-900 dark:bg-[#16191a] dark:text-white">Aktif</option>
                 <option value="completed" className="bg-white text-lazsip-primary-900 dark:bg-[#16191a] dark:text-white">Selesai</option>
               </select>
+            </div>
+
+            <div className="rounded-2xl bg-lazsip-primary-50/60 p-4 dark:bg-white/5">
+              <label htmlFor="offline-donor-count" className="text-sm font-semibold text-lazsip-primary-900 dark:text-white">Jumlah donatur offline</label>
+              <RupiahNumberInput id="offline-donor-count" name="offlineDonorCount" min={0} max={2147483647} value={offlineDonorCount} onChange={event=>setOfflineDonorCount(event.target.value)} placeholder="0" className="mt-2 w-full rounded-full border border-lazsip-primary-200 bg-white px-4 py-2.5 text-sm dark:border-white/10 dark:bg-white/5 dark:text-white"/>
+              <p className="mt-2 text-xs leading-relaxed text-lazsip-primary-800/60 dark:text-white/55">Isi sesuai catatan donatur historis/offline yang belum tercatat per transaksi di website. Transaksi yang sudah masuk sistem, termasuk input manual, dihitung otomatis agar tidak dihitung dua kali.</p>
+              <dl className="mt-4 space-y-2 text-xs text-lazsip-primary-800 dark:text-white/75">
+                <div className="flex justify-between gap-3"><dt>Donatur offline</dt><dd>{formatNumericText(Number(offlineDonorCount)||0)}</dd></div>
+                <div className="flex justify-between gap-3"><dt>Donatur dari transaksi website</dt><dd>{formatNumericText(recordedDonorCount)}</dd></div>
+                <div className="flex justify-between gap-3 rounded-xl bg-white p-3 font-bold dark:bg-white/5"><dt>Total tampil di publik</dt><dd>{formatNumericText((Number(offlineDonorCount)||0)+recordedDonorCount)} donatur</dd></div>
+              </dl>
+              <p className="mt-3 text-xs text-lazsip-primary-800/60 dark:text-white/55">Total bertambah otomatis ketika donatur baru memiliki transaksi berstatus lunas. Orang yang berdonasi berulang dihitung satu kali.</p>
             </div>
 
             <div className="flex items-center justify-between rounded-2xl bg-lazsip-primary-50/60 p-4 dark:bg-white/5">

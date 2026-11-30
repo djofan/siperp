@@ -17756,6 +17756,15 @@
                     ],
                     "pattern": "^(?:[0-9]{2})?$",
                     "description": "Optional admin input. Missing create/null/blank disables suffix; omitted update preserves the code. Configured codes remain mandatory at checkout and cannot be disabled by donor input."
+                  },
+                  "offlineDonorCount": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 2147483647,
+                    "description": "Historical/offline donors not already recorded in website transactions. Optional; null resets to zero."
                   }
                 }
               }
@@ -17863,6 +17872,15 @@
                     ],
                     "pattern": "^(?:[0-9]{2})?$",
                     "description": "Optional admin input. Missing create/null/blank disables suffix; omitted update preserves the code. Configured codes remain mandatory at checkout and cannot be disabled by donor input."
+                  },
+                  "offlineDonorCount": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0,
+                    "maximum": 2147483647,
+                    "description": "Historical/offline donors not already recorded in website transactions. Optional; null resets to zero."
                   }
                 }
               }
@@ -18678,5 +18696,10 @@
     "message": "Indonesian field-specific explanation; no diagnostic suffix",
     "details": "Field keyed Indonesian messages with row number for nested arrays",
     "diagnostics": "diagnosticCode/requestId remain separate metadata and X-Request-ID; never interpolate them into form messages"
+  },
+  "x-lazsip-offline-donors": {
+    "input": "offlineDonorCount: optional integer 0..2147483647; default zero; omitted update preserves, null resets to zero",
+    "purpose": "Actual historical/offline donors not already represented by website transactions. Do not enter donors already recorded manually.",
+    "representation": "recordedDonorCount counts distinct donor IDs across paid legacy and current campaign transactions; donorCount = offlineDonorCount + recordedDonorCount. Pending payments excluded; repeat donor IDs counted once. Public displays combined total."
   }
 }

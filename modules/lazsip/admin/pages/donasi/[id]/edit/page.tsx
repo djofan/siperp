@@ -27,6 +27,8 @@ export default async function EditCampaignPage({
           title: campaign.title,
           description: campaign.description,
           targetAmount: String(campaign.targetAmount),
+          offlineDonorCount: String(campaign.offlineDonorCount ?? 0),
+          recordedDonorCount: campaign.recordedDonorCount ?? 0,
           image: campaign.image ?? "",
           documentationPhotos: campaign.documentationPhotos ?? [],
           uniqueCode: campaign.uniqueCode,

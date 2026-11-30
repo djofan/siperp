@@ -39,6 +39,7 @@ class CampaignController
         }
         $data = $request->validate([
             'title' => 'required|string|max:191', 'description' => 'required|string|max:1000000',
+            'offlineDonorCount' => 'sometimes|nullable|integer|min:0|max:2147483647',
             'targetAmount' => 'sometimes|nullable|integer|min:0|max:2147483647', 'image' => 'sometimes|nullable|string|max:191',
             'uniqueCode' => ['sometimes', 'nullable', 'string', 'regex:/^\d{2}$/D', Rule::unique('lazsip_campaigns', 'unique_code')->ignore($id)],
             'isPinned' => 'required|boolean', 'status' => 'required|in:active,completed',
@@ -51,6 +52,10 @@ class CampaignController
         ]);
         if (array_key_exists('targetAmount', $data)) {
             $data['targetAmount'] = $data['targetAmount'] ?? 0;
+        }
+
+        if (array_key_exists('offlineDonorCount', $data)) {
+            $data['offlineDonorCount'] = $data['offlineDonorCount'] ?? 0;
         }
 
         return $data;

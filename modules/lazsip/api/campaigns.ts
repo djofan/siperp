@@ -1,6 +1,6 @@
 import { apiRequest, apiCollection, ApiError } from "@/lib/api";
 import type { LazsipCampaign } from "@/contracts/modules/lazsip";
-export type CampaignView = LazsipCampaign & { donorCount: number };
+export type CampaignView = LazsipCampaign & { donorCount: number; recordedDonorCount?: number };
 export interface CampaignHistoryEntry {
   id: string;
   kind: "donasi" | "penyesuaian";

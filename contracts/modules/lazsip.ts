@@ -70,6 +70,7 @@ export interface DocumentationPhoto {
 export type CampaignDocumentationPhoto = DocumentationPhoto;
 
 export interface LazsipCampaign {
+  offlineDonorCount?: number;
   id: string;
   title: string;
   description: string;
