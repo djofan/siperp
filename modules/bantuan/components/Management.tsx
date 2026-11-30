@@ -2,7 +2,7 @@
 import { formatNumericText } from "@/lib/number-format";
 
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { bantuanRoles, bantuanActionLabels } from "@/contracts/modules/bantuan";
 import type { BantuanSettings, BantuanStaff, BantuanViewer } from "@/contracts/modules/bantuan";
 import { day, request } from "../api/client";
@@ -12,10 +12,13 @@ import { PageGuide } from "./PageGuide";
 import { LoadingState } from "./LoadingState";
 import ft from "./ListTools.module.css";
 import mf from "./ManagementForm.module.css";
+import { Eye, EyeOff } from "lucide-react";
 import { ResetOperationalPassword } from "@/components/admin-shell/ResetOperationalPassword";
 
 export function Management({ tab,viewer,staff,reload,loading=false }: {tab:string;viewer:BantuanViewer;staff:BantuanStaff[];reload:()=>void;loading?:boolean}) {
   const mutationLock=useRef(false);
+  const passwordId=useId();
+  const [showPassword,setShowPassword]=useState(false);
   const [phone,setPhone]=useState("");
   const [deleting,setDeleting]=useState<BantuanStaff|null>(null);
   const [error,setError]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false);
@@ -29,7 +32,7 @@ export function Management({ tab,viewer,staff,reload,loading=false }: {tab:strin
   const permitted=(viewer.roles??[viewer.role]).includes("admin")||tab==="audit"&&(viewer.roles??[viewer.role]).includes("chair");
   useEffect(()=>{if(!permitted||tab!=="audit")return;let live=true;const controller=new AbortController(),params=new URLSearchParams({page:String(page),...auditFilters});request<{data:typeof events;last_page:number;total:number}>(`audit?${params}`,{signal:controller.signal},false).then(v=>{if(live){setEvents(v.data);setLast(v.last_page);setAuditTotal(v.total);setAuditPage(auditKey);}}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;controller.abort();};},[tab,page,auditFilters,auditKey,permitted]);
   if(!permitted)return <div className={s.empty}><h2>Akses terbatas</h2><p>Menu ini tidak tersedia untuk peran Anda.</p></div>;
-  function open(person:BantuanStaff|"new"){setEditing(person);setPhone(person==="new"?"":person.phone??"");setRoles(person==="new"?["call_center"]:person.roles??[person.role]);setBypass(person==="new"?false:!!person.canBypass);setError("");setNotice("");}
+  function open(person:BantuanStaff|"new"){setShowPassword(false);setEditing(person);setPhone(person==="new"?"":person.phone??"");setRoles(person==="new"?["call_center"]:person.roles??[person.role]);setBypass(person==="new"?false:!!person.canBypass);setError("");setNotice("");}
   async function saveStaff(e:FormEvent<HTMLFormElement>){e.preventDefault();if(mutationLock.current)return;mutationLock.current=true;setBusy(true);setError("");const values=Object.fromEntries(new FormData(e.currentTarget));try{const result=await request<{id?:string;code?:string}>(editing==="new"?"staff":`staff/${(editing as BantuanStaff).id}`,{method:editing==="new"?"POST":"PUT",body:JSON.stringify({...values,roles,canBypass:bypass,whatsappEnabled:values.whatsappEnabled==="on",active:values.active!=="false",...(values.password?{}:{password:null})})});setEditing(null);setNotice(result.code?`Akun berhasil dibuat. Kode login: ${result.code}. Bagikan kode ini dan password kepada pemilik akun.`:"Data tim berhasil disimpan.");reload();}catch(err){setError(err instanceof Error?err.message:"Gagal menyimpan akun.");}finally{mutationLock.current=false;setBusy(false);}}
   async function deleteStaff(){
     if(!deleting||mutationLock.current)return;
@@ -52,7 +55,7 @@ export function Management({ tab,viewer,staff,reload,loading=false }: {tab:strin
             {editing==="new"?<p>Kode login dibuat otomatis setelah akun disimpan.</p>:<div className={mf.code}><span>Kode login</span><strong>{editing.code??"—"}</strong></div>}
             <div className={mf.fields}>
               <label className={mf.field}><span>Nama lengkap *</span><input className={s.input} name="name" required maxLength={191} placeholder="Nama anggota tim" defaultValue={editing==="new"?"":editing.name} readOnly={editing!=="new"&&editing.canEditIdentity===false}/></label>
-              <label className={mf.field}><span>{editing==="new"?"Password *":"Password baru"}{editing!=="new"&&<small>Opsional</small>}{(editing==="new") && <span aria-hidden="true" className="ml-1 text-red-600 dark:text-red-400">*</span>}</span><input className={s.input} name="password" disabled={editing!=="new"&&editing.canEditIdentity===false} type="password" autoComplete="new-password" placeholder={editing==="new"?"Minimal 12 karakter":"Kosongkan jika tidak diubah"} required={editing==="new"} minLength={12} maxLength={72}/><small>Gunakan kode akun dan password ini untuk masuk.</small></label>
+              <label className={mf.field}><span>{editing==="new"?"Password":"Password baru"}{editing!=="new"&&<small>Opsional</small>}{(editing==="new") && <span aria-hidden="true" className="ml-1 text-red-600 dark:text-red-400">*</span>}</span><div className={mf.passwordControl}><input id={passwordId} className={s.input} name="password" disabled={editing!=="new"&&editing.canEditIdentity===false} type={showPassword?"text":"password"} autoComplete="new-password" placeholder={editing==="new"?"Minimal 12 karakter":"Kosongkan jika tidak diubah"} required={editing==="new"} minLength={12} maxLength={72}/><button type="button" disabled={editing!=="new"&&editing.canEditIdentity===false} aria-label={showPassword?"Sembunyikan password":"Tampilkan password"} aria-pressed={showPassword} aria-controls={passwordId} onClick={()=>setShowPassword(value=>!value)}>{showPassword?<EyeOff size={18} aria-hidden="true"/>:<Eye size={18} aria-hidden="true"/>}</button></div><small>Gunakan kode akun dan password ini untuk masuk.</small></label>
             </div>
             {editing!=="new"&&editing.canEditIdentity===false&&<p>Nama dan password akun lintas modul hanya dapat diubah superadmin. Peran dan izin Bantuan tetap bisa diedit.</p>}
           </section>
