@@ -10,6 +10,7 @@ import { AdminEmptyState } from "@/modules/lazsip/components/admin/AdminEmptySta
 import { AdminBadge } from "@/modules/lazsip/components/admin/AdminBadge";
 import { usePagination, AdminPaginationBar } from "@/modules/lazsip/components/admin/AdminPagination";
 import { panelClasses } from "@/components/ui/panel";
+import { buildTransactionWorkbook, TRANSACTION_STATUS_LABELS } from "./transaction-workbook";
 
 export interface TransactionRow {
   id: string;
@@ -28,7 +29,7 @@ export interface TransactionRow {
 const formatRupiah = (value: number) => `Rp${value.toLocaleString("id-ID")}`;
 const formatDateTime = (date: Date) => new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(date);
 
-const STATUS_LABEL: Record<string, string> = { pending: "Pending", paid: "Lunas", failed: "Gagal", escrow: "Sudah dibayar · Escrow" };
+const STATUS_LABEL = TRANSACTION_STATUS_LABELS;
 const STATUS_TONE: Record<string, "neutral" | "secondary" | "danger"> = { pending: "neutral", paid: "secondary", failed: "danger", escrow: "neutral" };
 
 const TYPE_OPTIONS = [
@@ -45,18 +46,10 @@ const STATUS_OPTIONS = [
   { value: "failed", label: "Failed" },
 ];
 
-function toCsv(rows: TransactionRow[]) {
-  const header = ["Kode Pembayaran", "Jenis", "Donatur", "Nominal", "Metode", "Waktu", "Status"];
-  const lines = rows.map((row) =>
-    [row.trackingCode, row.type, row.donorName, row.amount, row.paymentMethod, row.createdAt.toISOString(), row.status]
-      .map((field) => `"${String(field).replace(/"/g, '""')}"`)
-      .join(",")
-  );
-  return [header.join(","), ...lines].join("\n");
-}
-
 export function TransactionTable({ rows, showTypeFilter = true, storageKey = "transaction" }: { rows: TransactionRow[]; showTypeFilter?: boolean; storageKey?: string }) {
   const [search, setSearch] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useAdminFilter(`${storageKey}:typeFilter`, TYPE_OPTIONS);
   const [statusFilter, setStatusFilter] = useAdminFilter(`${storageKey}:statusFilter`, STATUS_OPTIONS);
   const [dateFrom, setDateFrom] = useAdminDateFilter(`${storageKey}:dateFrom`);
@@ -92,15 +85,29 @@ export function TransactionTable({ rows, showTypeFilter = true, storageKey = "tr
 
   const { paginated, page, pageCount, enabled, setEnabled, setPage, startIndex } = usePagination(filtered, storageKey);
 
-  function handleExport() {
-    const csv = toCsv(filtered);
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `transaksi-lazsip-${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+  async function handleExport() {
+    if (exporting || filtered.length === 0) return;
+    setExporting(true);
+    setExportError(null);
+    try {
+      const buffer = await buildTransactionWorkbook(filtered);
+      const blob = new Blob([new Uint8Array(buffer)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `transaksi-lazsip-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      try {
+        document.body.appendChild(link);
+        link.click();
+      } finally {
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch {
+      setExportError("Unduhan Excel belum berhasil. Silakan coba lagi.");
+    } finally {
+      setExporting(false);
+    }
   }
 
   if (rows.length === 0) {
@@ -126,14 +133,18 @@ export function TransactionTable({ rows, showTypeFilter = true, storageKey = "tr
         <button
           type="button"
           onClick={handleExport}
-          className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-lazsip-primary-900 px-4 text-xs font-semibold text-white transition-colors hover:bg-lazsip-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lazsip-primary-500 dark:bg-lazsip-primary-700 dark:hover:bg-lazsip-primary-600"
+          disabled={exporting || filtered.length === 0}
+          aria-busy={exporting}
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-lazsip-primary-900 px-4 text-xs font-semibold text-white transition-colors hover:bg-lazsip-primary-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lazsip-primary-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-lazsip-primary-700 dark:hover:bg-lazsip-primary-600"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-4 w-4">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
           </svg>
-          Export CSV
+          {exporting ? "Menyiapkan Excel…" : "Export Excel"}
         </button>
       </div>
+
+      {exportError && <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-300">{exportError}</p>}
 
       {filtered.length === 0 ? (
         <AdminEmptyState message="Tidak ada transaksi yang cocok dengan filter." />
