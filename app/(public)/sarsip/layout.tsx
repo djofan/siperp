@@ -1,2 +1,3 @@
 export { default } from "@/modules/sarsip/pages/layout";
+export const metadata = { icons: { icon: "/sarsip-logo.png", shortcut: "/sarsip-logo.png", apple: "/sarsip-logo.png" } };
 

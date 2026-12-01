@@ -19,6 +19,7 @@ const geistMono = localFont({
 export const metadata: Metadata = {
   title: "Platform SIP",
   description: "Platform digital terpadu Solidaritas Insan Peduli",
+  icons: { icon: "/sip-logo.png", shortcut: "/sip-logo.png", apple: "/sip-logo.png" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
