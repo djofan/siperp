@@ -1,7 +1,7 @@
 import { getSiteContent } from "@/modules/lazsip/api/siteContent";
 import { getLazsipStatistics } from "@/modules/lazsip/api/statistics";
 import { LAZSIP_SITE_CONTENT_DEFAULTS } from "@/modules/lazsip/api/siteContentDefaults";
-import { formatNumber } from "@/modules/lazsip/components/format";
+import { formatStatisticCount } from "@/modules/lazsip/components/format";
 import { SectionHeading } from "@/modules/lazsip/components/ui/SectionHeading";
 import { StatCounter } from "@/modules/lazsip/components/ui/StatCounter";
 
@@ -29,8 +29,8 @@ export async function TentangSection() {
     return value?.trim() && Number.isSafeInteger(number) && number >= 0 ? number : fallback;
   };
   const foundedYear = manualNumber(tentang?.foundedYear, Number(LAZSIP_SITE_CONTENT_DEFAULTS.tentang.foundedYear));
-  const totalMitra = manualNumber(tentang?.totalMitra, statistics.totalMitra);
-  const totalVerifikator = Number(tentang?.totalVerifikator ?? LAZSIP_SITE_CONTENT_DEFAULTS.tentang.totalVerifikator) || 0;
+  const totalMitra = formatStatisticCount(tentang?.totalMitra, statistics.totalMitra);
+  const totalVerifikator = formatStatisticCount(tentang?.totalVerifikator, Number(LAZSIP_SITE_CONTENT_DEFAULTS.tentang.totalVerifikator) || 0);
 
   const wilayahCakupan = Array.from(new Set((tentang?.wilayahCakupan ?? "")
     .split(/\r?\n/).map((wilayah) => wilayah.trim()).filter(Boolean)));
@@ -62,13 +62,13 @@ export async function TentangSection() {
           <StatCounter icon="calendar" value={`${foundedYear}`} label="Berdiri sejak" className="flex flex-auto flex-col justify-center border border-lazsip-primary-100" />
           <StatCounter
             icon="donors"
-            value={formatNumber(totalVerifikator)}
+            value={totalVerifikator}
             label="Verifikator lapangan terlatih"
             className="flex flex-auto flex-col justify-center border border-lazsip-primary-100"
           />
           <StatCounter
             icon="beneficiaries"
-            value={formatNumber(totalMitra)}
+            value={totalMitra}
             label="Mitra kerja sama"
             className="flex flex-auto flex-col justify-center border border-lazsip-primary-100"
           />
