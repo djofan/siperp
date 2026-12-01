@@ -12,7 +12,6 @@ const dependencies = {
   '@/modules/lazsip/api/siteContent': { getSiteContent: async () => ({ totalDana: '999999', totalMitra: '999', totalVerifikator: '999' }) },
   '@/modules/lazsip/api/siteContentDefaults': { LAZSIP_SITE_CONTENT_DEFAULTS: { hero: {}, tentang: {}, legalitas: {}, kontak: {}, zakatFitrah: {} } },
   '@/modules/lazsip/api/beneficiaries': { listDistinctVerifierAreas: async () => [] },
-  '@/modules/lazsip/components/format': { formatNumber: String, formatRupiah: String },
   '@/modules/lazsip/components/ui/StatCounter': { StatCounter: 'StatCounter' },
   '@/modules/lazsip/components/siteConfig': { lazsipSiteConfig: { foundedYear: 2015 } },
   '@/modules/lazsip/components/admin/KontenUmumTabs': { KontenUmumTabs: 'KontenUmumTabs' },
@@ -33,6 +32,7 @@ function find(node, type) {
   return [...(node.type === type ? [node.props] : []), ...find(node.props?.children, type)];
 }
 
+dependencies['@/modules/lazsip/components/format'] = load('modules/lazsip/components/format.ts');
 dependencies['@/modules/lazsip/api/siteContentDefaults'] = load('modules/lazsip/api/siteContentDefaults.ts');
 
 test('public service cards replace financial counters and about counters respect manual content', async () => {
@@ -51,6 +51,18 @@ test('general content exposes manual about counters and coverage without changin
   for (const key of ["totalDana", "totalDonatur", "totalPenerima"]) assert.equal(fieldKeys.includes(key), false);
   for (const key of ["foundedYear", "totalVerifikator", "totalMitra", "wilayahTitle", "wilayahCakupan"]) assert.equal(fieldKeys.includes(key), true);
   assert.equal(sections.find(section => section.sectionKey === 'tentang').fields.some(field => field.key === 'totalVerifikator'), true);
+});
+
+test('about counters preserve grouped values and plus suffixes with safe fallbacks', async () => {
+  const original = dependencies['@/modules/lazsip/api/siteContent'].getSiteContent;
+  try {
+    dependencies['@/modules/lazsip/api/siteContent'].getSiteContent = async () => ({ totalMitra: '1.250+', totalVerifikator: '2500' });
+    const about = await load('modules/lazsip/components/sections/TentangSection.tsx').TentangSection();
+    assert.deepEqual(find(about, 'StatCounter').map(stat => stat.value), ['2015', '2.500', '1.250+']);
+    const format = dependencies['@/modules/lazsip/components/format'].formatStatisticCount;
+    for (const invalid of [undefined, '', '-1', '1.5', '<script>', '9007199254740992']) assert.equal(format(invalid, 7), '7');
+    assert.equal(format('0', 7), '0');
+  } finally { dependencies['@/modules/lazsip/api/siteContent'].getSiteContent = original; }
 });
 
 test('admin service content controls visibility, text and safe destinations', async () => {
