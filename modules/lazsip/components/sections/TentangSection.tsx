@@ -56,21 +56,20 @@ export async function TentangSection() {
       />
 
       <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:gap-10">
-        {/* Dua kolom sama tinggi; kartu di tiap kolom ikut memanjang (flex-auto) supaya
-            ujung atas & bawah kiri-kanan sejajar, tidak ada sisi yang lebih panjang. */}
+        {/* Kartu statistik berbagi tinggi yang sama dan kedua kolom sejajar. */}
         <div className="flex flex-col gap-5">
-          <StatCounter icon="calendar" value={`${foundedYear}`} label="Berdiri sejak" className="flex flex-auto flex-col justify-center border border-lazsip-primary-100" />
+          <StatCounter icon="calendar" value={`${foundedYear}`} label="Berdiri sejak" className="flex flex-1 flex-col items-center justify-center text-center border border-lazsip-primary-100" />
           <StatCounter
             icon="donors"
             value={totalVerifikator}
             label="Verifikator lapangan terlatih"
-            className="flex flex-auto flex-col justify-center border border-lazsip-primary-100"
+            className="flex flex-1 flex-col items-center justify-center text-center border border-lazsip-primary-100"
           />
           <StatCounter
             icon="beneficiaries"
             value={totalMitra}
             label="Mitra kerja sama"
-            className="flex flex-auto flex-col justify-center border border-lazsip-primary-100"
+            className="flex flex-1 flex-col items-center justify-center text-center border border-lazsip-primary-100"
           />
         </div>
 
