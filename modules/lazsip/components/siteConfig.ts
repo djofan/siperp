@@ -6,6 +6,7 @@ export const lazsipSiteConfig = {
     { label: "Tentang", href: "#tentang" },
     { label: "Kalkulator Zakat", href: "#kalkulator-zakat" },
     { label: "Berita", href: "#berita" },
+    { label: "Artikel", href: "#artikel" },
     { label: "Donasi", href: "#donasi" },
     { label: "Program", href: "#program" },
     { label: "Penyaluran", href: "#penyaluran" },
