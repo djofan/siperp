@@ -55,7 +55,10 @@ test('app worker isolates caches and never caches private content',async()=>{
 });
 
 test('Academy aliases use path-only rewrites behind TLS and preserve static app assets',async()=>{
- const config=moduleAt('next.config.ts').default;
+ const config=moduleAt('next.config.ts',id=>{
+  assert.equal(id,'./lib/security-headers');
+  return moduleAt('lib/security-headers.ts');
+ }).default;
  const routes=await config.rewrites();
  const aliases=routes.afterFiles.filter(route=>route.source.startsWith('/academy-app'));
  assert.deepEqual(JSON.parse(JSON.stringify(aliases)),[

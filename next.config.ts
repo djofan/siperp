@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./lib/security-headers";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   experimental: {
     serverActions: { bodySizeLimit: "51mb" },
     // Allow Laravel's bounded iPaymu reconciliation (up to 240s) to complete.
@@ -8,6 +10,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      { source: "/:path*", headers: securityHeaders(process.env.NODE_ENV === "production") },
       {source:"/academy-app/:path*",headers:[{key:"Cache-Control",value:"no-store, private"},{key:"X-Robots-Tag",value:"noindex, nofollow"},{key:"Referrer-Policy",value:"same-origin"}]},
       {source:"/academy/sw.js",headers:[{key:"Cache-Control",value:"no-cache, no-store, must-revalidate"},{key:"Service-Worker-Allowed",value:"/academy/"}]},
       {source:"/academy/:path*",headers:[{key:"Cache-Control",value:"no-store, private"}]},

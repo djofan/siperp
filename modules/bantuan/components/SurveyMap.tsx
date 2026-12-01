@@ -93,7 +93,7 @@ function SurveyMapContent({ row, address, editable = false, initiallyExpanded = 
     const timeout = window.setTimeout(() => { if (!disposed) setMapState("error"); }, 20000);
     async function start() {
       try {
-        const { Map } = await import("maplibre-gl");
+        const { Map } = await import("@/lib/maplibre");
         if (disposed || !container.current) return;
         map = new Map({
           container: container.current,
@@ -156,7 +156,7 @@ function SurveyMapContent({ row, address, editable = false, initiallyExpanded = 
     if (!map || mapState !== "ready") return;
     let disposed = false;
     const markers: { remove: () => void }[] = [];
-    void import("maplibre-gl").then(({ Marker }) => {
+    void import("@/lib/maplibre").then(({ Marker }) => {
       if (disposed) return;
       const points = [
         ...(origin ? [{ point: origin, endpoint: "origin", label: "Anda berangkat" }] : []),

@@ -28,7 +28,7 @@ export function SpreadMap({ points }: { points: MapPoint[] }) {
     let disposed = false;
     let map: import("maplibre-gl").Map | null = null;
     (async () => {
-      const maplibregl = (await import("maplibre-gl")).default;
+      const maplibregl = await import("@/lib/maplibre");
       if (disposed || !container.current) return;
       map = new maplibregl.Map({
         container: container.current,

@@ -93,6 +93,38 @@ Test backend menggunakan SQLite `:memory:` dan tidak mengakses database lokal/pr
 PostCSS Turbopack pada lingkungan Windows lokal tanpa mengubah routing atau kontrak
 aplikasi. Untuk diagnosis Turbopack secara terpisah, gunakan `npx next build --turbopack`.
 
+Header keamanan browser berlaku pada halaman publik, ruang kerja modul, dan PWA
+melalui `next.config.ts`. CSP membatasi penyematan ke origin sendiri, URL dasar,
+tujuan form, dan konten plugin; ini belum merupakan CSP skrip berbasis nonce.
+Pratinjau PDF dari origin sendiri, video materi eksternal, peta, dan audio tetap
+mengikuti sumber yang sudah digunakan aplikasi. HSTS satu tahun hanya dikirim
+pada build produksi, tanpa `includeSubDomains` atau preload. Aturan cache dan
+scope service worker PWA tetap berlaku. Proxy yang melewati Next.js perlu
+mempertahankan perlindungan respons backend, khususnya CSP sandbox file privat.
+
+Audit dependency dijalankan tanpa mengubah paket secara otomatis:
+
+```bash
+npm audit
+cd api && composer audit --locked
+```
+
+Gunakan lockfile saat instalasi (`npm ci`, `composer install`); jangan memakai
+`npm audit fix --force`, karena saran otomatis dapat menurunkan versi library
+atau mengubah API yang dipakai modul. Pembaruan keamanan harus lulus tes modul,
+typecheck, dan build sebelum deployment. Audit bersih bukan pengganti pengujian
+otorisasi antarperan dan pemeriksaan konfigurasi VPS.
+
+Override npm dibatasi pada gRPC milik Firestore (patch sertifikat/pesan error)
+dan UUID milik ExcelJS. ExcelJS hanya memakai `v4()` tanpa buffer; UUID seri 11
+tetap menyediakan ekspor CommonJS/browser yang kompatibel, sekaligus menutup
+advisory buffer. Pertahankan uji ekspor XLSX dan push PWA saat override diperbarui;
+hapus override ketika dependency induk sudah menyertakan versi aman.
+
+Peta Tanwir, Ojol, dan Bantuan memuat MapLibre melalui `lib/maplibre.ts`.
+Worker MapLibre 6 diterbitkan oleh bundler sebagai aset dari origin sendiri;
+jangan kembali memakai URL worker yang ditebak relatif terhadap chunk aplikasi.
+
 ## Data runtime
 
 Upload Laravel berada di `api/storage/app/private` dan `api/storage/app/public/uploads`. Backup terenkripsi berada di `api/storage/app/backups`. Folder upload dan backup lama di root sudah disalin ke lokasi tersebut untuk kompatibilitas data yang ada.
