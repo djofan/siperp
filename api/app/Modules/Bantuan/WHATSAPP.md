@@ -53,9 +53,13 @@ without creating WhatsApp tasks. Internal reason text is never sent to Fonnte.
 The worker rechecks active user, active module membership, current roles,
 WhatsApp opt-in, decryptable phone, application stage, notification existence,
 and verifier/distributor ownership immediately before sending. Admin visibility
-alone does not create an operational WhatsApp task. Messages contain only the
-application number, a fixed task label, and the authenticated application link;
-the arbitrary Journal message is not stored or sent.
+alone does not create an operational WhatsApp task. The current message greets
+the assigned staff member with “Assalamu'alaikum, Akh”, includes the application
+number/name, program, fixed task label and a bounded problem summary, and closes
+with the SIPERP admin login link and “Jazakallah khairon”. Only a survey task sent
+to its currently assigned verifier includes the applicant phone and survey address
+or map link. Other task stages omit these survey contact fields. NIK, documents,
+and arbitrary Journal reason text are not part of this message.
 
 The API receives a raw Authorization token, normalized Indonesian target,
 `countryCode=0`, and message. A boolean `status: true` means Fonnte accepted the

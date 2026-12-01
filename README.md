@@ -89,6 +89,10 @@ cd api && composer lint
 
 Test backend menggunakan SQLite `:memory:` dan tidak mengakses database lokal/produksi.
 
+`npm run build` memakai Webpack secara eksplisit. Ini menghindari kegagalan worker
+PostCSS Turbopack pada lingkungan Windows lokal tanpa mengubah routing atau kontrak
+aplikasi. Untuk diagnosis Turbopack secara terpisah, gunakan `npx next build --turbopack`.
+
 ## Data runtime
 
 Upload Laravel berada di `api/storage/app/private` dan `api/storage/app/public/uploads`. Backup terenkripsi berada di `api/storage/app/backups`. Folder upload dan backup lama di root sudah disalin ke lokasi tersebut untuk kompatibilitas data yang ada.
