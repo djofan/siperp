@@ -1,8 +1,19 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { checkRecord, routing, nextPort, transition, planHash, checkPlan, retireAllowed, cleanupCandidates } = require('../ops/releases/routine.cjs');
+const { checkRecord, routing, nextPort, transition, planHash, checkPlan, retireAllowed, cleanupCandidates, frontendEnvironment } = require('../ops/releases/routine.cjs');
 const { handoverConfig } = require('../ops/releases/runtime.cjs');
 const base = '/var/www/siperp-deploy/releases';
+test('release config persists explicit SEO settings while excluding credentials and private runtime flags', () => {
+  const env = frontendEnvironment({NEXT_PUBLIC_SITE_URL:'https://old.example.test',SITE_URL:'https://erp.lazsip.or.id',SEO_INDEXING_ENABLED:'false',GOOGLE_SITE_VERIFICATION:'public-token',DB_PASSWORD:'private'},
+    {NEXT_PUBLIC_SITE_URL:'https://erp.lazsip.or.id',SEO_INDEXING_ENABLED:'true',BING_SITE_VERIFICATION:'public-bing',APP_KEY:'private',LARAVEL_API_URL:'https://wrong.example.test',NODE_ENV:'development'});
+  assert.equal(env.NODE_ENV,'production');
+  assert.equal(env.NEXT_PUBLIC_SITE_URL,'https://erp.lazsip.or.id');
+  assert.equal(env.SITE_URL,'https://erp.lazsip.or.id');
+  assert.equal(env.SEO_INDEXING_ENABLED,'true');
+  assert.equal(env.GOOGLE_SITE_VERIFICATION,'public-token');
+  assert.equal(env.BING_SITE_VERIFICATION,'public-bing');
+  assert.equal(env.DB_PASSWORD,undefined);assert.equal(env.APP_KEY,undefined);assert.equal(env.LARAVEL_API_URL,undefined);
+});
 function record(number, phase = 'ready') {
   const commit = String(number).repeat(40), id = `2026111212000${number}-${commit.slice(0, 12)}`;
   return { id, commit, path: `${base}/${id}`, webPort: 3101 + number, apiPort: 8101 + number,

@@ -26,7 +26,8 @@ Autentikasi tetap menjadi pengaman data, bukan robots.txt.
    **sebelum build**. `SITE_URL` menjadi fallback server; hindari nilai yang berbeda.
    `LARAVEL_API_URL` tetap alamat backend internal yang diakhiri `/api/v1`.
 3. Production: `SEO_INDEXING_ENABLED=true`. Staging: `SEO_INDEXING_ENABLED=false`;
-   Vercel preview otomatis noindex. Pastikan staging tidak mengarahkan canonical ke staging.
+   flag kosong atau tidak dikenal juga noindex. Vercel preview otomatis noindex.
+   Pastikan staging tetap memakai domain canonical produksi.
 4. Opsional: `GOOGLE_SITE_VERIFICATION` / `BING_SITE_VERIFICATION` berisi token verifikasi
    yang diberikan masing-masing layanan. Jangan mengisi token contoh.
 5. Build dan restart Next.js; pastikan domain HTTPS, pengalihan host dan sertifikat benar.
@@ -34,6 +35,36 @@ Autentikasi tetap menjadi pengaman data, bukan robots.txt.
 6. Verifikasi kepemilikan domain di Google Search Console dan Bing Webmaster Tools,
    kirim `https://erp.lazsip.or.id/sitemap.xml`, lalu gunakan URL Inspection untuk halaman
    LAZSIP, zakat, donasi dan artikel. Langkah ini memerlukan akses pemilik situs.
+
+### Rilis dengan helper VPS
+
+Helper di `/usr/local/lib/siperp-release` harus memakai versi terbaru dari
+`ops/releases/routine.cjs` dan `runtime.cjs`. Helper lama hanya mempertahankan
+`NEXT_PUBLIC_*` sehingga flag SEO server dapat hilang saat proses berganti rilis.
+Perbarui helper mengikuti `ops/releases/ROUTINE.md` sebelum prepare/update, lalu
+berikan nilai ini pada proses update (jangan hanya pada terminal build terpisah):
+
+```bash
+NEXT_PUBLIC_SITE_URL=https://erp.lazsip.or.id \
+SITE_URL=https://erp.lazsip.or.id \
+SEO_INDEXING_ENABLED=true \
+bash /usr/local/lib/siperp-release/release.sh update
+```
+
+Helper mempertahankan empat variabel server SEO yang disebut di atas beserta
+`NEXT_PUBLIC_*` dalam konfigurasi kandidat untuk build dan proses Next.js, serta
+rilis berikutnya. Kredensial Laravel, database, pembayaran, dan flag privat tetap
+tidak disalin. Token Google/Bing hanya diisi jika sudah diberikan pemilik situs.
+SEO tidak memerlukan perubahan database atau pengaktifan modul yang nonaktif.
+
+API mengirim `X-Robots-Tag` melalui middleware Laravel agar tetap berlaku jika
+Nginx/proxy melayani backend langsung. Header tidak mengubah autentikasi, cache
+privat atau sandbox dokumen. URL sitemap memakai canonical yang sama dengan
+metadata, membuang query/referral/hash, dan menolak URL privat, preview, serta
+domain lain. Ukuran halaman dinamis menyisakan ruang untuk halaman statis agar
+setiap sitemap anak maksimal 1.000 URL. Saat indeks dinonaktifkan, sitemap index
+kosong dan anak 404 tanpa membaca API; kegagalan backend saat indeks aktif
+dikembalikan sebagai 503 sementara, bukan sitemap kosong yang tampak berhasil.
 
 ## Konten dan pemantauan
 
@@ -45,17 +76,20 @@ Pantau indexing, halaman gagal, Core Web Vitals, impressions dan query di Search
 SEO tidak menjamin semua keyword atau peringkat pertama; Google menentukan perayapan,
 pengindeksan dan peringkat. Perubahan lokal belum berarti VPS sudah diperbarui atau diindeks.
 
-## Hasil verifikasi lokal 2 Desember 2026
+## Verifikasi lokal 2 Desember 2026
 
-- 38 halaman statis modul aktif: HTTP 200, title, description, canonical dan index/follow valid.
-- 5 sampel detail berita/program/campaign: metadata dan canonical tanpa query referral valid.
-- Sitemap index dan sitemap anak: HTTP 200, XML, domain canonical benar; 47 URL konten dinamis.
-- Academy sedang nonaktif pada database lokal: sekarang HTTP 404, tidak masuk sitemap.
-- 14 tes frontend terkait SEO/security/PWA dan 3 tes backend sitemap (19 assertions) lolos.
-- TypeScript sumber, lint file berubah, pemeriksaan whitespace dan kontrak OpenAPI lolos.
-- Build produksi belum lolos: paket MapLibre lokal terpasang 5.24.0, sedangkan proyek
-  mengharapkan 6.x dan worker `maplibre-gl-worker.mjs`; Next lokal juga 16.3.5 sedangkan
-  manifest mengharapkan 16.4.6. Sinkronkan dependensi dari lockfile sebelum build rilis.
-- Audit suite frontend lengkap menemukan tes lama affiliator/referral dan aturan arsitektur
-  integrasi kontributor yang belum diselaraskan dengan pekerjaan kontributor sebelumnya.
-  Ini terpisah dari tes SEO yang telah lolos; jangan menganggap seluruh suite proyek hijau.
+- Dependency lokal sudah sesuai lockfile: Next.js 16.4.6 dan MapLibre 6.20.0;
+  build produksi berhasil, termasuk aset worker peta.
+- 18 tes frontend SEO/security/PWA lulus: metadata seluruh halaman terdaftar,
+  canonical, JSON-LD, filter sitemap, batas 1.000 URL, staging/preview, dan 503 API.
+- 30 tes helper rilis lulus, termasuk penerusan konfigurasi SEO tanpa kredensial.
+- 34 tes backend terkait sitemap, header noindex/error dan privasi donatur lulus
+  (266 assertions), termasuk respons anonim, 401, 404, dan validasi.
+- Pemeriksaan HTTP/Chrome: empat halaman metadata, sitemap XML dengan 85 URL
+  fixture, robots.txt, header privat, serta Academy nonaktif (404) lulus.
+- Filter query database sitemap diuji melalui Laravel dengan SQLite dalam memori.
+  MySQL lokal tidak tersedia pada pemeriksaan ulang ini; uji HTTP menggunakan
+  API fixture terisolasi, bukan klaim atas isi database pengguna atau VPS.
+- Suite frontend lengkap: 356 lulus, 6 gagal yang sudah ada pada kontrak lama
+  affiliator/referral dan batas integrasi modul backend kontributor. Tidak ada
+  aturan arsitektur yang dilonggarkan; seluruh suite belum dinyatakan hijau.
