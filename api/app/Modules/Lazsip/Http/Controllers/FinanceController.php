@@ -51,10 +51,16 @@ class FinanceController
         $campaign = $request->route('source') === 'donations';
         $page = PaymentTransaction::with('donor:id,name')->where('module_source', 'lazsip')->where('source_type', $campaign ? 'campaign' : 'zakat')->orderByDesc('created_at')->orderBy('id')->paginate($request->integer('per_page', 100));
         $titles = $campaign ? LazsipCampaign::whereIn('id', $page->getCollection()->pluck('source_id'))->pluck('title', 'id') : LazsipZakatDetail::whereIn('id', $page->getCollection()->pluck('source_id'))->pluck('zakat_type', 'id');
-        $page->through(function ($row) use ($campaign, $titles) {
+        $referrals = $campaign ? collect() : DB::table('lazsip_contributor_referrals as r')
+            ->join('lazsip_contributors as c', 'c.id', '=', 'r.contributor_id')->whereIn('r.transaction_id', $page->getCollection()->pluck('id'))
+            ->get(['r.transaction_id', 'r.referral_code', 'c.name'])->keyBy('transaction_id');
+        $page->through(function ($row) use ($campaign, $titles, $referrals) {
             $data = ['id' => $row->id, 'trackingCode' => $row->trackingCode, 'donorName' => $row->donor->name, 'amount' => $row->amount, 'adminFee' => $row->adminFee, 'paymentMethod' => $row->paymentMethod, 'status' => $row->status, 'createdAt' => $row->createdAt];
             $data['gateway'] = $row->gateway;
             $data['gatewayState'] = $row->gatewayState;
+            $referral = $referrals->get($row->id);
+            $data['referralCode'] = $referral?->referral_code;
+            $data['contributorName'] = $referral?->name;
             if ($row->status === 'pending' && $row->gatewayState === 'escrow') {
                 $data['status'] = 'escrow';
             }

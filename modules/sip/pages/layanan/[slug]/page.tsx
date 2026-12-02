@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import { getMergedSiteContent, splitLines } from "@/modules/sip/api/siteContent";
 import { InfoPage, InfoLinks } from "@/modules/sip/components/InfoPage";
 import { serviceDefinitions } from "@/modules/sip/components/Services";
+import {publicPageMetadata} from '@/lib/seo/config';
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const {slug} = await params, service = serviceDefinitions.find(s => s.slug === slug);
   if (!service) notFound();
   const content = await getMergedSiteContent("layanan");
-  return { title: `${content[service.key+"Title"]} | Solidaritas Insan Peduli`, description: content[service.key+"Description"] };
+  return publicPageMetadata({path:`/layanan/${slug}`,title:content[service.key+'Title'],description:content[service.key+'Description'],brand:'sip'});
 }
 export default async function ServicePage({ params }: { params: Promise<{ slug: string }> }) {
   const {slug} = await params, service = serviceDefinitions.find(s => s.slug === slug);

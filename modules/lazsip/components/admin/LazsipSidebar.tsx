@@ -10,6 +10,7 @@ export const LAZSIP_NAV_ITEMS = [
   { href: "/admin/lazsip/donasi", label: "Donasi / Campaign" },
   { href: "/admin/lazsip/transaksi", label: "Transaksi Donasi" },
   { href: "/admin/lazsip/zakat", label: "Transaksi Zakat" },
+  { href: "/admin/lazsip/kontributor", label: "Kontributor" },
   { href: "/admin/lazsip/donatur", label: "Semua Donatur" },
   { href: "/admin/lazsip/donatur-infaq", label: "Donatur Infaq" },
   { href: "/admin/lazsip/donatur-zakat", label: "Donatur Zakat" },

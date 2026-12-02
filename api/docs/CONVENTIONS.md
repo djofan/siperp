@@ -1,5 +1,31 @@
 # Konvensi REST API Siperp
 
+SEO publik: GET `/seo/sitemap` anonim/read-only, throttle payment-status, paginasi
+page 1..1000000 dan per_page 1..1000. Hanya path konten terbit dari modul aktif,
+beserta lastModified asli bila tersedia; tidak ada data penerima, transaksi,
+identitas, draft, preview, simulasi atau kelas angkatan. Frontend memakai klien
+anonim tanpa meneruskan cookie/Bearer. Kontrak: `api/tools/seo-contract.mjs`.
+
+Kontributor LAZSIP menggantikan portal affiliator self-service. CRUD, dokumen privat,
+transaksi referral dan pencatatan pelunasan manual di `/lazsip/contributors` hanya
+untuk superadmin atau role admin LAZSIP. Resolver publik hanya kode/token, tanpa
+identitas. Checkout menerima referralCode/referralToken opsional khusus zakat LAZSIP;
+atribusi dan snapshot persentase disimpan atomik dengan pembayaran/idempotensi.
+Bagian hanya dapat dilunasi dari pokok zakat paid produksi (tanpa admin fee), bukan
+sandbox/simulasi/pending/gagal. Pelunasan manual dikunci dan tidak boleh rangkap;
+tidak ada penarikan gateway/transfer otomatis. Profil sensitif dan dokumen dienkripsi;
+download attachment wajib otorisasi, no-store, sandbox, nosniff. Portal lama 404 dan
+API daftar/login/profil lama 410; akun/data/kode lama dipertahankan oleh migration.
+Akun kontributor dibuat admin memakai Core/Sanctum, kode KZ001 dst. dan password;
+email opsional untuk kontak. Portal login sendiri `/lazsip/kontributor/masuk`, tanpa
+registrasi publik. Endpoint `contributor/me` beserta transaksi/payout/proofs readonly
+selalu scoped ke user login dan aktif; tidak menerima ID pemilik dari client.
+Tidak mengekspos identitas donatur/payment ID, NIK/KTP/SK atau catatan internal.
+Kode login berbeda dari kode referral. Admin reset hanya akun khusus kontributor,
+bukan akun Core bersama/privileged. Migration tambahan 000002 mempertahankan kode
+utama/password/role legacy dan hanya mendaftarkan alias KZ bagi pemilik lama.
+Lihat `docs/lazsip-affiliator.md` dan kontrak `lazsip-contributor-contract.mjs`.
+
 Tanya Ustadz Academy: POST `/academy/courses/{courseId}/questions` mewajibkan
 `title` (3–191 karakter) selain `question` (10–3000). Daftar/detail peserta dan
 admin mengembalikan title; null pada pertanyaan lama, tanpa backfill buatan.

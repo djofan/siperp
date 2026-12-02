@@ -1,3 +1,5 @@
+import {StructuredData} from '@/components/seo/StructuredData';
+import {publicContentGraph} from '@/lib/seo/structured-data';
 import { CampaignGallery } from "@/modules/lazsip/components/CampaignGallery";
 import { notFound } from "next/navigation";
 import { getPublishedNewsById, listPublishedNews } from "@/modules/lazsip/api/news";
@@ -25,6 +27,7 @@ export default async function LazsipBeritaDetailPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-28 sm:px-6 sm:pt-32">
+      <StructuredData data={publicContentGraph({brand:'lazsip',path:`/lazsip/berita/${id}`,title:news.title,description:news.content,image:news.image,published:news.newsDate||news.createdAt,article:true,listPath:'/lazsip/berita',listTitle:'Berita'})}/>
       <article className="mx-auto max-w-3xl">
         <BackLinkGroup homeHref="/lazsip#berita" listHref="/lazsip/berita" listLabel="Semua Berita" />
 

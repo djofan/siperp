@@ -20,10 +20,14 @@ export function ZakatPaymentForm({
   feeRefs,
   initialType,
   initialAmount,
+  initialReferralCode,
+  referralToken,
 }: {
   feeRefs: FeeRef[];
   initialType?: string;
   initialAmount?: string;
+  initialReferralCode?: string;
+  referralToken?: string;
 }) {
   const router = useRouter();
   const [transactionId, setTransactionId] = useState<string | null>(null);
@@ -40,6 +44,8 @@ export function ZakatPaymentForm({
   const [nama, setNama] = useState("");
   const [kontak, setKontak] = useState("");
   const [email, setEmail] = useState("");
+  const [referralCode, setReferralCode] = useState(initialReferralCode ?? "");
+  const referralLocked = Boolean(initialReferralCode);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -102,6 +108,8 @@ export function ZakatPaymentForm({
           amount: nominalNumber,
           coversFee: !isIpaymu && coversFee,
           paymentMethod,
+          referralCode: referralCode.trim() || null,
+          referralToken: referralToken || null,
         }),
       });
 
@@ -133,6 +141,11 @@ export function ZakatPaymentForm({
       className="order-1 scroll-mt-28 flex flex-col gap-6 rounded-3xl border border-lazsip-primary-100 bg-white p-6 sm:p-8 lg:order-2"
     >
       <h2 className="text-xl font-extrabold tracking-tight text-lazsip-primary-900">Form Pembayaran Zakat</h2>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="zakat-referral" className="text-sm font-medium text-lazsip-primary-900">Kode referral <span className="font-normal opacity-60">(opsional)</span></label>
+        <input id="zakat-referral" name="referralCode" value={referralCode} readOnly={referralLocked} maxLength={40} onChange={e=>{setReferralCode(e.target.value.toUpperCase());checkoutKey.current=null;}} placeholder="Masukkan kode kontributor, jika ada" className="w-full rounded-full border border-lazsip-primary-200 bg-white px-5 py-3 text-sm text-lazsip-primary-900 outline-none focus:ring-2 focus:ring-lazsip-primary-400 read-only:bg-lazsip-primary-50" aria-describedby="zakat-referral-hint"/>
+        <p id="zakat-referral-hint" className="text-xs text-lazsip-primary-800/60">{referralLocked ? "Kode terisi dari link kontributor dan tidak dapat diubah pada formulir ini." : "Boleh dikosongkan. Isi jika Anda mendapatkan kode dari kontributor LAZSIP."}</p>
+      </div>
 
       <div className="flex flex-col gap-2.5">
         <label htmlFor="zakat-nominal" className="text-sm font-medium text-lazsip-primary-900">

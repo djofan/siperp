@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 class TransactionService
 {
-    public function create(array $input): PaymentTransaction
+    public function create(array $input, ?string $contributorId = null): PaymentTransaction
     {
         $gateway = config('payment.gateway');
         abort_unless(in_array($gateway, ['simulation', 'ipaymu', 'ipaymu_sandbox'], true), 503, 'Gateway belum dikonfigurasi.');
@@ -21,6 +21,14 @@ class TransactionService
         $account = $this->destinationAccount($input['moduleSource'], $input['fundType'], $gatewayConfig);
         $input['adminFee'] ??= 0;
         $recent = PaymentTransaction::where('donor_id', $input['donorId'])->where('module_source', $input['moduleSource'])
+            ->where(function ($query) use ($contributorId): void {
+                $match = DB::table('lazsip_contributor_referrals as referral')->selectRaw('1')->whereColumn('referral.transaction_id', 'payment_transactions.id');
+                if ($contributorId) {
+                    $query->whereExists($match->where('referral.contributor_id', $contributorId));
+                } else {
+                    $query->whereNotExists($match);
+                }
+            })
             ->where('fund_type', $input['fundType'])->where('source_type', $input['sourceType'])
             ->when($input['sourceType'] === 'campaign', fn ($query) => $query->where('source_id', $input['sourceId']))
             ->where('admin_fee', $input['adminFee'])->where('gateway', $gateway)->where('destination_account_id', $account->id)

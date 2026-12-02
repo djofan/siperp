@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import {PRIVATE_SEO_EXACT,PRIVATE_SEO_PREFIXES,PRIVATE_SEO_PATTERNS} from './lib/seo/policy';
 import { securityHeaders } from "./lib/security-headers";
 
 const nextConfig: NextConfig = {
@@ -11,6 +12,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders(process.env.NODE_ENV === "production") },
+      ...[...PRIVATE_SEO_PREFIXES.map(path=>path+'/:path*'),...PRIVATE_SEO_EXACT,...PRIVATE_SEO_PATTERNS].map(source=>({source,headers:[{key:'X-Robots-Tag',value:'noindex, nofollow, noarchive'}]})),
       {source:"/academy-app/:path*",headers:[{key:"Cache-Control",value:"no-store, private"},{key:"X-Robots-Tag",value:"noindex, nofollow"},{key:"Referrer-Policy",value:"same-origin"}]},
       {source:"/academy/sw.js",headers:[{key:"Cache-Control",value:"no-cache, no-store, must-revalidate"},{key:"Service-Worker-Allowed",value:"/academy/"}]},
       {source:"/academy/:path*",headers:[{key:"Cache-Control",value:"no-store, private"}]},

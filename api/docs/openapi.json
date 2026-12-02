@@ -17894,135 +17894,11 @@
         "tags": [
           "LAZSIP"
         ],
-        "summary": "Register and immediately sign in as an affiliate",
-        "description": "Public when LAZSIP is available. 5 requests/minute per IP. Creates an active Core User with automatically generated AccountCodes identity and an active affiliate profile atomically; no admin approval, module_access, role or superadmin privilege. Existing email (case insensitive) returns 422 and must use the same email and ERP password on the affiliate sessions endpoint. Sets the standard HttpOnly, SameSite=Lax sip_session cookie with Core browser token policy. No commission, referral attribution or payouts are created.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "name",
-                  "email",
-                  "phone",
-                  "password",
-                  "password_confirmation"
-                ],
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 100
-                  },
-                  "email": {
-                    "type": "string",
-                    "format": "email",
-                    "maxLength": 191
-                  },
-                  "phone": {
-                    "type": "string",
-                    "pattern": "^\\+?[0-9]{8,15}$",
-                    "maxLength": 30
-                  },
-                  "password": {
-                    "type": "string",
-                    "minLength": 12,
-                    "maxLength": 72,
-                    "writeOnly": true,
-                    "description": "Maximum 72 UTF-8 bytes; confirmed by password_confirmation."
-                  },
-                  "password_confirmation": {
-                    "type": "string",
-                    "minLength": 12,
-                    "maxLength": 72,
-                    "writeOnly": true,
-                    "description": "Maximum 72 UTF-8 bytes; confirmed by password_confirmation."
-                  }
-                }
-              }
-            }
-          }
-        },
+        "deprecated": true,
+        "summary": "Retired affiliate self-service API",
         "responses": {
-          "201": {
-            "description": "Own affiliate profile only. Cache-Control: no-store, private. No tokens, passwords, donor details, financial balances or role grants in the body.",
-            "headers": {
-              "Cache-Control": {
-                "schema": {
-                  "type": "string",
-                  "const": "no-store, private"
-                }
-              },
-              "Location": {
-                "schema": {
-                  "type": "string"
-                },
-                "description": "URI of affiliate/me"
-              },
-              "Set-Cookie": {
-                "schema": {
-                  "type": "string"
-                },
-                "description": "Opaque HttpOnly session cookie. Secure on HTTPS deployment."
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "data"
-                  ],
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/LazsipAffiliate"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+          "410": {
+            "description": "Managed by LAZSIP administrators instead"
           }
         }
       }
@@ -18032,8 +17908,138 @@
         "tags": [
           "LAZSIP"
         ],
-        "summary": "Sign in or join affiliate membership with an existing Core account",
-        "description": "Uses module-specific email validation and a limiter of 5 attempts per normalized lowercase email and IP per minute. Verifies the existing Core user password hash and issues sessions through Core TokenIssuer. ERP login elsewhere continues to use account codes. Active ERP accounts may join automatically without changing existing module permissions. A suspended affiliate remains suspended (403); incorrect, unknown or inactive Core credentials return 401. Public module availability applies. Sets sip_session HttpOnly cookie, never a token in the response. Remember follows Core cookie/token policy.",
+        "deprecated": true,
+        "summary": "Retired affiliate self-service API",
+        "responses": {
+          "410": {
+            "description": "Managed by LAZSIP administrators instead"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/affiliate/me": {
+      "get": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "deprecated": true,
+        "summary": "Retired affiliate self-service API",
+        "responses": {
+          "410": {
+            "description": "Managed by LAZSIP administrators instead"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "deprecated": true,
+        "summary": "Retired affiliate self-service API",
+        "responses": {
+          "410": {
+            "description": "Managed by LAZSIP administrators instead"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/affiliate/referrals/{code}": {
+      "get": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "summary": "Resolve active contributor referral without exposing private identity",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{4,40}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Code and encrypted code-bound token (7 days), no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "referralCode",
+                        "referralToken"
+                      ],
+                      "properties": {
+                        "referralCode": {
+                          "type": "string"
+                        },
+                        "referralToken": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid or inactive code"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/contributors": {
+      "get": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "summary": "List admin-managed contributors with paid production totals",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Explicit admin representation; no-store, private"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Only superadmin or LAZSIP admin"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Field validation error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "summary": "Create a contributor, KZ login account and separate random referral code",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -18041,19 +18047,864 @@
               "schema": {
                 "type": "object",
                 "required": [
-                  "email",
-                  "password"
+                  "name",
+                  "phone",
+                  "isActive",
+                  "commissionPercent",
+                  "loginPassword",
+                  "loginPassword_confirmation"
                 ],
                 "properties": {
-                  "email": {
+                  "name": {
                     "type": "string",
+                    "minLength": 2,
+                    "maxLength": 191
+                  },
+                  "phone": {
+                    "type": "string",
+                    "pattern": "^\\+?[0-9]{8,15}$"
+                  },
+                  "email": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
                     "format": "email",
                     "maxLength": 191
                   },
+                  "isActive": {
+                    "type": "boolean"
+                  },
+                  "commissionPercent": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 0.01
+                  },
+                  "profile": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "nik": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "birthPlace": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "birthDate": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "address": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "occupation": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "bankName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "accountNumber": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "accountName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "skNumber": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "skDate": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "notes": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  },
+                  "loginPassword": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 10,
+                    "maxLength": 72,
+                    "description": "At most 72 UTF-8 bytes. Required on create, optional on update; blank preserves password. Setting for a profile without login provisions a Core account. Cannot reset shared/privileged Core accounts."
+                  },
+                  "loginPassword_confirmation": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Required when setting password; exact match."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created contributor, Core account with KZ001 etc., referral code and link. No module role or admin privilege granted. Email optional contact only."
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Only superadmin or LAZSIP admin"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Field validation error"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/contributors/{id}": {
+      "get": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "summary": "Read private profile, document metadata and payout history",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Explicit admin representation; no-store, private"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Only superadmin or LAZSIP admin"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Field validation error"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "summary": "Update contributor; referral code immutable and changed rate applies only to new transactions",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "phone",
+                  "isActive",
+                  "commissionPercent"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 191
+                  },
+                  "phone": {
+                    "type": "string",
+                    "pattern": "^\\+?[0-9]{8,15}$"
+                  },
+                  "email": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "email",
+                    "maxLength": 191
+                  },
+                  "isActive": {
+                    "type": "boolean"
+                  },
+                  "commissionPercent": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 0.01
+                  },
+                  "profile": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "nik": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "birthPlace": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "birthDate": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "address": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "occupation": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "bankName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "accountNumber": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "accountName": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "skNumber": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "skDate": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "notes": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  },
+                  "loginPassword": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "minLength": 10,
+                    "maxLength": 72,
+                    "description": "At most 72 UTF-8 bytes. Required on create, optional on update; blank preserves password. Setting for a profile without login provisions a Core account. Cannot reset shared/privileged Core accounts."
+                  },
+                  "loginPassword_confirmation": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Required when setting password; exact match."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Explicit admin representation; no-store, private"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Only superadmin or LAZSIP admin"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Field validation error"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/contributors/{id}/transactions": {
+      "get": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "summary": "Paginated attributed zakat payments including commission snapshot and payout ID",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Explicit admin representation; no-store, private"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Only superadmin or LAZSIP admin"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Field validation error"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/contributors/{id}/payouts": {
+      "post": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "summary": "Record an already completed manual commission transfer, without gateway withdrawal or transfer",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "transactionIds",
+                  "paidAt",
+                  "confirmed"
+                ],
+                "properties": {
+                  "transactionIds": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "paidAt": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "note": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 2000
+                  },
+                  "confirmed": {
+                    "type": "boolean",
+                    "const": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Payout recorded and selected commission rows marked paid exactly once"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Only superadmin or LAZSIP admin"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Selected transaction is unpaid, simulation, sandbox, belongs to another contributor or was already paid"
+          },
+          "422": {
+            "description": "Field validation error"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/contributors/{id}/documents": {
+      "post": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "summary": "Upload encrypted private document, maximum 10 MiB",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "kind",
+                  "file"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "ktp",
+                      "sk",
+                      "supporting",
+                      "payout"
+                    ]
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Document saved privately"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Only superadmin or LAZSIP admin"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Field validation error"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/contributors/{id}/documents/{documentId}": {
+      "get": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "summary": "Authorized attachment download only; no-store, sandbox and nosniff",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Explicit admin representation; no-store, private"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Only superadmin or LAZSIP admin"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Field validation error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "summary": "Audited soft removal retaining encrypted bytes",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Explicit admin representation; no-store, private"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Only superadmin or LAZSIP admin"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Field validation error"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/contributors/referrals/{code}": {
+      "get": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "summary": "Resolve active contributor referral without exposing private identity",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{4,40}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Code and encrypted code-bound token (7 days), no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "referralCode",
+                        "referralToken"
+                      ],
+                      "properties": {
+                        "referralCode": {
+                          "type": "string"
+                        },
+                        "referralToken": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid or inactive code"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        }
+      }
+    },
+    "/api/v1/payment/checkout": {
+      "post": {
+        "tags": [
+          "Payment"
+        ],
+        "summary": "Create idempotent payment checkout with optional LAZSIP zakat referral",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "moduleSource",
+                  "sourceType",
+                  "fundType",
+                  "donorName",
+                  "amount",
+                  "paymentMethod"
+                ],
+                "properties": {
+                  "moduleSource": {
+                    "enum": [
+                      "lazsip",
+                      "sarsip"
+                    ]
+                  },
+                  "sourceType": {
+                    "enum": [
+                      "campaign",
+                      "zakat"
+                    ]
+                  },
+                  "sourceId": {
+                    "type": "string"
+                  },
+                  "fundType": {
+                    "enum": [
+                      "infak",
+                      "zakat",
+                      "donasi"
+                    ]
+                  },
+                  "donorName": {
+                    "type": "string"
+                  },
+                  "donorPhone": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "donorEmail": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647
+                  },
+                  "paymentMethod": {
+                    "type": "string"
+                  },
+                  "zakatType": {
+                    "enum": [
+                      "maal",
+                      "fitrah"
+                    ]
+                  },
+                  "referralCode": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 40
+                  },
+                  "referralToken": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 4096
+                  },
+                  "isAnonymous": {
+                    "type": "boolean"
+                  },
+                  "coversFee": {
+                    "type": "boolean"
+                  },
+                  "goldPriceSnapshot": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "jiwaCount": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "transactionId, attribution saved atomically"
+          },
+          "409": {
+            "description": "Idempotency conflict"
+          },
+          "422": {
+            "description": "Invalid code/token or payment details"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/contributor/sessions": {
+      "post": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "summary": "Login to private contributor portal using Core KZ code and password; no self-registration",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code",
+                  "password"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "pattern": "^KZ[0-9]{3,}$",
+                    "maxLength": 32
+                  },
                   "password": {
                     "type": "string",
-                    "maxLength": 72,
-                    "writeOnly": true
+                    "maxLength": 72
                   },
                   "remember": {
                     "type": "boolean"
@@ -18065,356 +18916,332 @@
         },
         "responses": {
           "200": {
-            "description": "Own affiliate profile only. Cache-Control: no-store, private. No tokens, passwords, donor details, financial balances or role grants in the body.",
-            "headers": {
-              "Cache-Control": {
-                "schema": {
-                  "type": "string",
-                  "const": "no-store, private"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "data"
-                  ],
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/LazsipAffiliate"
-                    }
-                  }
-                }
-              }
-            }
+            "description": "Sets HttpOnly SameSite=Lax sip_session cookie through Core Sanctum; no token/password in response. Redirect to /lazsip/kontributor."
           },
           "401": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Invalid credentials or authentication required"
           },
           "403": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Active contributor membership required"
           },
           "404": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Not found"
           },
           "422": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Invalid fields"
           },
           "429": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Rate limited"
           }
         }
       }
     },
-    "/api/v1/lazsip/affiliate/me": {
+    "/api/v1/lazsip/contributor/me": {
       "get": {
         "tags": [
           "LAZSIP"
         ],
-        "summary": "Read own active affiliate profile",
         "security": [
           {
             "bearerAuth": []
           }
         ],
-        "description": "Core authentication plus active user/affiliate and public module availability. Always scopes by authenticated user; no supplied ownership identifier is accepted. Reads never create membership.",
+        "summary": "Own summary, name, contact, loginCode, referral, current percentage, bank and 12 monthly paid production totals; no KTP/NIK, internal notes, donor identity or other contributors",
+        "description": "Scope is derived exclusively from authenticated Core user, not supplied contributor/user IDs. No writes. no-store, private.",
         "responses": {
           "200": {
-            "description": "Own affiliate profile only. Cache-Control: no-store, private. No tokens, passwords, donor details, financial balances or role grants in the body.",
-            "headers": {
-              "Cache-Control": {
-                "schema": {
-                  "type": "string",
-                  "const": "no-store, private"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "data"
-                  ],
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/LazsipAffiliate"
-                    }
-                  }
-                }
-              }
-            }
+            "description": "Own data"
           },
           "401": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Invalid credentials or authentication required"
           },
           "403": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Active contributor membership required"
           },
           "404": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid fields"
+          },
+          "429": {
+            "description": "Rate limited"
           }
         }
-      },
-      "put": {
+      }
+    },
+    "/api/v1/lazsip/contributor/me/access": {
+      "get": {
         "tags": [
           "LAZSIP"
         ],
-        "summary": "Replace own affiliate contact profile",
         "security": [
           {
             "bearerAuth": []
           }
         ],
-        "description": "Full replacement of name, email and phone only. Name/email update the shared Core account. Code, ownership, roles and status are server controlled. Conflicting email rejects the complete update atomically. 10 requests/minute; no-store, private.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "name",
-                  "email",
-                  "phone"
-                ],
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 2,
-                    "maxLength": 100
-                  },
-                  "email": {
-                    "type": "string",
-                    "format": "email",
-                    "maxLength": 191
-                  },
-                  "phone": {
-                    "type": "string",
-                    "pattern": "^\\+?[0-9]{8,15}$",
-                    "maxLength": 30
-                  }
-                }
-              }
-            }
-          }
-        },
+        "summary": "Own active membership name and loginCode only; landing navigation hint",
+        "description": "Scope is derived exclusively from authenticated Core user, not supplied contributor/user IDs. No writes. no-store, private.",
         "responses": {
           "200": {
-            "description": "Own affiliate profile only. Cache-Control: no-store, private. No tokens, passwords, donor details, financial balances or role grants in the body.",
-            "headers": {
-              "Cache-Control": {
-                "schema": {
-                  "type": "string",
-                  "const": "no-store, private"
-                }
-              }
-            },
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "data"
-                  ],
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/LazsipAffiliate"
-                    }
-                  }
-                }
-              }
-            }
+            "description": "Own data"
           },
           "401": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Invalid credentials or authentication required"
           },
           "403": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Active contributor membership required"
           },
           "404": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Not found"
           },
           "422": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Invalid fields"
           },
           "429": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Rate limited"
           }
         }
       }
     },
-    "/api/v1/lazsip/affiliate/referrals/{code}": {
+    "/api/v1/lazsip/contributor/me/transactions": {
       "get": {
         "tags": [
           "LAZSIP"
         ],
-        "summary": "Resolve an active affiliate referral link",
-        "description": "Public metadata only: returns the same random code, never affiliate identity/contact. Requires active LAZSIP, affiliate and Core account. Invalid/inactive codes return 404. Read only; does not record visits, attribute payments or create commissions. Rate limited to 60/minute/IP. no-store.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Paginated own transaction references, dates, amounts and commission status only; no payment ID or donor identity",
+        "description": "Scope is derived exclusively from authenticated Core user, not supplied contributor/user IDs. No writes. no-store, private.",
+        "responses": {
+          "200": {
+            "description": "Own data"
+          },
+          "401": {
+            "description": "Invalid credentials or authentication required"
+          },
+          "403": {
+            "description": "Active contributor membership required"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid fields"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/contributor/me/payouts": {
+      "get": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Paginated own completed payout history",
+        "description": "Scope is derived exclusively from authenticated Core user, not supplied contributor/user IDs. No writes. no-store, private.",
+        "responses": {
+          "200": {
+            "description": "Own data"
+          },
+          "401": {
+            "description": "Invalid credentials or authentication required"
+          },
+          "403": {
+            "description": "Active contributor membership required"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid fields"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/contributor/me/proofs": {
+      "get": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Paginated own payout document metadata only; no identity/SK/supporting documents",
+        "description": "Scope is derived exclusively from authenticated Core user, not supplied contributor/user IDs. No writes. no-store, private.",
+        "responses": {
+          "200": {
+            "description": "Own data"
+          },
+          "401": {
+            "description": "Invalid credentials or authentication required"
+          },
+          "403": {
+            "description": "Active contributor membership required"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid fields"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/lazsip/contributor/me/proofs/{documentId}": {
+      "get": {
+        "tags": [
+          "LAZSIP"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Download own admin-shared payout proof only",
         "parameters": [
           {
-            "name": "code",
+            "name": "documentId",
             "in": "path",
             "required": true,
             "schema": {
-              "type": "string",
-              "pattern": "^[a-f0-9]{20}$"
+              "type": "string"
             }
           }
         ],
         "responses": {
           "200": {
-            "description": "Active public code",
-            "headers": {
-              "Cache-Control": {
-                "schema": {
-                  "type": "string",
-                  "const": "no-store, private"
-                }
-              }
-            },
+            "description": "Private sandboxed attachment, nosniff; owner scope and payout kind enforced"
+          },
+          "401": {
+            "description": "Invalid credentials or authentication required"
+          },
+          "403": {
+            "description": "Active contributor membership required"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Invalid fields"
+          },
+          "429": {
+            "description": "Rate limited"
+          }
+        }
+      }
+    },
+    "/api/v1/seo/sitemap": {
+      "get": {
+        "tags": [
+          "Core"
+        ],
+        "summary": "Published public URLs for the search-engine sitemap",
+        "description": "Anonymous, read-only, rate limited. Active public modules only; published news/articles/entries, active/completed campaigns and public nonsimulation courses. Excludes private recipients, drafts, preview records, cohort courses, admin/auth/payment URLs and redirect-only pages. Stable pagination across sources. No user, donor, document or transaction fields.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 1000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sitemap URL paths and optional real modification dates",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "required": [
-                    "data"
+                    "data",
+                    "modules",
+                    "current_page",
+                    "last_page",
+                    "total"
                   ],
-                  "additionalProperties": false,
                   "properties": {
                     "data": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "referralCode"
-                      ],
-                      "properties": {
-                        "referralCode": {
-                          "type": "string",
-                          "pattern": "^[a-f0-9]{20}$"
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "path",
+                          "lastModified"
+                        ],
+                        "properties": {
+                          "path": {
+                            "type": "string",
+                            "pattern": "^/"
+                          },
+                          "lastModified": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          }
                         }
                       }
+                    },
+                    "modules": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "current_page": {
+                      "type": "integer"
+                    },
+                    "last_page": {
+                      "type": "integer"
+                    },
+                    "total": {
+                      "type": "integer"
                     }
                   }
                 }
               }
             }
           },
-          "404": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+          "422": {
+            "description": "Invalid pagination"
           },
           "429": {
-            "description": "Request rejected",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "description": "Rate limited"
           }
         }
       }
@@ -18701,5 +19528,13 @@
     "input": "offlineDonorCount: optional integer 0..2147483647; default zero; omitted update preserves, null resets to zero",
     "purpose": "Actual historical/offline donors not already represented by website transactions. Do not enter donors already recorded manually.",
     "representation": "recordedDonorCount counts distinct donor IDs across paid legacy and current campaign transactions; donorCount = offlineDonorCount + recordedDonorCount. Pending payments excluded; repeat donor IDs counted once. Public displays combined total."
+  },
+  "x-lazsip-contributors": {
+    "access": "Superadmin or LAZSIP admin only; name/phone/rate/password required on creation. Core generates KZ001, KZ002 etc., distinct from referral code. Contact email optional. No role grants; no public registration. Admin output adds hasLogin, loginCode, loginManaged, never credentials. Identity profile and documents encrypted and private.",
+    "portal": "Own-only read dashboard, production paid totals, monthly performance, referral transactions, payouts and own payout proof downloads. Admin controls rates/payout statuses. Admin can provision missing login or reset dedicated unmanaged-role-free contributor credentials. Shared/privileged Core credentials cannot be reset through this module. Credential changes revoke sessions; inactive membership denies access.",
+    "rates": "Basis points stored per contributor and snapshotted per attributed transaction. Commission = floor(zakat amount * basis points / 10000), excluding admin fee.",
+    "eligibility": "Only paid production transactions; simulation, ipaymu_sandbox, pending and failed excluded. Transfer manually outside application, then record payout. One referral transaction per payout only; database locking prevents duplicates.",
+    "migration": "Apply 2026_12_02_000001_create_lazsip_contributors and 2026_12_02_000002_add_lazsip_contributor_login before backend deployment. Legacy users/affiliates/referral codes preserved; legacy owners gain KZ login aliases without changing primary Core credentials or permissions.",
+    "adminPayments": "LAZSIP admin zakat payment rows add nullable referralCode and contributorName; public payment status never exposes these private fields."
   }
 }

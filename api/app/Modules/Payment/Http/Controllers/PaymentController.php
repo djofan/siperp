@@ -3,6 +3,7 @@
 namespace App\Modules\Payment\Http\Controllers;
 
 use App\Modules\Core\Http\Middleware\RequireModuleAccess;
+use App\Modules\Payment\Jobs\ProcessIpaymuCallback;
 use App\Modules\Payment\Models\PaymentTransaction;
 use App\Modules\Payment\Services\ChartService;
 use App\Modules\Payment\Services\CheckoutService;
@@ -13,6 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class PaymentController
 {
@@ -35,6 +37,7 @@ class PaymentController
         $request->merge(['idempotencyKey' => $request->header('Idempotency-Key')]);
         $input = $request->validate(['idempotencyKey' => ['required', 'string', 'max:128', 'regex:/^[A-Za-z0-9._:-]+$/D'], 'moduleSource' => 'required|in:lazsip,sarsip', 'sourceType' => 'required|in:campaign,zakat', 'sourceId' => 'required_if:sourceType,campaign|string|max:191', 'fundType' => 'required|in:infak,zakat,donasi', 'donorName' => 'required|string|max:191', 'donorPhone' => 'sometimes|nullable|string|max:191', 'donorEmail' => 'sometimes|nullable|string|max:191', 'amount' => 'required|integer|min:1|max:2147483647', 'isAnonymous' => 'sometimes|boolean', 'coversFee' => 'sometimes|boolean', 'paymentMethod' => 'required|string|max:191', 'zakatType' => 'required_if:sourceType,zakat|in:maal,fitrah', 'goldPriceSnapshot' => 'sometimes|nullable|numeric|min:0|max:2147483647', 'jiwaCount' => 'sometimes|nullable|integer|min:1|max:100000']);
         $key = $input['idempotencyKey'];
+        $input = [...$input, ...$request->validate(['referralCode' => 'sometimes|nullable|string|max:40', 'referralToken' => 'sometimes|nullable|string|max:4096'])];
         unset($input['idempotencyKey']);
         $row = $checkout->create($input, $key);
 
@@ -45,6 +48,7 @@ class PaymentController
     {
         $row = PaymentTransaction::findOrFail($id);
         app(IpaymuService::class)->enqueueReconciliation($row);
+
         return response()->json($transactions->publicData($row))->header('Cache-Control', 'no-store');
     }
 
@@ -107,7 +111,7 @@ class PaymentController
         abort_unless($row->gateway === config('payment.gateway'), 409, 'Transaksi ini dibuat untuk mode iPaymu yang berbeda.');
         try {
             $row = $gateway->sync($row);
-        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $error) {
+        } catch (HttpException $error) {
             throw $error;
         } catch (\Throwable) {
             abort(502, 'Status belum dapat diverifikasi.');
@@ -123,7 +127,7 @@ class PaymentController
         abort_unless($gateway->verifyCallback($data, $request->header('X-Signature')), 401, 'Tanda tangan tidak valid.');
         $payload = array_intersect_key($data, array_flip(['reference_id', 'referenceId', 'trx_id', 'sid', 'merchant', 'sub_total', 'amount']));
         try {
-            \App\Modules\Payment\Jobs\ProcessIpaymuCallback::dispatch($payload);
+            ProcessIpaymuCallback::dispatch($payload);
         } catch (\Throwable) {
             abort(503, 'Notifikasi belum dapat disimpan. Silakan kirim ulang.');
         }

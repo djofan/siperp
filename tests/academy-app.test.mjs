@@ -56,6 +56,7 @@ test('app worker isolates caches and never caches private content',async()=>{
 
 test('Academy aliases use path-only rewrites behind TLS and preserve static app assets',async()=>{
  const config=moduleAt('next.config.ts',id=>{
+  if(id==='./lib/seo/policy')return moduleAt('lib/seo/policy.ts');
   assert.equal(id,'./lib/security-headers');
   return moduleAt('lib/security-headers.ts');
  }).default;

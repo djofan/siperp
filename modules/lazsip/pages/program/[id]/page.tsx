@@ -1,3 +1,5 @@
+import {StructuredData} from '@/components/seo/StructuredData';
+import {publicContentGraph} from '@/lib/seo/structured-data';
 import { notFound } from "next/navigation";
 import { getProgramById, listPrograms } from "@/modules/lazsip/api/programs";
 import { ImagePlaceholder } from "@/modules/lazsip/components/ui/ImagePlaceholder";
@@ -29,6 +31,7 @@ export default async function LazsipProgramDetailPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-28 sm:px-6 sm:pt-32">
+      <StructuredData data={publicContentGraph({brand:'lazsip',path:`/lazsip/program/${id}`,title:program.title,description:program.description,image:program.image,listPath:'/lazsip/program',listTitle:'Program Pemberdayaan'})}/>
       <article className="mx-auto max-w-3xl">
         <PageIntroRow>
         <BackLinkGroup homeHref="/lazsip#program" listHref="/lazsip/program" listLabel="Semua Program" />

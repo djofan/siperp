@@ -9,9 +9,9 @@ import { PageIntroRow } from "@/modules/lazsip/components/ui/PageIntroRow";
 export default async function LazsipZakatPage({
   searchParams,
 }: {
-  searchParams: Promise<{ type?: string; amount?: string }>;
+  searchParams: Promise<{ type?: string; amount?: string; ref?: string; refToken?: string }>;
 }) {
-  const { type, amount } = await searchParams;
+  const { type, amount, ref, refToken } = await searchParams;
   const [feeRefs, legalitas, kontak] = await Promise.all([listPaymentFeeRefs(), getSiteContent("legalitas"), getSiteContent("kontak")]);
 
   const legalitasBody = legalitas?.body || LAZSIP_SITE_CONTENT_DEFAULTS.legalitas.body;
@@ -98,7 +98,7 @@ export default async function LazsipZakatPage({
           </div>
         </div>
 
-        <ZakatPaymentForm feeRefs={feeRefs} initialType={type} initialAmount={amount} />
+        <ZakatPaymentForm key={typeof ref === "string" ? ref : "direct"} feeRefs={feeRefs} initialType={type} initialAmount={amount} initialReferralCode={typeof ref === "string" ? ref.slice(0,40) : undefined} referralToken={typeof refToken === "string" ? refToken : undefined} />
       </div>
     </div>
   );

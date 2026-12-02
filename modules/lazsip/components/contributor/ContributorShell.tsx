@@ -1,0 +1,11 @@
+"use client";
+import Link from 'next/link';
+import {useRouter} from 'next/navigation';
+import {useState,type ReactNode} from 'react';
+import {LogOut,ArrowUpRight} from 'lucide-react';
+import {LazsipMark} from '@/modules/lazsip/components/LazsipMark';
+export function ContributorShell({name,code,children}:{name:string;code:string;children:ReactNode}){
+ const router=useRouter();const [busy,setBusy]=useState(false);const [error,setError]=useState('');
+ async function logout(){if(busy)return;setBusy(true);setError('');try{const r=await fetch('/api/auth/logout',{method:'POST'});if(!r.ok)throw Error();router.replace('/lazsip/kontributor/masuk');router.refresh();}catch{setError('Belum dapat keluar. Coba lagi.');setBusy(false);}}
+ return <div className="min-h-dvh bg-[#f4f6ef] text-[#203018]"><header className="bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-6"><Link href="/lazsip/kontributor" className="inline-flex items-center gap-2.5"><LazsipMark size={36}/><span className="text-base font-bold">LAZSIP<small className="block text-[10px] font-normal uppercase tracking-[.15em] text-[#7f8d75]">Ruang Kontributor</small></span></Link><div className="flex min-w-0 items-center gap-3 sm:gap-5"><Link href="/lazsip" className="hidden items-center gap-1.5 text-xs text-[#687461] sm:inline-flex">Website LAZSIP<ArrowUpRight size={14}/></Link><div className="hidden min-w-0 text-right sm:block"><p className="max-w-44 truncate text-xs font-semibold">{name}</p><p className="mt-1 text-[10px] text-[#7f8d75]">{code}</p></div><button type="button" disabled={busy} onClick={logout} className="inline-flex items-center gap-2 rounded-xl bg-[#f4f6ef] px-3 py-2.5 text-xs font-semibold text-[#536349] disabled:opacity-50"><LogOut size={14}/>{busy?'Keluar...':'Keluar'}</button></div></div></header>{error&&<p role="alert" className="mx-auto mt-4 max-w-7xl px-4 text-sm text-red-700">{error}</p>}<main id="contributor-content" className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10">{children}</main><footer className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-4 py-6 text-[11px] text-[#7f8d75] sm:px-6"><span>LAZSIP · Ruang Kontributor</span><Link href="/lazsip">Kembali ke website LAZSIP ↗</Link></footer></div>;
+}

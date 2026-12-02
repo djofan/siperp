@@ -1,1 +1,1 @@
-export { default } from "@/modules/lazsip/affiliate/PanelLayout";
+export default function Layout({children}:{children:React.ReactNode}) { return children; }

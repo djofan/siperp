@@ -2,7 +2,9 @@
 
 namespace App\Modules\Payment\Services;
 
+use App\Modules\Lazsip\Services\ContributorReferralService;
 use App\Modules\Payment\Models\PaymentTransaction;
+use App\Support\PaymentModules;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -62,10 +64,12 @@ class CheckoutService
 
     private function checkout(array $input): PaymentTransaction
     {
+        $referrals = app(ContributorReferralService::class);
+        $contributor = $referrals->resolve($input);
         $module = $input['moduleSource'];
         $registered = DB::table('modules')->where('slug', $module)->first();
         abort_unless($registered?->is_active, 404);
-        $adapter = app(\App\Support\PaymentModules::class)->for($module);
+        $adapter = app(PaymentModules::class)->for($module);
         $prepared = $adapter->prepare($input);
         $source = $input['sourceType'];
         $fund = $prepared['fund'];
@@ -81,7 +85,10 @@ class CheckoutService
         $fee = $input['coversFee'] ? (int) ($method->feeAmount ?? 0) + (int) round($amount * (($method->feePercentage ?? 0) / 100)) : 0;
         abort_unless($fee >= 0 && $amount + $fee <= 2147483647, 422, 'Total pembayaran tidak valid.');
         $donor = $this->donors->resolve($input['donorName'], $input['donorPhone'], $input['donorEmail']);
-        $row = $this->transactions->create(['moduleSource' => $module, 'sourceType' => $source, 'sourceId' => $sourceId, 'fundType' => $fund, 'donorId' => $donor->id, 'isAnonymous' => $input['isAnonymous'], 'amount' => $amount, 'adminFee' => $fee, 'paymentMethod' => $method->method]);
+        $row = $this->transactions->create(['moduleSource' => $module, 'sourceType' => $source, 'sourceId' => $sourceId, 'fundType' => $fund, 'donorId' => $donor->id, 'isAnonymous' => $input['isAnonymous'], 'amount' => $amount, 'adminFee' => $fee, 'paymentMethod' => $method->method], $contributor?->id);
+        if ($contributor) {
+            $referrals->record($row->id, $contributor, ! empty($input['referralToken']), $amount);
+        }
         if ($source === 'zakat' && $row->sourceId !== $sourceId) {
             $adapter->discardUnusedSource($source, $sourceId);
         }
