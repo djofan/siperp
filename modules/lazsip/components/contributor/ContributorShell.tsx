@@ -4,8 +4,17 @@ import {useRouter} from 'next/navigation';
 import {useState,type ReactNode} from 'react';
 import {LogOut,ArrowUpRight} from 'lucide-react';
 import {LazsipMark} from '@/modules/lazsip/components/LazsipMark';
+import styles from './ContributorDashboard.module.css';
 export function ContributorShell({name,code,children}:{name:string;code:string;children:ReactNode}){
  const router=useRouter();const [busy,setBusy]=useState(false);const [error,setError]=useState('');
  async function logout(){if(busy)return;setBusy(true);setError('');try{const r=await fetch('/api/auth/logout',{method:'POST'});if(!r.ok)throw Error();router.replace('/lazsip/kontributor/masuk');router.refresh();}catch{setError('Belum dapat keluar. Coba lagi.');setBusy(false);}}
- return <div className="min-h-dvh bg-[#f4f6ef] text-[#203018]"><header className="bg-white"><div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-6"><Link href="/lazsip/kontributor" className="inline-flex items-center gap-2.5"><LazsipMark size={36}/><span className="text-base font-bold">LAZSIP<small className="block text-[10px] font-normal uppercase tracking-[.15em] text-[#7f8d75]">Ruang Kontributor</small></span></Link><div className="flex min-w-0 items-center gap-3 sm:gap-5"><Link href="/lazsip" className="hidden items-center gap-1.5 text-xs text-[#687461] sm:inline-flex">Website LAZSIP<ArrowUpRight size={14}/></Link><div className="hidden min-w-0 text-right sm:block"><p className="max-w-44 truncate text-xs font-semibold">{name}</p><p className="mt-1 text-[10px] text-[#7f8d75]">{code}</p></div><button type="button" disabled={busy} onClick={logout} className="inline-flex items-center gap-2 rounded-xl bg-[#f4f6ef] px-3 py-2.5 text-xs font-semibold text-[#536349] disabled:opacity-50"><LogOut size={14}/>{busy?'Keluar...':'Keluar'}</button></div></div></header>{error&&<p role="alert" className="mx-auto mt-4 max-w-7xl px-4 text-sm text-red-700">{error}</p>}<main id="contributor-content" className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10">{children}</main><footer className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-4 py-6 text-[11px] text-[#7f8d75] sm:px-6"><span>LAZSIP · Ruang Kontributor</span><Link href="/lazsip">Kembali ke website LAZSIP ↗</Link></footer></div>;
+ return <div className={styles.shell}>
+  <header className={styles.header}><div className={styles.headerInner}>
+   <Link href="/lazsip/kontributor" className={styles.brand}><LazsipMark size={36}/><span>LAZSIP<small>RUANG KONTRIBUTOR</small></span></Link>
+   <div className={styles.headerActions}><Link href="/lazsip" aria-label="Website LAZSIP" className={styles.website}><span>Website LAZSIP</span><ArrowUpRight size={15}/></Link><div className={styles.identity}><span className={styles.avatar} aria-hidden="true">{name.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()}</span><span><strong>{name}</strong><small>{code} · Kontributor</small></span></div><button type="button" disabled={busy} onClick={logout} aria-label={busy?"Keluar...":"Keluar"} title="Keluar dari akun" className={styles.logout}><LogOut size={15}/><span>{busy?'Keluar...':'Keluar'}</span></button></div>
+  </div></header>
+  {error&&<p role="alert" className={styles.logoutError}>{error}</p>}
+  <main id="contributor-content" className={styles.main}>{children}</main>
+  <footer className={styles.footer}><span>LAZSIP · Ruang Kontributor</span><Link href="/lazsip">Kembali ke website LAZSIP ↗</Link></footer>
+ </div>;
 }
