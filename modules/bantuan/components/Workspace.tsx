@@ -5,6 +5,7 @@ import { RupiahNumberInput } from "@/components/ui/RupiahNumberInput";
 import { readWorkSignals } from "../api/work-signals";
 import { HandoverReport } from "./HandoverReport";
 import { AdminCorrection } from "./AdminCorrection";
+import { AmountCorrection } from "./AmountCorrection";
 import { attachmentAccept } from "../attachments";
 import { PwaPushControl } from "../pwa/PwaPushControl";
 import { PwaNotifications } from "../pwa/PwaNotifications";
@@ -279,6 +280,7 @@ function Detail({ row,viewer,staff,reload,origin }: {origin?:{key:string;label:s
       <div><small>Penyalur</small><strong>{row.manualDistributorName??(row.distributionType==="direct"?"Bendahara langsung":person(row.distributorId))}</strong></div>
       <div><small>{row.disbursedAt?"Dana dicairkan":"Referensi dana"}</small><strong>{row.disbursedAt?day(row.disbursedAt):row.fundReference??"Belum ada"}</strong></div>
     </div>
+    <AmountCorrection key={`amount-correction-${row.id}-${row.version}`} row={row} viewer={viewer} reload={reload}/>
     <section className={s.nextStep} aria-label="Langkah berikutnya"><span className={s.nextStepIcon}><Icon name="arrow"/></span><div><small>LANGKAH BERIKUTNYA</small><h2>{upcoming.title}</h2><p>{upcoming.description}</p></div><span className={s.nextOwner}>{upcoming.owner}</span>{canAct&&<button type="button" className={s.button} onClick={openActions}>{canReviewSurvey?"Periksa & koreksi hasil survei":isSurveyEntry?"Isi hasil survei":"Buka langkah berikutnya"}<Icon name="arrow"/></button>}</section>
     <PageGuide title="Cara menyelesaikan tahap pengajuan ini" steps={["Periksa Data pemohon dan Dokumen pendukung terlebih dahulu.",canAct?"Tekan Buka langkah berikutnya untuk menuju form tindakan Anda.":`Tahap ini menunggu ${upcoming.owner}. Anda dapat memantau perkembangan melalui Riwayat.`,"Isi form yang tersedia, lalu konfirmasi. Setelah berhasil, Anda kembali ke daftar pengajuan."]}/>
     <div className={s.caseWorkspace}>

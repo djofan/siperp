@@ -10,6 +10,8 @@ class TokenIssuer
 {
     public function issue(User $user, string $name = 'next-server', ?CarbonInterface $expiresAt = null): NewAccessToken
     {
-        return $user->createToken($name, ['*'], $expiresAt ?? now()->addDays(7));
+        $contributor = $name === 'lazsip-contributor' || preg_match('/^KZ[0-9]{3,}$/D', (string) $user->code);
+
+        return $user->createToken($contributor ? 'lazsip-contributor' : $name, $contributor ? ['lazsip-contributor'] : ['*'], $expiresAt ?? now()->addDays(7));
     }
 }

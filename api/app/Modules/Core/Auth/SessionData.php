@@ -10,6 +10,11 @@ class SessionData
 {
     public function forUser(User $user): array
     {
+        if (SessionScope::contributorOnly($user)) {
+            return ['userId' => $user->id, 'name' => $user->name, 'code' => $user->code,
+                'isSuperadmin' => false, 'moduleSlugs' => [], 'moduleRoles' => [],
+                'panelRedirect' => '/lazsip/kontributor'];
+        }
         $access = DB::table('module_access')->join('modules', 'modules.id', '=', 'module_access.module_id')
             ->where('module_access.user_id', $user->id)->where('modules.is_active', true)
             ->get(['modules.slug', 'module_access.role']);

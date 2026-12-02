@@ -80,7 +80,7 @@ class ApplicationReminderController
                 if ($owner) { $assigned = $owner; $roles = []; }
             }
             $involved = DB::table('bantuan_events')->where('application_id', $row->id)
-                ->whereIn('action', ['submit','screen_pass','review1_approve','assign_survey','survey_submit','survey_review_submit','approve','fund_submit','fund_approve','disburse','handover','survey_return','survey_decline'])
+                ->whereIn('action', ['submit','screen_pass','review1_approve','review1_reconsider','assign_survey','survey_submit','survey_review_submit','approve','fund_submit','fund_approve','disburse','handover','survey_return','survey_decline'])
                 ->pluck('actor_id')->all();
             $fundOwners = DB::table('bantuan_funding_request_items as items')
                 ->join('bantuan_funding_requests as groups', 'groups.id', '=', 'items.funding_request_id')

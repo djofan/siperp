@@ -303,12 +303,22 @@ export function IntakeForm({viewer,initial,direct=false}:{viewer:BantuanViewer;i
     try{
       if(form.applicant.name&&/^[0-9]{16}$/.test(String(form.applicant.nik??""))){const draft=await persist(form);stopping.current=true;operation.current="done";setManualDraft(draft);}
       else{await writeLocal(form,savedRef.current);setSaveState("local");if(exit){stopping.current=true;operation.current="done";router.push(href(homeByRole[viewer.role]));}else setToast("Draft disimpan pada perangkat. Lengkapi nama dan NIK agar tersimpan ke server.");}
-    }catch(e){setError(e instanceof Error?e.message:"Draft belum tersimpan.");}finally{if(operation.current==="save")operation.current="idle";setBusy(false);}
+    }catch(e){showSaveError(e,"Draft belum tersimpan.");}finally{if(operation.current==="save")operation.current="idle";setBusy(false);}
+  }
+  function showSaveError(cause:unknown,fallback:string){
+    if(cause instanceof RequestError){
+      setErrors(cause.fields);
+      const keys=Object.keys(cause.fields).map(key=>key.replace(/^applicant\./,""));
+      const firstStep=other?otherReporterFields:[...fields.slice(0,12),...reporterFields];
+      if(keys.some(key=>firstStep.some(field=>field.key===key)))update("step",0);
+      else if(keys.some(key=>(other?otherRequestFields:fields.slice(12)).some(field=>field.key===key||key.startsWith(field.key+"."))))update("step",1);
+    }
+    setError(cause instanceof Error?cause.message:fallback);
   }
   function validateStep(step:number):boolean{
     let current:Record<string,string[]>={};
     if(other){current=validateFields(step===0?otherReporterFields:step===1?otherRequestFields:[],form.applicant);}
-    else if(step===0){current=validateFields(fields.slice(0,12),form.applicant);if(form.source==="bypass"&&form.bypassReason.trim().length<5)current.bypassReason=["Alasan langsung minimal 5 karakter."];}
+    else if(step===0){current={...validateFields(fields.slice(0,12),form.applicant),...validateFields(reporterFields,form.applicant)};if(form.source==="bypass"&&form.bypassReason.trim().length<5)current.bypassReason=["Alasan langsung minimal 5 karakter."];}
     if(!other&&step===1)current=validateFields(fields.slice(12),form.applicant);
     setErrors(current);if(Object.keys(current).length){setError("Periksa kolom yang ditandai sebelum melanjutkan.");return false;}return true;
   }
@@ -317,7 +327,7 @@ export function IntakeForm({viewer,initial,direct=false}:{viewer:BantuanViewer;i
     if(!validateStep(form.step))return;
     if(form.step===2&&!editingProcessed&&!photoReady){setError("Foto belum lengkap atau masih mengunggah: "+missingPhotos.join(", "));return;}
     if(form.step<3){
-      if(form.step===1){operation.current="advance";setBusy(true);try{await persist(form);}catch(e){setError(e instanceof Error?e.message:"Draft belum tersimpan.");return;}finally{operation.current="idle";setBusy(false);}}
+      if(form.step===1){operation.current="advance";setBusy(true);try{await persist(form);}catch(e){showSaveError(e,"Draft belum tersimpan.");return;}finally{operation.current="idle";setBusy(false);}}
       update("step",form.step+1);window.scrollTo({top:0,behavior:"smooth"});return;
     }
     operation.current="submit";stopping.current=true;setBusy(true);
@@ -335,7 +345,7 @@ export function IntakeForm({viewer,initial,direct=false}:{viewer:BantuanViewer;i
         cleanup:clearLocal,
       });
       window.scrollTo({top:0,behavior:"smooth"});
-    }catch(e){if(e instanceof RequestError)setErrors(e.fields);setError(e instanceof Error?e.message:"Pengajuan belum berhasil dikirim. Isian tetap tersimpan.");}
+    }catch(e){showSaveError(e,"Pengajuan belum berhasil dikirim. Isian tetap tersimpan.");}
     finally{if(String(operation.current)!=="done"){operation.current="idle";stopping.current=false;}setBusy(false);}
   }
   useEffect(()=>{

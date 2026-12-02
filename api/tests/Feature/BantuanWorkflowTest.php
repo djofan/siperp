@@ -2770,3 +2770,99 @@ it('allows Call Center and intake creator to delete and replace a document uploa
     ['requester','draft'], ['requester','needs_data'],
     ['verifier','review1'], ['verifier','survey_assignment'],
 ]);
+
+
+it('reconsiders accepted stage one decisions without erasing evidence and can then reject', function (string $role) {
+    $id = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
+    Application::findOrFail($id)->forceFill(['status' => 'survey_assigned', 'verifier_id' => $this->verifier->id])->save();
+    $doc = bantuanDoc($id, 'ktp');
+    $actor = $role === 'call_center' ? $this->cc : bantuanUser($role === 'superadmin' ? 'admin' : $role);
+    if ($role === 'superadmin') $actor->forceFill(['is_superadmin' => true])->save();
+    $url = '/api/v1/bantuan/applications/'.$id.'/actions/';
+    $this->actingAs($actor, 'sanctum')->postJson($url.'review1_reconsider', ['version' => 1, 'reason' => 'Perlu meninjau ulang kelayakan awal'])->assertOk()
+        ->assertJsonPath('data.status', 'review1')->assertJsonPath('data.verifierId', null)->assertJsonPath('data.version', 2);
+    expect(DB::table('bantuan_documents')->where('id', $doc)->value('deleted_at'))->toBeNull();
+    $event = DB::table('bantuan_events')->where('application_id', $id)->where('action', 'review1_reconsider')->first();
+    expect($event->from_status)->toBe('survey_assigned')->and($event->to_status)->toBe('review1');
+    $details = json_decode(Crypt::decryptString($event->details), true);
+    expect($details['previousVerifierId'])->toBe($this->verifier->id)->and($details['reason'])->toBe('Perlu meninjau ulang kelayakan awal');
+    expect(DB::table('bantuan_notifications')->where('application_id', $id)->where('user_id', $this->verifier->id)->exists())->toBeTrue();
+    $this->actingAs($this->approver, 'sanctum')->postJson($url.'review1_reject', ['version' => 2, 'reason' => 'Tidak memenuhi persyaratan bantuan'])->assertOk()->assertJsonPath('data.status', 'rejected_t1');
+})->with(['call_center', 'approver', 'chair', 'survey_approver', 'admin', 'superadmin']);
+
+it('guards reconsideration by version reason role and existing survey progress', function () {
+    $id = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
+    $row = Application::findOrFail($id);
+    $row->forceFill(['status' => 'survey_assignment'])->save();
+    $url = '/api/v1/bantuan/applications/'.$id.'/actions/review1_reconsider';
+    $this->postJson($url, ['version' => 1])->assertUnprocessable();
+    $this->postJson($url, ['version' => 2, 'reason' => 'Alasan revisi keputusan'])->assertConflict();
+    $this->actingAs($this->verifier, 'sanctum')->postJson($url, ['version' => 1, 'reason' => 'Alasan revisi keputusan'])->assertNotFound();
+    $this->actingAs($this->cc, 'sanctum');
+    foreach (['survey_cc_review', 'survey_submitted', 'review2', 'approved', 'fund_ready', 'fund_submitted', 'fund_approved', 'disbursed', 'completed'] as $status) {
+        $row->forceFill(['status' => $status])->save();
+        $this->postJson($url, ['version' => 1, 'reason' => 'Alasan revisi keputusan'])->assertConflict();
+        expect($row->refresh()->status)->toBe($status);
+    }
+    $row->forceFill(['status' => 'survey_assigned', 'survey' => ['currentCondition' => 'Survei sudah dikerjakan']])->save();
+    $this->postJson($url, ['version' => 1, 'reason' => 'Alasan revisi keputusan'])->assertConflict();
+    expect($row->refresh()->survey['currentCondition'])->toBe('Survei sudah dikerjakan');
+    $row->forceFill(['status' => 'survey_assignment', 'survey' => null])->save();
+    $this->postJson($url, ['version' => 1, 'reason' => 'Alasan revisi keputusan'])->assertOk()->assertJsonPath('data.status', 'review1');
+    $this->actingAs($this->approver, 'sanctum')->postJson('/api/v1/bantuan/applications/'.$id.'/actions/review1_approve', ['version' => 2])->assertOk()->assertJsonPath('data.status', 'survey_assignment');
+});
+
+
+it('allows authorized staff to correct completed aid amounts without rewriting transfer records or removing evidence', function (string $role) {
+    $id = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
+    $row = Application::findOrFail($id);
+    $row->forceFill(['status' => 'completed', 'amount' => 250, 'disbursed_at' => now()->subDays(2), 'completed_at' => now()->subDay(),
+        'handover' => ['amount' => 2500000, 'date' => now()->subDay()->toDateString(), 'method' => 'tunai', 'notes' => 'Sudah diterima'],
+        'manual_process' => ['transferRecipient' => ['transferAmount' => 2500000, 'bank' => 'BSI']]])->save();
+    $doc = bantuanDoc($id, 'handover');
+    $actor = $role === 'call_center' ? $this->cc : bantuanUser('admin');
+    if ($role === 'superadmin') $actor->forceFill(['is_superadmin' => true])->save();
+    $this->actingAs($actor, 'sanctum')->postJson('/api/v1/bantuan/applications/'.$id.'/actions/correct_amount', [
+        'version' => 1, 'amount' => 2500000, 'handoverAmount' => 2500000, 'reason' => 'Salah input nominal card, sesuai bukti Rp 2.500.000', 'confirmation' => $row->number,
+    ])->assertOk()->assertJsonPath('data.status', 'completed')->assertJsonPath('data.amount', 2500000)->assertJsonPath('data.version', 2);
+    $row->refresh();
+    expect($row->handover['amount'])->toBe(2500000)->and($row->handover['notes'])->toBe('Sudah diterima')
+        ->and($row->manual_process['transferRecipient']['transferAmount'])->toBe(2500000);
+    expect(DB::table('bantuan_documents')->where('id', $doc)->value('deleted_at'))->toBeNull();
+    $event = DB::table('bantuan_events')->where('application_id', $id)->where('action', 'correct_amount')->first();
+    $details = json_decode(Crypt::decryptString($event->details), true);
+    expect($details['previousAmount'])->toBe(250)->and($details['amount'])->toBe(2500000)->and($details['previousHandover']['amount'])->toBe(2500000);
+})->with(['call_center', 'admin', 'superadmin']);
+
+it('guards amount correction by role version confirmation and valid rupiah input', function () {
+    $id = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
+    $row = Application::findOrFail($id);$row->forceFill(['status' => 'disbursed', 'amount' => 1000000])->save();
+    $url = '/api/v1/bantuan/applications/'.$id.'/actions/correct_amount';
+    $input = ['version' => 1, 'amount' => 2500000, 'reason' => 'Koreksi sesuai bukti asli', 'confirmation' => $row->number];
+    $this->actingAs($this->approver, 'sanctum')->postJson($url, $input)->assertForbidden();
+    $this->actingAs($this->cc, 'sanctum');
+    $this->postJson($url, [...$input, 'version' => 99])->assertConflict();
+    $this->postJson($url, [...$input, 'confirmation' => 'salah'])->assertUnprocessable();
+    $this->postJson($url, [...$input, 'reason' => ''])->assertUnprocessable();
+    $this->postJson($url, [...$input, 'amount' => 2.5])->assertUnprocessable();
+    $this->postJson($url, [...$input, 'amount' => 0])->assertUnprocessable();
+    $this->postJson($url, [...$input, 'handoverAmount' => 2500000])->assertConflict();
+    expect($row->refresh()->amount)->toBe(1000000);
+    $this->postJson($url, $input)->assertOk()->assertJsonPath('data.amount', 2500000)->assertJsonPath('data.status', 'disbursed');
+});
+
+it('does not overwrite actual handover differences when correcting the card alone', function () {
+    $id = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
+    $row = Application::findOrFail($id);$row->forceFill(['status' => 'completed', 'amount' => 1000000, 'handover' => ['amount' => 900000, 'differenceReason' => 'Selisih dikembalikan']])->save();
+    $this->postJson('/api/v1/bantuan/applications/'.$id.'/actions/correct_amount', ['version' => 1, 'amount' => 1100000, 'reason' => 'Koreksi nominal card sesuai bukti', 'confirmation' => $row->number])->assertOk();
+    expect($row->refresh()->handover)->toBe(['amount' => 900000, 'differenceReason' => 'Selisih dikembalikan']);
+});
+
+it('does not permit amount correction while an active funding request holds its snapshot', function () {
+    $id = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
+    $row = Application::findOrFail($id);$row->forceFill(['status' => 'fund_ready', 'amount' => 1000000])->save();
+    $this->actingAs($this->fund, 'sanctum')->postJson('/api/v1/bantuan/funding-requests', ['items' => [['id' => $id, 'version' => 1]], 'title' => 'Uji nominal'])->assertCreated();
+    $row->refresh();
+    $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications/'.$id.'/actions/correct_amount', ['version' => $row->version, 'amount' => 2500000, 'reason' => 'Koreksi nominal card sesuai bukti', 'confirmation' => $row->number])->assertConflict();
+    expect($row->refresh()->amount)->toBe(1000000);
+});

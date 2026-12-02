@@ -4,6 +4,7 @@ import { describeApiProblem } from "@/lib/api-problem";
 
 import { useState, type FormEvent, type SVGProps } from "react";
 import { useRouter } from "next/navigation";
+import Link from 'next/link';
 import { cn } from "@/lib/utils";
 
 function AccountIcon(props: SVGProps<SVGSVGElement>) {
@@ -223,9 +224,10 @@ export function LoginForm() {
         )}
 
         {error && (
-          <p className="rounded-lg border border-[#E5484D]/40 bg-[#E5484D]/10 px-3 py-2 text-sm text-[#E5484D]">
-            {error}
-          </p>
+          <div role="alert" className="rounded-lg border border-[#E5484D]/40 bg-[#E5484D]/10 px-3 py-2 text-sm text-[#E5484D]">
+            <p>{error}</p>
+            {/^KZ[0-9]+$/i.test(code.trim())&&<Link href="/lazsip/kontributor/masuk" className="mt-2 inline-block font-semibold underline underline-offset-4">Buka halaman Masuk Kontributor →</Link>}
+          </div>
         )}
 
         <button

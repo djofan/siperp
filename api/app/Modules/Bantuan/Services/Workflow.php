@@ -16,6 +16,7 @@ class Workflow
         'request_data' => [['screening', 'review1'], ['call_center', 'approver', 'chair', 'survey_approver'], 'needs_data'],
         'review1_approve' => [['review1'], ['approver', 'chair', 'survey_approver'], 'survey_assignment'],
         'review1_reject' => [['review1'], ['approver', 'chair', 'survey_approver'], 'rejected_t1'],
+        'review1_reconsider' => [['survey_assignment', 'survey_assigned'], ['call_center', 'approver', 'chair', 'survey_approver'], 'review1'],
         'assign_survey' => [['survey_assignment', 'survey_assigned'], ['call_center'], 'survey_assigned'],
         'survey_save' => [['survey_assigned'], ['verifier'], 'survey_assigned'],
         'survey_submit' => [['survey_assigned'], ['verifier'], 'survey_cc_review'],
@@ -28,6 +29,7 @@ class Workflow
         'survey_address' => [['survey_assignment', 'survey_assigned', 'survey_cc_review'], ['call_center'], null],
         'survey_location' => [['survey_assignment', 'survey_assigned', 'survey_cc_review'], ['call_center', 'verifier'], null],
         'revise_amount' => [['approved', 'fund_ready'], ['approver', 'chair'], null],
+        'correct_amount' => [['approved', 'fund_ready', 'fund_submitted', 'fund_approved', 'disbursed', 'completed', 'delivery_failed', 'returned'], ['call_center'], null],
         'approve' => [['survey_submitted', 'review2', 'bypass_review'], ['approver', 'chair'], 'approved'],
         'review_reject' => [['survey_submitted', 'review2', 'bypass_review'], ['approver', 'chair'], 'rejected_t2'],
         'survey_again' => [['survey_submitted', 'review2'], ['approver', 'chair'], 'survey_assigned'],
@@ -60,6 +62,11 @@ class Workflow
             abort_unless(! $states || in_array($row->status, $states, true), 409, 'Tindakan tidak sesuai tahap pengajuan.');
             $from = $row->status;
             $other = ($row->applicant['intakeType'] ?? null) === 'other';
+            if ($action === 'review1_reconsider') {
+                abort_if($other || $row->source === 'bypass', 409, 'Pengajuan ini tidak melalui pemeriksaan tahap 1.');
+                abort_if(!empty($row->survey), 409, 'Hasil survei sudah mulai diisi. Gunakan proses pemeriksaan survei; keputusan tahap 1 tidak dapat ditarik kembali.');
+                $row->verifier_id = null;
+            }
             abort_if($action === 'other_report' && !$other, 422, 'Laporan tambahan hanya untuk Pengajuan lainnya.');
             abort_if($other && in_array($action, ['review1_approve','assign_survey','survey_again'], true), 422, 'Pengajuan lainnya tidak melalui survei.');
             if ($other && $action === 'screen_pass') $next = 'review2';
@@ -94,7 +101,7 @@ class Workflow
                 abort_if($row->created_by === $request->user()->id, 403, 'Review Call Center harus dilakukan petugas lain.');
             }
             $reason = null;
-            if (in_array($action, ['screen_reject', 'request_data', 'review1_reject', 'review_reject', 'survey_again', 'survey_return', 'survey_decline', 'fund_reject', 'delivery_fail', 'cancel', 'reopen', 'comment', 'revise_amount'], true)) {
+            if (in_array($action, ['screen_reject', 'request_data', 'review1_reject', 'review1_reconsider', 'review_reject', 'survey_again', 'survey_return', 'survey_decline', 'fund_reject', 'delivery_fail', 'cancel', 'reopen', 'comment', 'revise_amount'], true)) {
                 $reason = $request->validate(['reason' => 'required|string|min:5|max:5000'])['reason'];
             }
             if (in_array($action, ['survey_review_save', 'survey_review_submit', 'survey_return'], true)) {
@@ -217,6 +224,18 @@ class Workflow
             }
             if ($action === 'revise_amount') {
                 $row->amount = $request->validate(['amount' => 'required|integer|min:1|max:9000000000000'])['amount'];
+            }
+            if ($action === 'correct_amount') {
+                $correction = $request->validate(['amount' => 'required|integer|min:1|max:9000000000000',
+                    'handoverAmount' => 'sometimes|integer|min:1|max:9000000000000',
+                    'reason' => 'required|string|min:10|max:5000', 'confirmation' => 'required|string']);
+                abort_unless($correction['confirmation'] === $row->number, 422, 'Ketik nomor pengajuan untuk mengonfirmasi koreksi nominal.');
+                $reason = $correction['reason'];
+                $row->amount = $correction['amount'];
+                if (array_key_exists('handoverAmount', $correction)) {
+                    abort_unless($row->handover !== null, 409, 'Belum ada laporan penyerahan. Koreksi laporan hanya setelah laporan dicatat.');
+                    $row->handover = array_replace($row->handover, ['amount' => $correction['handoverAmount']]);
+                }
             }
             if ($action === 'approve') {
                 $row->amount = $request->validate(['amount' => 'required|integer|min:1|max:9000000000000'])['amount'];
@@ -362,6 +381,7 @@ class Workflow
                 'previousVerifierId' => $before['verifier_id'] ?? null, 'previousDistributorId' => $before['distributor_id'] ?? null,
                 'previousDistributionType' => $before['distribution_type'] ?? null, 'distributionType' => $row->distribution_type,
                 'previousAmount' => $before['amount'] ?? null, 'reference' => $row->fund_reference, 'previousSurvey' => $before['survey'] ?? null, 'survey' => $row->survey, 'handover' => $row->handover,
+                'previousHandover' => $before['handover'] ?? null,
                 'previousApplicant' => $before['applicant'] ?? null, 'applicant' => $row->applicant];
             if ($action === 'disburse') {
                 $details['transfer'] = $transfer;
@@ -378,6 +398,8 @@ class Workflow
             // Keep Call Center informed on first submission even when approval starts immediately.
             if ($action === 'submit' && $from === 'draft') $targets[] = 'call_center';
             if ($action === 'fund_reject') $targets[] = 'call_center';
+            if ($action === 'review1_reconsider') $targets[] = 'call_center';
+            if ($action === 'correct_amount') $targets = ['call_center', 'approver', 'chair', 'treasurer', 'fund_requester'];
             if (in_array($action, ['survey_decline', 'survey_revise'], true)) $targets = ['call_center'];
             // Notify the next responsible team; field staff only receive events affecting their task.
             $users = match ($action) {
@@ -388,6 +410,8 @@ class Workflow
                 'comment' => [$row->created_by, $row->verifier_id, $row->distributor_id],
                 default => [],
             };
+            if ($action === 'review1_reconsider') $users = [$row->created_by, $before['verifier_id'] ?? null];
+            if ($action === 'correct_amount') $users = [$row->created_by, $row->verifier_id, $row->distributor_id];
             if (in_array($action, ['assign_survey', 'survey_return', 'survey_again', 'survey_address', 'request_data', 'comment'], true)) $targets = [];
             // Draft saves and map adjustments are not new tasks.
             if (in_array($action, ['survey_save', 'survey_review_save', 'survey_location'], true)) { $targets = []; $users = []; }

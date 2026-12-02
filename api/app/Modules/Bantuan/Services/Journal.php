@@ -22,6 +22,8 @@ class Journal
         $eventAction = $action;
         $action = ['revise_amount' => 'Nominal bantuan diperbarui', 'admin_correct' => 'Data pengajuan dikoreksi admin', 'submit' => 'Pengajuan dikirim', 'screen_pass' => 'Menunggu review tahap 1',
             'review1_approve' => 'Disetujui untuk survei', 'assign_survey' => 'Anda mendapat tugas survei',
+            'review1_reconsider' => 'Persetujuan tahap 1 ditarik untuk diperiksa kembali; penugasan survei sebelumnya dihentikan',
+            'correct_amount' => 'Nominal bantuan atau laporan penyerahan dikoreksi',
             'survey_submit' => 'Hasil survei menunggu review Call Center', 'approve' => 'Nominal bantuan ditetapkan',
             'survey_revise' => 'Verifikator sedang memperbaiki hasil survei',
             'survey_review_withdraw' => 'Hasil survei dikembalikan ke pemeriksaan Call Center',

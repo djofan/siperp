@@ -1,5 +1,32 @@
 # Konvensi REST API Siperp
 
+Bantuan correct_amount: Call Center/admin/superadmin dapat mengoreksi amount card
+pada approved/fund_ready/fund_submitted/fund_approved/disbursed/completed/
+delivery_failed/returned, tanpa kartu dana aktif. Wajib version, reason 10–5000,
+confirmation sama dengan nomor pengajuan, amount rupiah bulat 1..9000000000000.
+Opsional handoverAmount hanya mengubah laporan yang sudah ada. Status, tanggal,
+dokumen, catatan transfer Bendahara dan snapshot kartu dana lama dipertahankan.
+Audit mencatat previousAmount, amount, previousHandover, handover dan alasan;
+notifikasi ke petugas terkait. Koreksi ini tidak melakukan transfer uang.
+
+KZ: login Core/umum dan login modul lain menolak kode KZ; masuk hanya lewat
+`lazsip/contributor/sessions`. Dedicated KZ dan token lazsip-contributor (termasuk
+wildcard lama) dibatasi middleware user.active ke contributor/me milik sendiri,
+auth/me dan logout. SessionData tidak mengirim grants Core; panelRedirect ke
+/lazsip/kontributor dan seluruh /admin diarahkan kembali. Sesi staff terpisah tetap
+berjalan dengan izin Core aslinya. Token kontributor baru hanya memiliki ability
+lazsip-contributor; nama token lama tetap dikenali, tanpa migration.
+
+Bantuan: aksi review1_reconsider (version, reason 5–5000) oleh Call Center,
+approver/chair/survey_approver/admin mengembalikan survey_assignment/survey_assigned
+ke review1 sebelum hasil survei diisi. Khusus intake biasa, tanpa kartu dana aktif.
+Penugasan verifikator dihentikan, dokumen tetap ada, riwayat dan alasan tercatat;
+penyetuju dan petugas lama menerima notifikasi. Penerimaan/penolakan berikutnya
+mengikuti izin dan independensi keputusan yang sudah berlaku.
+Validasi telepon mengabaikan karakter arah tak terlihat dari WhatsApp dan menerima
+nonbreaking space. Pesan membedakan nomor pemohon/pelapor; draft-save error harus
+menandai kolom dan mengarahkan kembali ke langkah terkait tanpa menghapus isian.
+
 SEO publik: GET `/seo/sitemap` anonim/read-only, throttle payment-status, paginasi
 page 1..1000000 dan per_page 1..1000. Hanya path konten terbit dari modul aktif,
 beserta lastModified asli bila tersedia; tidak ada data penerima, transaksi,
