@@ -6,6 +6,8 @@ import { applyAcademyTodayContract } from './academy-today-contract.mjs';
 import { applyAcademyProgressContract } from './academy-progress-contract.mjs';
 import { applyTanwirTaskRecapContract } from './tanwir-task-recap-contract.mjs';
 import { applyRapatContract } from './rapat-contract.mjs';
+import { applyLazsipContributorContract } from './lazsip-contributor-contract.mjs';
+import { applySeoContract } from './seo-contract.mjs';
 
 // Preserve the existing partial Core/Academy contract as the baseline. Module
 // additions live here; openapi.json is generated, never edited by hand.
@@ -689,6 +691,8 @@ document['x-lazsip-offline-donors'] = {input:'offlineDonorCount: optional intege
 for (const [path, method] of [['/api/v1/lazsip/campaigns','post'],['/api/v1/lazsip/campaigns/{id}','put']]) {
  document.paths[path][method].requestBody.content['application/json'].schema.properties.offlineDonorCount = {type:['integer','null'],minimum:0,maximum:2147483647,description:'Historical/offline donors not already recorded in website transactions. Optional; null resets to zero.'};
 }
+applyLazsipContributorContract(document);
+applySeoContract(document);
 const output = `${JSON.stringify(document, null, 2)}\n`;
 const target = new URL('../docs/openapi.json', import.meta.url);
 if (process.argv.includes('--check')) {

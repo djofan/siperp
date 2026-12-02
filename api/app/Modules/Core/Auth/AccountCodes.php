@@ -22,14 +22,23 @@ class AccountCodes
     public static function next(string $kind = 'member'): string
     {
         return DB::transaction(function () use ($kind) {
-            $key = $kind === 'admin' ? 'core-admin-login' : 'core-login';
+            $key = match ($kind) {
+                'admin' => 'core-admin-login', 'lazsip-contributor' => 'core-lazsip-contributor-login', default => 'core-login'
+            };
             DB::table('participant_sequences')->insertOrIgnore(['module_slug' => $key, 'last_number' => 0]);
             $counter = DB::table('participant_sequences')->where('module_slug', $key)->lockForUpdate()->first();
             $number = $counter->last_number;
             do {
-                $code = ($kind === 'admin' ? 'AMSIP' : 'SIP-').str_pad((string) ++$number, $kind === 'admin' ? 4 : 6, '0', STR_PAD_LEFT);
+                $prefix = match ($kind) {
+                    'admin' => 'AMSIP','lazsip-contributor' => 'KZ',default => 'SIP-'
+                };
+                $padding = match ($kind) {
+                    'admin' => 4,'lazsip-contributor' => 3,default => 6
+                };
+                $code = $prefix.str_pad((string) ++$number, $padding, '0', STR_PAD_LEFT);
             } while (DB::table('user_login_codes')->where('code', $code)->exists());
             DB::table('participant_sequences')->where('module_slug', $key)->update(['last_number' => $number]);
+
             return $code;
         }, 3);
     }
@@ -40,14 +49,18 @@ class AccountCodes
         for ($number = 1; $number <= 999; $number++) {
             $code = 'SIP'.str_pad((string) $number, 3, '0', STR_PAD_LEFT);
             if (! DB::table('user_login_codes')->where('code', $code)->exists()
-                && ! User::where('code', $code)->exists()) return $code;
+                && ! User::where('code', $code)->exists()) {
+                return $code;
+            }
         }
         throw ValidationException::withMessages(['code' => 'Seluruh kode SIP001–SIP999 sudah digunakan.']);
     }
 
     public static function releaseBantuan(User $user): void
     {
-        if (! preg_match('/^SIP[0-9]{3}$/D', $user->code)) return;
+        if (! preg_match('/^SIP[0-9]{3}$/D', $user->code)) {
+            return;
+        }
         $user->code = 'ARCH-'.strtoupper(substr(hash('sha256', $user->id), 0, 24));
         $user->save();
     }
@@ -70,14 +83,19 @@ class AccountCodes
     public static function find(string $code): ?User
     {
         $code = self::normalize($code);
-        if (! self::valid($code)) return null;
+        if (! self::valid($code)) {
+            return null;
+        }
         $id = DB::table('user_login_codes')->where('code', $code)->value('user_id');
+
         return $id ? User::find($id) : null;
     }
 
     public static function ensureAdmin(User $user): void
     {
-        if ($user->is_superadmin || preg_match('/^AMSIP\d{4,}$/D', $user->code)) return;
+        if ($user->is_superadmin || preg_match('/^AMSIP\d{4,}$/D', $user->code)) {
+            return;
+        }
         $user->code = self::next('admin');
         $user->save();
     }

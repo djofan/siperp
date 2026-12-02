@@ -1,24 +1,9 @@
 "use client";
-import { useRef, useState, useSyncExternalStore } from "react";
-import { Copy, ExternalLink } from "lucide-react";
-import styles from "./affiliate.module.css";
-const subscribe = () => () => {};
-const getOrigin = () => window.location.origin;
-const serverOrigin = () => "";
-
-export function ReferralLink({ path }: { path: string }) {
-  const origin = useSyncExternalStore(subscribe, getOrigin, serverOrigin);
-  const [message, setMessage] = useState("");
-  const field = useRef<HTMLInputElement>(null);
-  const link = origin + path;
-  return <div className={styles.referral}>
-    <p className={styles.subtitle}>Bagikan tautan ini untuk mengajak orang menunaikan zakat melalui LAZSIP.</p>
-    <label>Link referral<input ref={field} readOnly value={link} onFocus={event => event.target.select()}/></label>
-    <div className={styles.referralActions}><button type="button" disabled={!origin} className={styles.primary} onClick={async () => {
-      try { await navigator.clipboard.writeText(link); setMessage("Link referral berhasil disalin."); }
-      catch { field.current?.focus(); field.current?.select(); setMessage("Pilih Salin pada kolom link untuk menyalin secara manual."); }
-    }}><Copy size={15}/>Salin link</button><a className={styles.textLink} href={path} target="_blank" rel="noopener noreferrer">Buka link<ExternalLink size={15}/></a></div>
-    {message && <p role="status" className={styles.hint}>{message}</p>}
-    <p className={styles.hint}>Link sudah bisa dibagikan. Pencatatan transaksi referral, komisi, dan penarikan dana belum diaktifkan.</p>
-  </div>;
+import {useRef,useState,useSyncExternalStore} from 'react';
+import {Copy,ExternalLink} from 'lucide-react';
+const subscribe=()=>()=>{};const getOrigin=()=>window.location.origin;const serverOrigin=()=>'';
+export function ReferralLink({path}:{path:string}){
+ const origin=useSyncExternalStore(subscribe,getOrigin,serverOrigin);const [message,setMessage]=useState('');const field=useRef<HTMLInputElement>(null);const codeField=useRef<HTMLInputElement>(null);const link=origin+path;const code=path.split('/').at(-1)??'';
+ async function copy(value:string,codeOnly=false){try{await navigator.clipboard.writeText(value);setMessage(codeOnly?'Kode referral berhasil disalin.':'Link referral berhasil disalin.');}catch{const target=codeOnly?codeField.current:field.current;target?.focus();target?.select();setMessage('Pilih Salin pada kolom yang disorot untuk menyalin secara manual.');}}
+ return <div className="space-y-3"><p className="text-xs leading-relaxed text-foreground/60">Bagikan link atau kode ini untuk mengajak orang menunaikan zakat melalui LAZSIP.</p><div className="grid gap-3 sm:grid-cols-[0.7fr_1.3fr]"><label className="min-w-0 text-xs font-medium text-foreground">Kode referral<input ref={codeField} readOnly value={code} onFocus={e=>e.target.select()} className="mt-2 w-full rounded-xl bg-foreground/5 px-3 py-3 text-sm font-semibold text-foreground"/></label><label className="min-w-0 text-xs font-medium text-foreground">Link referral<input ref={field} readOnly value={link} onFocus={e=>e.target.select()} className="mt-2 w-full rounded-xl bg-foreground/5 px-3 py-3 text-sm text-foreground"/></label></div><div className="flex flex-wrap items-center gap-2"><button type="button" onClick={()=>copy(code,true)} className="inline-flex items-center gap-2 rounded-full bg-foreground/5 px-4 py-2.5 text-xs font-semibold text-foreground"><Copy size={14}/>Salin kode</button><button type="button" disabled={!origin} onClick={()=>copy(link)} className="inline-flex items-center gap-2 rounded-full bg-lazsip-primary-900 px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-50"><Copy size={14}/>Salin link</button><a href={path} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-3 py-2 text-xs text-foreground">Buka link<ExternalLink size={14}/></a></div>{message&&<p role="status" className="text-xs text-foreground/65">{message}</p>}<p className="text-xs leading-relaxed text-foreground/55">Pembayaran zakat dengan kode ini tercatat pada kontributor. Bagian ditransfer dan dicatat manual oleh admin LAZSIP.</p></div>;
 }

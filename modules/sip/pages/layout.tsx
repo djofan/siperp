@@ -6,6 +6,8 @@ import { getMergedSiteContent, splitLines } from "@/modules/sip/api/siteContent"
 import { getHiddenLandingAnchors } from "@/modules/sip/api/landing";
 import { listProgramBantuan } from "@/modules/sip/api/programBantuan";
 import { ScrollReveal } from "@/modules/sip/components/ui/ScrollReveal";
+import {StructuredData} from '@/components/seo/StructuredData';
+import {organizationGraph} from '@/lib/seo/structured-data';
 
 const manrope = Manrope({ variable: "--font-sip-sans", subsets: ["latin"] });
 
@@ -32,6 +34,7 @@ export default async function SipPublicLayout({
       className={`${manrope.variable} sip-public flex min-h-screen flex-1 flex-col bg-white font-[family-name:var(--font-sip-sans)] text-sip-ink`}
     >
       <Navbar hiddenAnchors={hiddenAnchors} />
+      <StructuredData data={organizationGraph('sip',kontak)}/>
       <main className="flex-1">{children}</main>
       <Footer
         kontak={kontak}

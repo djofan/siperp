@@ -1,1 +1,1 @@
-export { default } from "@/modules/lazsip/affiliate/ProfilePage";
+export { default } from "@/modules/lazsip/affiliate/RetiredPage";

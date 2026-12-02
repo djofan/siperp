@@ -17,9 +17,10 @@ function loadTs(file, context) {
 
 async function configuration(environment) {
   const shared = loadTs("lib/security-headers.ts", {});
+  const seo = loadTs("lib/seo/policy.ts", {});
   return loadTs("next.config.ts", {
     process: { env: { NODE_ENV: environment } },
-    require: (id) => id === "./lib/security-headers" ? shared : require(id),
+    require: (id) => id === "./lib/security-headers" ? shared : id === "./lib/seo/policy" ? seo : require(id),
   }).default;
 }
 
@@ -74,4 +75,14 @@ test("HSTS is production-only and does not force unrelated subdomains or preload
   const development = await responseHeaders(await configuration("development"), "/admin/login");
   assert.equal(development.get("Strict-Transport-Security"), null);
   assert.equal(development.get("X-Content-Type-Options"), "nosniff");
+});
+
+test('private workspaces and learning pages are noindex while public content stays crawlable', async () => {
+  const config=await configuration('production');
+  for(const path of ['/admin/lazsip','/api/seo/sitemap','/payment/receipt','/lazsip/kontributor/masuk','/academy/program/zakat/pelajaran']){
+    assert.match((await responseHeaders(config,path)).get('X-Robots-Tag'),/noindex/,path);
+  }
+  for(const path of ['/lazsip','/lazsip/artikel/example','/academy/program/zakat','/sarsip']){
+    assert.equal((await responseHeaders(config,path)).get('X-Robots-Tag'),null,path);
+  }
 });

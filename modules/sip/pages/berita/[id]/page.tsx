@@ -1,3 +1,5 @@
+import {StructuredData} from '@/components/seo/StructuredData';
+import {publicContentGraph} from '@/lib/seo/structured-data';
 import { SipGallery } from "@/modules/sip/components/SipGallery";
 import { notFound } from "next/navigation";
 import { getPublishedNewsById } from "@/modules/sip/api/news";
@@ -12,6 +14,7 @@ export default async function BeritaDetailPage({ params }: { params: Promise<{ i
 
   return (
     <div className="min-h-screen bg-white pb-16 pt-24 sm:pt-28">
+      <StructuredData data={publicContentGraph({brand:'sip',path:`/berita/${id}`,title:news.title,description:news.content,image:news.image,published:news.newsDate||news.createdAt,article:true,listPath:'/berita',listTitle:'Berita'})}/>
       <div data-reveal className="mx-auto max-w-3xl px-4 sm:px-6">
         <BackButton />
         <div className="mt-4">

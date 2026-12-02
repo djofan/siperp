@@ -1,4 +1,7 @@
+import {StructuredData} from "@/components/seo/StructuredData";
+import {organizationGraph} from "@/lib/seo/structured-data";
 import { getAcademyBasePath } from "../pwa/server-navigation";
+import { requireModulePublic } from '@/modules/core/module-access';
 import { AcademyPwa } from "../pwa/AcademyPwa";
 import type { Metadata, Viewport } from "next";
 import { getAcademyUser } from "../api/access";
@@ -22,11 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export const viewport: Viewport = { themeColor: "#047857", width: "device-width", initialScale: 1, viewportFit: "cover" };
 export default async function AcademyLayout({ children }: { children: React.ReactNode }) {
+  await requireModulePublic('academy');
   const basePath = await getAcademyBasePath();
   const user = await getAcademyUser();
   const settings = await getLearningSettings();
   const notifications = user?.academyProfile && !user.isAdmin && !user.isSuperadmin ? await getExamNotifications(user.academyProfile.id) : [];
   const unread = notifications.filter(item => !item.read).length;
   const certificatesAvailable = user?.academyProfile && !user.isAdmin && !user.isSuperadmin ? (await getLearningOverview(user.academyProfile.id)).some(course => course.certificateVisible) : false;
-  return <AcademyPwa basePath={basePath}><AcademyShell certificatesAvailable={certificatesAvailable} csPhone={settings.csPhone} unreadReminders={unread} notifications={notifications} user={user ? { name: user.name, nis: user.academyProfile?.nis ?? null, isTeacher: user.isTeacher, isAdmin: user.isAdmin, isSuperadmin: user.isSuperadmin } : null}><a href="#academy-content" className="sr-only focus:not-sr-only focus:p-4">Lewati ke konten</a>{user?.academyProfile && !user.isAdmin && !user.isSuperadmin && <ReminderRefresh />}{children}</AcademyShell></AcademyPwa>;
+  return <AcademyPwa basePath={basePath}><StructuredData data={organizationGraph("academy")}/><AcademyShell certificatesAvailable={certificatesAvailable} csPhone={settings.csPhone} unreadReminders={unread} notifications={notifications} user={user ? { name: user.name, nis: user.academyProfile?.nis ?? null, isTeacher: user.isTeacher, isAdmin: user.isAdmin, isSuperadmin: user.isSuperadmin } : null}><a href="#academy-content" className="sr-only focus:not-sr-only focus:p-4">Lewati ke konten</a>{user?.academyProfile && !user.isAdmin && !user.isSuperadmin && <ReminderRefresh />}{children}</AcademyShell></AcademyPwa>;
 }

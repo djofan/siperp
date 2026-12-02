@@ -1,0 +1,8 @@
+import {sitemapData,sitemapXml} from '@/lib/seo/sitemap';
+export const dynamic='force-dynamic';
+export async function GET(_request:Request,{params}:{params:Promise<{page:string}>}){
+ const {page}=await params;if(!/^[1-9][0-9]*\.xml$/.test(page))return new Response('Not found',{status:404});
+ const number=Number(page.slice(0,-4));if(!Number.isSafeInteger(number)||number>1000000)return new Response('Not found',{status:404});
+ const data=await sitemapData(number);if(number>data.last_page)return new Response('Not found',{status:404});
+ return new Response(sitemapXml(data),{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=300'}});
+}

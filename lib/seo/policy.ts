@@ -1,0 +1,5 @@
+// Crawl controls complement authentication; never use them as access control.
+export const PRIVATE_SEO_PREFIXES=['/admin','/api','/payment','/bantuan-app','/academy-app','/lazsip/kontributor','/lazsip/affiliator','/lazsip/r','/tanwir/guru','/tanwir/peserta','/ojol/guru','/ojol/peserta','/teknisi/panel','/academy/pengajar','/academy/akun','/academy/belajar','/academy/catatan','/academy/progres','/academy/pengingat','/academy/peringkat','/academy/kuis','/academy/sertifikat','/academy/tanya-jawab','/academy/materi','/academy/angkatan','/academy/lanjut','/academy/pasang','/academy/pemeliharaan'];
+export const PRIVATE_SEO_EXACT=['/academy/masuk','/academy/daftar','/tanwir/masuk','/ojol/masuk','/teknisi/masuk','/teknisi/cek-status'];
+export const PRIVATE_SEO_PATTERNS=['/academy/program/:slug/:lessonSlug'];
+export function isPrivateSeoPath(path:string){return PRIVATE_SEO_EXACT.includes(path)||PRIVATE_SEO_PREFIXES.some(prefix=>path===prefix||path.startsWith(prefix+'/'))||/^\/academy\/program\/[^/]+\/[^/]+/.test(path);}

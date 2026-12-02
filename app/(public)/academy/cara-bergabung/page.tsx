@@ -1,1 +1,4 @@
-export { default, metadata } from "@/modules/academy/pages/cara-bergabung/page";
+export { default } from "@/modules/academy/pages/cara-bergabung/page";
+
+import { staticPageMetadata } from "@/lib/seo/pages";
+export const metadata=staticPageMetadata("/academy/cara-bergabung");

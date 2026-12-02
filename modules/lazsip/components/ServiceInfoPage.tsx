@@ -6,6 +6,7 @@ import { getWhatsAppNumber } from "../api/contact";
 import s from "./ServiceInfoPage.module.css";
 
 export const serviceLinks = [
+  { href: "/lazsip/zakat-bogor", label: "Layanan zakat di Bogor" },
   { href: "/lazsip/faq", label: "Pertanyaan umum" },
   { href: "/lazsip/refund-policy", label: "Kebijakan pengembalian dana" },
   { href: "/lazsip/terms-and-conditions", label: "Syarat & ketentuan" },

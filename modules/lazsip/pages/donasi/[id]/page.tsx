@@ -1,3 +1,5 @@
+import {StructuredData} from '@/components/seo/StructuredData';
+import {publicContentGraph} from '@/lib/seo/structured-data';
 import columnStyles from "@/modules/lazsip/components/sections/CampaignDetailColumns.module.css";
 import { notFound } from "next/navigation";
 import { getCampaignById, listCampaigns } from "@/modules/lazsip/api/campaigns";
@@ -29,6 +31,7 @@ export default async function LazsipDonasiDetailPage({
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-20 pt-28 sm:px-6 sm:pt-32">
+      <StructuredData data={publicContentGraph({brand:'lazsip',path:`/lazsip/donasi/${id}`,title:campaign.title,description:campaign.description,image:campaign.image,listPath:'/lazsip/donasi',listTitle:'Donasi & Infak'})}/>
       <BackLinkGroup homeHref="/lazsip#donasi" listHref="/lazsip/donasi" listLabel="Semua Donasi" />
 
       <h1 className="mb-8 mt-6 text-balance text-[2rem] font-extrabold leading-[1.15] tracking-tight text-lazsip-primary-900 sm:text-4xl">

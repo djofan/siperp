@@ -5,6 +5,9 @@ import { Footer } from "@/modules/lazsip/components/Footer";
 import { FloatingWhatsApp } from "@/modules/lazsip/components/FloatingWhatsApp";
 import { getSiteContent } from "@/modules/lazsip/api/siteContent";
 import { getWhatsAppNumber } from "@/modules/lazsip/api/contact";
+import { getContributorAccess } from "@/modules/lazsip/api/contributorPortal";
+import {StructuredData} from '@/components/seo/StructuredData';
+import {organizationGraph} from '@/lib/seo/structured-data';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-lazsip-sans",
@@ -21,9 +24,10 @@ export default async function LazsipPublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [kontak, legalitas] = await Promise.all([
+  const [kontak, legalitas, contributor] = await Promise.all([
     getSiteContent("kontak"),
     getSiteContent("legalitas"),
+    getContributorAccess(),
   ]);
 
   const legalitasItems = legalitas?.body
@@ -41,7 +45,9 @@ export default async function LazsipPublicLayout({
     <div
       className={`${plusJakartaSans.variable} lazsip-public flex min-h-screen flex-1 flex-col bg-lazsip-cream font-[family-name:var(--font-lazsip-sans)] text-lazsip-ink`}
     >
-      <PublicFrame navbar={<Navbar />} footer={<Footer
+      <StructuredData data={organizationGraph('lazsip',kontak??undefined)}/>
+      <PublicFrame navbar={<Navbar contributorLoggedIn={Boolean(contributor)} />} footer={<Footer
+        contributorLoggedIn={Boolean(contributor)}
         kontak={kontak ?? {}}
         legalitas={legalitasItems}
         whatsapp={whatsapp}

@@ -1,55 +1,38 @@
-# Akun affiliator LAZSIP
+# Kontributor LAZSIP
 
-Tahap ini menyediakan pendaftaran terbuka, login, logout, dashboard pribadi, dan perubahan profil. Tombol **Jadi Affiliator** di footer mengarah ke `/lazsip/affiliator/daftar`.
+Portal daftar/login/profil affiliator publik telah ditutup (halaman 404, API self-service 410). Pengelolaan berada di Admin LAZSIP → Kontributor, khusus superadmin dan role admin LAZSIP. Admin membuat akun login Core untuk kontributor tanpa memberikan role atau akses admin ERP. Login menggunakan kode otomatis KZ001, KZ002, dan seterusnya, bukan email. Data akun affiliator lama tetap disimpan; identitas dan kode lamanya disalin ke data kontributor oleh migration, tanpa menghapus akun atau dokumen.
 
-## Alur pengguna
+## Alur admin
 
-1. Pengguna baru mengisi nama, email, nomor telepon 8–15 angka (opsional awalan +), password minimal 12 karakter dan konfirmasi.
-2. Akun Core dan keanggotaan affiliator langsung aktif tanpa persetujuan admin. Cookie sesi HttpOnly dipasang; pengguna langsung masuk ke panel.
-3. Login affiliator menggunakan email dan password. Kode internal Core tidak ditampilkan pada panel atau respons profil affiliator. Password tidak muncul kembali dan tidak disimpan di browser storage.
-4. Akun ERP yang sudah ada cukup masuk menggunakan email/password pada `/lazsip/affiliator/masuk`. Keanggotaan otomatis dibuat satu kali; akun duplikat tidak dibuat berdasarkan email.
-5. `/lazsip/affiliator/profil` mengubah nama, email dan telepon milik sendiri. Nama/email dipakai bersama akun ERP. Logout mencabut token aktif melalui endpoint Core.
+1. Tambah kontributor. Isi nama, WhatsApp, password awal beserta konfirmasinya, dan persentase bagian (0–100, maksimal dua desimal). Email, NIK, tempat/tanggal lahir, alamat, pekerjaan, rekening bank, nomor/tanggal SK, catatan, dan dokumen dapat dilengkapi kemudian.
+2. Unggah KTP, SK, pendukung, atau bukti transfer. Mendukung beberapa file, maksimal 10 MiB per berkas. Profil sensitif dan file dienkripsi. Dokumen tidak tersedia di upload publik; hanya admin berwenang dapat mengunduh atau menghapusnya. Hapus dokumen menggunakan soft-delete; ciphertext dipertahankan untuk audit.
+3. Bagikan kode atau link `/lazsip/r/{code}`. Link mengarah ke `/lazsip/zakat?...#form`. Kode otomatis terisi dan readonly; token terenkripsi terikat kode, berlaku 7 hari. Checkout menolak token diubah/kedaluwarsa dan kode nonaktif. Form zakat biasa menerima kode opsional; kosong tetap dapat membayar.
+4. Halaman detail menampilkan transaksi referral, baik lewat link maupun kode manual. Persentase disalin saat transaksi dibuat, sehingga perubahan persentase tidak mengubah transaksi lama. Bagian dibulatkan ke bawah per transaksi dalam rupiah, hanya dari pokok zakat, tanpa biaya admin.
+5. Contoh: persentase 2%, zakat lunas produksi Rp100.000.000 → bagian Rp2.000.000. Simulasi, sandbox, pending, dan gagal tidak masuk saldo bagian yang dapat dilunasi.
+6. Tim LAZSIP menarik saldo iPaymu dan mentransfer bagian ke kontributor secara manual di luar aplikasi. Setelah transfer, admin memilih transaksi, mengisi tanggal serta catatan/referensi transfer, mengonfirmasi bahwa transfer sudah dilakukan, lalu menandai bagian lunas. Aplikasi hanya mencatat; tidak menarik/mentransfer uang. Satu transaksi hanya dapat dimasukkan ke satu pelunasan. Riwayat dan nominal pembayaran tersimpan.
 
-## Batas akses
+## Portal pribadi kontributor
 
-Profil disimpan di `lazsip_affiliates` dengan user_id unik dan foreign key Core. Login email hanya berlaku pada endpoint affiliator; login ERP lain tetap menggunakan kode akun. Tidak ada tabel password baru dan tidak ada role/module_access LAZSIP yang diberikan melalui pendaftaran publik. Endpoint operasional/admin tetap tertutup untuk akun affiliator baru. Backend selalu memilih profil melalui user terautentikasi; ID dari query/body tidak menentukan kepemilikan. Keanggotaan nonaktif tetap ditolak walaupun password benar. Login biasa Core tidak mengaktifkan keanggotaan.
-
-Link referral acak unik tersedia pada panel, dengan tombol salin dan buka link. Kode dibuat dari 10 byte acak kriptografis (20 karakter hex), disimpan permanen per affiliator dengan indeks unik, dan tidak berubah ketika profil diperbarui. Link `/lazsip/r/{code}` memeriksa status aktif pemilik lalu mengarahkan ke halaman zakat dengan parameter ref.
-
-Pencatatan klik/transaksi referral, perhitungan komisi, rekening dan withdraw **belum diimplementasikan**. Dashboard menyatakannya belum aktif, tanpa angka saldo/transaksi simulasi atau tombol transfer palsu. Tidak ada integrasi payout, tarif komisi atau pemotongan zakat pada perubahan ini.
+- Masuk melalui tombol **Masuk Kontributor** di footer landing LAZSIP atau menu mobile, menuju `/lazsip/kontributor/masuk`.
+- Login memakai kode **KZ001, KZ002, dst.** dan password yang dibuat admin. Email opsional sebagai kontak, tidak dipakai untuk login. Kode login berbeda dari kode referral untuk donatur.
+- Setelah login, tombol landing berubah menjadi **Dashboard Kontributor**. Dashboard pribadi berada di `/lazsip/kontributor`.
+- Ringkasan memuat total zakat lunas produksi, transaksi berhasil, bagian belum/sudah dibayar, persentase saat ini, dan performa bulanan 6/12 bulan.
+- Transaksi referral, riwayat pembayaran, bukti transfer yang dibagikan admin, profil dan rekening hanya milik pengguna tersebut. Identitas pembayar, payment ID, KTP/SK, dan catatan internal tidak dikirim ke portal.
+- Tidak ada hak mengubah persentase, menandai lunas, atau menarik dana. Koreksi profil/rekening/password melalui admin.
+- Admin dapat membuat akses pada profil kontributor lama dengan mengisi password di halaman edit. Reset hanya untuk akun khusus kontributor tanpa role lain; kredensial akun Core bersama/berprivilege tetap dikelola Core. Password minimal 10 karakter, maksimal 72 byte; perubahan mengakhiri sesi akun tersebut.
+- Akun affiliator legacy yang sudah ada memperoleh alias kode KZ tanpa mengubah kode utama, password, atau hak Core. Keanggotaan/user nonaktif tidak dapat login; setiap permintaan memeriksa kepemilikan dan status aktif.
+- Tidak ada pendaftaran publik. Logout memakai endpoint Core dan mencabut sesi aktif.
 
 ## API
 
-- POST `/api/v1/lazsip/affiliate/registrations`: 201 + Location dan cookie sip_session. Pembatasan 5/menit per IP.
-- POST `/api/v1/lazsip/affiliate/sessions`: 200 + cookie, memakai limiter khusus email (5/menit per email yang dinormalisasi + IP).
-- GET `/api/v1/lazsip/affiliate/me`: profil sendiri, tanpa mutasi.
-- PUT `/api/v1/lazsip/affiliate/me`: name/email/phone lengkap; 10/menit.
+- Admin CRUD: GET/POST `/api/v1/lazsip/contributors`, GET/PUT `/{id}`.
+- Admin transaksi: GET `/{id}/transactions` (paginated); POST `/{id}/payouts` (maks. 100 ID, tanggal, catatan opsional, confirmed=true).
+- Dokumen privat: POST `/{id}/documents` multipart kind/file; GET/DELETE `/{id}/documents/{documentId}`.
+- Resolver publik: GET `/api/v1/lazsip/contributors/referrals/{code}` hanya mengembalikan kode serta token, tanpa identitas dan rekening.
+- Checkout zakat: tambahan opsional `referralCode`, `referralToken`. Validasi, atribusi, snapshot dan idempotensi diproses server secara atomik. Kode tidak berlaku pada campaign/non-LAZSIP. Perbedaan kontributor tidak boleh memakai ulang transaksi pending yang sama.
 
-Respons profil menggunakan Resource dengan whitelist; Cache-Control no-store, private. Error mengikuti ErrorResource 401/403/404/422/429. Token tidak dikirim di JSON. Origin cookie writes mengikuti middleware API yang sudah ada.
+- Portal: POST `/api/v1/lazsip/contributor/sessions` (code/password/remember); GET `contributor/me`, `/access`, `/transactions`, `/payouts`, `/proofs`, dan `/proofs/{documentId}`. Core Sanctum/HttpOnly cookie, throttle, no-store. Scope hanya dari user login, semua endpoint data portal readonly.
 
 ## Deployment
 
-Jalankan migration tambahan `2026_11_20_000000_create_lazsip_affiliates` sesudah review/backup database melalui prosedur deployment proyek. Migration pertama membuat satu tabel baru, tanpa mengubah akun atau transaksi lama. Perbarui backend/frontend dan build/restart sesuai prosedur rilis. Tidak ada secret atau dependency baru. Kode lokal/commit tidak otomatis berarti server publik telah diperbarui.
-
-## Pemisahan PR
-
-Fitur ini dipisahkan dari PR #161 (`feature/academy`) ke branch baru dari `main`.
-Hanya perubahan Affiliator LAZSIP yang diambil. Tidak menyertakan perubahan kode,
-kontrak, tes, atau migration Academy. Penyesuaian pengujian email LAZSIP yang tidak
-berhubungan dengan fitur ini juga tidak diambil. Kontrak OpenAPI dibuat ulang dari
-generator `main` terbaru; endpoint lama dipertahankan tanpa perubahan.
-
-Terdapat dua migration: `2026_11_20_000000_create_lazsip_affiliates` membuat profil
-yang terhubung ke akun Core, dan `2026_11_20_010000_add_lazsip_affiliate_referral_codes`
-menambahkan kode referral acak unik serta mengisi kode yang belum tersedia.
-Login email khusus affiliator; login ERP di luar panel ini tetap mengikuti Core.
-Kode referral diverifikasi sebelum pengalihan, tanpa pencatatan komisi atau payout.
-
-## Verifikasi
-
-Pengujian backend menggunakan SQLite dalam memori, tanpa menyentuh database lokal,
-VPS, atau web lama. Pengujian mencakup registrasi, login email, kepemilikan profil,
-pembatasan akses admin, kode referral, status akun, dan pembatasan percobaan login.
-Tes frontend memeriksa kontrak serta pengalihan referral satu origin.
-Commit/push dan merge tidak berarti sudah diterapkan ke VPS. Review migration dan
-backup tetap diperlukan sebelum penerapan lewat release manager.
+Jalankan migration Laravel `2026_12_02_000001_create_lazsip_contributors` setelah review/backup, sebelum backend baru menerima checkout. Lanjutkan dengan `2026_12_02_000002_add_lazsip_contributor_login` untuk akun dan kode login. Migration menambah tabel/kolom, tidak menghapus tabel affiliator atau akun lama. Perbarui backend dan frontend, build/restart sesuai prosedur VPS. Kode yang di-merge tidak otomatis berarti VPS sudah memakai build baru.

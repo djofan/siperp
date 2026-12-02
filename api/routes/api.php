@@ -15,6 +15,7 @@ use App\Modules\Core\Http\Controllers\ManagedAccountController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
+Route::get('/seo/sitemap',\App\Modules\Core\Http\Controllers\SeoSitemapController::class)->middleware('throttle:payment-status');
 Route::post('/auth/login', LoginController::class)->middleware('throttle:login');
 Route::get('/core/modules', [ModuleController::class, 'index']);
 Route::get('/core/modules/{slug}', [ModuleController::class, 'show']);

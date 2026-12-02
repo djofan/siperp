@@ -1,1 +1,4 @@
-export { default, metadata } from "@/modules/academy/pages/kontak/page";
+export { default } from "@/modules/academy/pages/kontak/page";
+
+import { staticPageMetadata } from "@/lib/seo/pages";
+export const metadata=staticPageMetadata("/academy/kontak");

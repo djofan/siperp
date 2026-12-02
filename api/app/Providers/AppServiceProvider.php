@@ -3,7 +3,9 @@
 namespace App\Providers;
 
 use App\Modules\Core\Models\PersonalAccessToken;
+use App\Modules\Core\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -21,14 +23,17 @@ class AppServiceProvider extends ServiceProvider
             $scanPath = implode(PATH_SEPARATOR, $directories);
             putenv('PHP_INI_SCAN_DIR='.$scanPath);
             $_ENV['PHP_INI_SCAN_DIR'] = $scanPath;
-            \Illuminate\Foundation\Console\ServeCommand::$passthroughVariables[] = 'PHP_INI_SCAN_DIR';
+            ServeCommand::$passthroughVariables[] = 'PHP_INI_SCAN_DIR';
         }
         Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
         Sanctum::authenticateAccessTokensUsing(static function ($token, bool $valid): bool {
-            if (!in_array('bantuan-pwa-persistent', $token->abilities ?? [], true)) return $valid;
+            if (! in_array('bantuan-pwa-persistent', $token->abilities ?? [], true)) {
+                return $valid;
+            }
+
             // PWA uses its explicit expiry, not Sanctum's shorter browser-token age.
             return $token->name === 'next-server' && $token->expires_at && $token->expires_at->isFuture()
-                && $token->tokenable instanceof \App\Modules\Core\Models\User && $token->tokenable->is_active;
+                && $token->tokenable instanceof User && $token->tokenable->is_active;
         });
         $testingSqlite = $this->app->environment('testing') && config('database.default') === 'sqlite' && config('database.connections.sqlite.database') === ':memory:';
         $driver = config('database.default');
@@ -51,6 +56,12 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by('affiliate:'.hash('sha256', $normalized.'|'.$request->ip()));
         });
         RateLimiter::for('checkout', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('contributor-login', function (Request $request): array {
+            $code = $request->input('code');
+            $normalized = is_string($code) ? strtoupper(trim($code)) : '';
+
+            return [Limit::perMinute(5)->by('contributor:'.hash('sha256', $normalized.'|'.$request->ip())), Limit::perMinute(30)->by('contributor-ip:'.$request->ip())];
+        });
         RateLimiter::for('payment-status', fn (Request $request) => Limit::perMinute(60)->by($request->ip()));
     }
 }

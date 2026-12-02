@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { getProgramBantuanBySlug } from "@/modules/sip/api/programBantuan";
 import { ImagePlaceholder } from "@/modules/sip/components/ui/ImagePlaceholder";
 import { BackButton } from "@/modules/sip/components/ui/BackButton";
+import {StructuredData} from '@/components/seo/StructuredData';
+import {publicContentGraph} from '@/lib/seo/structured-data';
 
 export default async function ProgramBantuanDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -11,6 +13,7 @@ export default async function ProgramBantuanDetailPage({ params }: { params: Pro
 
   return (
     <div className="min-h-screen bg-white pb-16 pt-24 sm:pt-28">
+      <StructuredData data={publicContentGraph({brand:'sip',path:`/program-bantuan/${encodeURIComponent(slug)}`,title:program.title,description:program.description,image:program.image,listPath:'/program-bantuan',listTitle:'Program bantuan'})}/>
       <div data-reveal className="mx-auto max-w-3xl px-4 sm:px-6">
         <BackButton />
         <div className="mt-4">

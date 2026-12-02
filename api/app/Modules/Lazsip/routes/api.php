@@ -1,8 +1,9 @@
 <?php
 
-use App\Modules\Lazsip\Http\Controllers\AffiliateController;
 use App\Modules\Lazsip\Http\Controllers\CampaignController;
 use App\Modules\Lazsip\Http\Controllers\ContentController;
+use App\Modules\Lazsip\Http\Controllers\ContributorController;
+use App\Modules\Lazsip\Http\Controllers\ContributorPortalController;
 use App\Modules\Lazsip\Http\Controllers\DeleteTestTransactionController;
 use App\Modules\Lazsip\Http\Controllers\FinanceController;
 use App\Modules\Lazsip\Http\Controllers\HistoryController;
@@ -11,13 +12,18 @@ use App\Modules\Lazsip\Http\Controllers\ZakatController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('module.public:lazsip')->group(function (): void {
-    Route::get('affiliate/referrals/{code}', [AffiliateController::class, 'referral'])->where('code', '[a-f0-9]{20}')->middleware('throttle:payment-status');
-    Route::post('affiliate/registrations', [AffiliateController::class, 'register'])->middleware('throttle:5,1');
-    Route::post('affiliate/sessions', [AffiliateController::class, 'login'])->middleware('throttle:affiliate-login');
+    Route::post('contributor/sessions', [ContributorPortalController::class, 'login'])->middleware('throttle:contributor-login');
     Route::middleware(['auth:sanctum', 'user.active'])->group(function (): void {
-        Route::get('affiliate/me', [AffiliateController::class, 'show']);
-        Route::put('affiliate/me', [AffiliateController::class, 'update'])->middleware('throttle:10,1');
+        Route::get('contributor/me', [ContributorPortalController::class, 'show']);
+        Route::get('contributor/me/access', [ContributorPortalController::class, 'access']);
+        Route::get('contributor/me/transactions', [ContributorPortalController::class, 'transactions']);
+        Route::get('contributor/me/payouts', [ContributorPortalController::class, 'payouts']);
+        Route::get('contributor/me/proofs', [ContributorPortalController::class, 'proofs']);
+        Route::get('contributor/me/proofs/{documentId}', [ContributorPortalController::class, 'document']);
     });
+    Route::get('contributors/referrals/{code}', [ContributorController::class, 'referral'])->where('code', '[A-Za-z0-9-]{4,40}')->middleware('throttle:payment-status');
+    Route::get('affiliate/referrals/{code}', [ContributorController::class, 'referral'])->where('code', '[a-f0-9]{20}')->middleware('throttle:payment-status');
+    Route::any('affiliate/{path}', fn () => response()->json(['message' => 'Portal affiliator telah ditutup. Data kontributor kini dikelola oleh admin LAZSIP.'], 410))->where('path', '.*');
 
     Route::get('gold-price', [ZakatController::class, 'quote']);
     Route::get('zakat/settings', [ZakatController::class, 'settings']);
@@ -42,6 +48,14 @@ Route::middleware('module.public:lazsip')->group(function (): void {
     }
 });
 Route::middleware(['auth:sanctum', 'user.active', 'module.access:lazsip'])->group(function (): void {
+    Route::get('contributors', [ContributorController::class, 'index']);
+    Route::post('contributors', [ContributorController::class, 'store']);
+    Route::get('contributors/{id}', [ContributorController::class, 'show']);
+    Route::put('contributors/{id}', [ContributorController::class, 'update']);
+    Route::get('contributors/{id}/transactions', [ContributorController::class, 'transactions']);
+    Route::post('contributors/{id}/payouts', [ContributorController::class, 'payout'])->middleware('throttle:10,1');
+    Route::post('contributors/{id}/documents', [ContributorController::class, 'upload'])->middleware('throttle:30,1');
+    Route::match(['get', 'delete'], 'contributors/{id}/documents/{documentId}', [ContributorController::class, 'document']);
     Route::get('donors', [HistoryController::class, 'donors']);
     Route::get('donors/{id}', [HistoryController::class, 'donor']);
     Route::get('donors/{id}/history', [HistoryController::class, 'donorHistory']);

@@ -11,7 +11,7 @@ import { Button } from "@/modules/lazsip/components/ui/Button";
 
 import { smoothScrollToId } from "@/modules/lazsip/components/smoothScroll";
 
-export function Navbar() {
+export function Navbar({contributorLoggedIn=false}:{contributorLoggedIn?:boolean}) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
@@ -98,6 +98,7 @@ export function Navbar() {
             <Button href="/lazsip/zakat" variant="primary" onClick={() => setOpen(false)}>
               Bayar Zakat
             </Button>
+            <Link href={contributorLoggedIn?'/lazsip/kontributor':'/lazsip/kontributor/masuk'} onClick={()=>setOpen(false)} className="rounded-xl bg-lazsip-primary-50 px-4 py-3 text-center text-sm font-semibold text-lazsip-primary-900">{contributorLoggedIn?'Dashboard Kontributor':'Masuk Kontributor'}</Link>
           </div>
         </div>
       )}

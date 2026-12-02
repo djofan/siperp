@@ -1,2 +1,3 @@
-export { default } from "@/modules/sip/pages/pertanyaan-umum/page";
-export const metadata = { title: "Pertanyaan Umum | Solidaritas Insan Peduli" };
+export {default} from "@/modules/sip/pages/pertanyaan-umum/page";
+import {staticPageMetadata} from "@/lib/seo/pages";
+export const metadata=staticPageMetadata("/pertanyaan-umum");

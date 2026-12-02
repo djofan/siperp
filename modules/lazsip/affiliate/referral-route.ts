@@ -6,11 +6,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
   const failure = (status: number) => new Response(status === 404 ? "Link referral tidak tersedia atau sudah dinonaktifkan." : "Link belum dapat diperiksa. Silakan coba lagi.", {
     status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
   });
-  if (!/^[a-f0-9]{20}$/.test(code)) return failure(404);
+  if (!/^[A-Za-z0-9-]{4,40}$/.test(code)) return failure(404);
   try {
-    const referral = await apiRequest<{ referralCode: string }>(`lazsip/affiliate/referrals/${encodeURIComponent(code)}`);
+    const referral = await apiRequest<{ referralCode: string; referralToken: string }>(`lazsip/contributors/referrals/${encodeURIComponent(code)}`);
     const destination = new URL("/lazsip/zakat", request.url);
     destination.searchParams.set("ref", referral.referralCode);
+    destination.searchParams.set("refToken", referral.referralToken);
+    destination.hash = "form";
     const response = NextResponse.redirect(destination, 307);
     response.headers.set("Cache-Control", "no-store");
     response.headers.set("Referrer-Policy", "same-origin");
