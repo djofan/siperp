@@ -2,7 +2,9 @@
 import {useState,type FormEvent} from 'react';
 import {useRouter} from 'next/navigation';
 import Link from 'next/link';
-import {ArrowRight,Eye,EyeOff,ShieldCheck} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ArrowUpRight,ChartNoAxesCombined,Check,Eye,EyeOff,Headphones,KeyRound,Link2,LoaderCircle,LockKeyhole,ShieldCheck,Wallet} from 'lucide-react';
+import {ORGANIZATION_CONTACT} from '@/lib/organization-contact';
+import styles from './ContributorLogin.module.css';
 import {LazsipMark} from '@/modules/lazsip/components/LazsipMark';
 import {describeApiProblem} from '@/lib/api-problem';
 
@@ -11,11 +13,42 @@ export function ContributorLoginForm(){
  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(busy)return;const form=new FormData(e.currentTarget);setBusy(true);setError('');
   try{const r=await fetch('/api/lazsip/contributor/sessions',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({code:String(form.get('code')).trim().toUpperCase(),password:form.get('password'),remember:form.get('remember')==='on'})});const b=await r.json().catch(()=>null);if(!r.ok)throw Error(describeApiProblem(b,r.status));router.replace('/lazsip/kontributor');router.refresh();}
   catch(e){setError(e instanceof Error?e.message:'Belum dapat masuk. Periksa koneksi dan coba lagi.');}finally{setBusy(false);}}
- return <main className="flex min-h-dvh items-center justify-center bg-[#f4f6ef] px-4 py-10 sm:py-16"><div className="w-full max-w-5xl overflow-hidden rounded-[2rem] bg-white shadow-[0_20px_80px_#24450f0a] lg:grid lg:grid-cols-[0.9fr_1.1fr]">
-  <aside className="relative hidden flex-col justify-between bg-[#24450f] p-10 text-white lg:flex"><div><Link href="/lazsip" className="inline-flex items-center gap-3 font-bold"><LazsipMark size={40}/><span>LAZSIP<small className="block text-[10px] font-normal uppercase tracking-[.2em] text-white/60">Ruang Kontributor</small></span></Link><p className="mt-20 text-xs uppercase tracking-[.2em] text-[#c9dcab]">Setiap ajakan berarti</p><h1 className="mt-5 text-4xl font-bold leading-tight tracking-tight">Lihat dampak<br/>kebaikan Anda.</h1><p className="mt-5 max-w-xs text-sm leading-7 text-white/65">Pantau zakat melalui referral Anda, perkembangan pencapaian, dan pembayaran bagian dalam satu tempat.</p></div><div className="mt-16 flex items-start gap-3 text-xs leading-6 text-white/60"><ShieldCheck size={20} className="mt-1 shrink-0"/><p>Data dan pencapaian hanya dapat dilihat oleh Anda dan pengelola LAZSIP yang berwenang.</p></div></aside>
-  <div className="p-6 sm:p-10 lg:p-12"><Link href="/lazsip" className="mb-10 inline-flex items-center gap-2 text-xs text-[#687461]">← Kembali ke LAZSIP</Link><div className="mb-8 flex items-center gap-3 lg:hidden"><LazsipMark size={40}/><span className="font-bold text-[#24450f]">LAZSIP · Kontributor</span></div><p className="text-xs font-semibold uppercase tracking-[.15em] text-[#739d43]">Selamat datang kembali</p><h2 className="mt-3 text-3xl font-bold tracking-tight text-[#203018]">Masuk Kontributor</h2><p className="mt-3 text-sm leading-6 text-[#687461]">Gunakan kode akun dan password dari admin LAZSIP.</p>
-   <form onSubmit={submit} className="mt-8 space-y-5"><fieldset disabled={busy} className="space-y-5"><label className="block text-sm font-medium text-[#32452b]" htmlFor="contributor-login-code">Kode akun <span className="text-red-600">*</span><input id="contributor-login-code" name="code" required maxLength={32} autoComplete="username" autoCapitalize="characters" spellCheck={false} placeholder="KZ001" className="mt-2 w-full rounded-xl border border-[#dce4d5] bg-white px-4 py-3.5 text-sm uppercase text-[#203018] outline-none focus:border-[#739d43] focus:ring-2 focus:ring-[#739d43]/15"/></label>
-   <label className="block text-sm font-medium text-[#32452b]" htmlFor="contributor-login-password">Password <span className="text-red-600">*</span><div className="relative"><input id="contributor-login-password" name="password" required maxLength={72} type={show?'text':'password'} autoComplete="current-password" className="mt-2 w-full rounded-xl border border-[#dce4d5] bg-white px-4 py-3.5 pr-12 text-sm text-[#203018] outline-none focus:border-[#739d43] focus:ring-2 focus:ring-[#739d43]/15"/><button type="button" aria-label={show?'Sembunyikan password':'Tampilkan password'} aria-pressed={show} onClick={()=>setShow(v=>!v)} className="absolute right-3 top-5 p-1 text-[#687461]">{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></label><label className="flex items-center gap-2 text-xs text-[#687461]"><input name="remember" type="checkbox" className="accent-[#24450f]"/>Ingat saya di perangkat ini</label>
-   {error&&<p role="alert" className="rounded-xl bg-red-50 p-4 text-sm leading-relaxed text-red-700">{error}</p>}<button disabled={busy} className="flex w-full items-center justify-center gap-3 rounded-full bg-[#24450f] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#365d1f] disabled:opacity-50">{busy?'Memeriksa akun...':'Masuk dashboard'}<ArrowRight size={17}/></button></fieldset></form><p className="mt-7 text-center text-xs leading-6 text-[#687461]">Belum punya akun atau lupa password?<br/>Hubungi admin LAZSIP untuk pembuatan akun atau pengaturan ulang password.</p>
-  </div></div></main>;
+ return <main className={styles.page}>
+  <div className={styles.background} aria-hidden="true"/>
+  <div className={styles.container}>
+   <header className={styles.topbar}><Link href="/lazsip" className={styles.brand}><LazsipMark size={38}/><span>LAZSIP<small>RUANG KONTRIBUTOR</small></span></Link><Link href="/lazsip" className={styles.back}><ArrowLeft size={15}/>Website LAZSIP</Link></header>
+   <div className={styles.card}>
+    <aside className={styles.story}>
+     <div className={styles.contours} aria-hidden="true"><span/><span/><span/></div>
+     <div className={styles.storyContent}>
+      <span className={styles.eyebrow}><span/>BERSAMA MENEBAR KEBAIKAN</span>
+      <h2>Setiap ajakan,<br/> ada <em>kebaikan</em><br/> yang bergerak.</h2>
+      <p className={styles.intro}>Satu ruang untuk melihat perjalanan kontribusi Anda bersama LAZSIP, dari ajakan pertama hingga zakat yang ditunaikan.</p>
+      <div className={styles.features}>
+       <div><span className={styles.featureIcon}><Link2 size={19}/></span><span><strong>Bagikan ajakan Anda</strong><small>Temukan kode dan link referral pribadi.</small></span></div>
+       <div><span className={styles.featureIcon}><ChartNoAxesCombined size={19}/></span><span><strong>Pantau pencapaian</strong><small>Lihat transaksi zakat dan performa bulanan.</small></span></div>
+       <div><span className={styles.featureIcon}><Wallet size={19}/></span><span><strong>Cek bagian Anda</strong><small>Pantau perhitungan bagian dan status pembayarannya.</small></span></div>
+      </div>
+     </div>
+     <div className={styles.trust}><ShieldCheck size={19}/><p>Ruang pribadi Anda.<br/><span>Data hanya untuk Anda dan pengelola berwenang.</span></p></div>
+    </aside>
+    <section className={styles.login} aria-labelledby="contributor-login-title">
+     <div className={styles.loginHeading}><span className={styles.keyIcon}><KeyRound size={22}/></span><span className={styles.access}><LockKeyhole size={12}/>AKSES KONTRIBUTOR</span></div>
+     <p className={styles.welcome}>Selamat datang kembali</p><h1 id="contributor-login-title">Masuk Kontributor</h1><p className={styles.subtitle}>Lanjutkan langkah baik Anda. Masuk dengan akun yang telah dibuat oleh admin LAZSIP.</p>
+     <form onSubmit={submit} className={styles.form}>
+      <fieldset disabled={busy}>
+       <div className={styles.field}><label htmlFor="contributor-login-code">Kode akun <span>*</span></label><input id="contributor-login-code" name="code" required maxLength={32} autoComplete="username" autoCapitalize="characters" spellCheck={false} placeholder="Contoh: KZ001" aria-describedby="contributor-code-help" className={styles.code}/><p id="contributor-code-help">Gunakan <strong>kode login</strong> dari admin, bukan kode referral.</p></div>
+       <div className={styles.field}><label htmlFor="contributor-login-password">Password <span>*</span></label><div className={styles.password}><input id="contributor-login-password" name="password" required maxLength={72} type={show?'text':'password'} autoComplete="current-password" placeholder="Masukkan password Anda"/><button type="button" aria-label={show?'Sembunyikan password':'Tampilkan password'} aria-pressed={show} onClick={()=>setShow(v=>!v)}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div></div>
+       <label className={styles.remember}><input name="remember" type="checkbox"/><span>Ingat saya di perangkat ini</span></label>
+       {error&&<p role="alert" className={styles.error}>{error}</p>}
+       <button disabled={busy} className={styles.submit}>{busy?<><LoaderCircle size={18} className={styles.spinner}/>Memeriksa akun...</>:<>Masuk dashboard<ArrowRight size={18}/></>}</button>
+      </fieldset>
+     </form>
+     <div className={styles.help}><span className={styles.helpIcon}><Headphones size={20}/></span><div><h2>Belum punya akun atau lupa password?</h2><p>Admin LAZSIP membantu pembuatan akun dan pengaturan ulang password.</p><a href={`${ORGANIZATION_CONTACT.whatsappUrl}?text=${encodeURIComponent('Assalamu’alaikum, saya membutuhkan bantuan akses akun kontributor LAZSIP.')}`} target="_blank" rel="noopener noreferrer">Hubungi pengelola<ArrowUpRight size={14}/></a></div></div>
+     <p className={styles.secure}><Check size={13}/>Kode akun dan password dikelola oleh admin LAZSIP.</p>
+    </section>
+   </div>
+   <footer className={styles.footer}><span>Solidaritas Insan Peduli · LAZSIP</span><span>Setiap ajakan berarti.</span></footer>
+  </div>
+ </main>;
 }
