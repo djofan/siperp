@@ -5,6 +5,9 @@ page 1..1000000 dan per_page 1..1000. Hanya path konten terbit dari modul aktif,
 beserta lastModified asli bila tersedia; tidak ada data penerima, transaksi,
 identitas, draft, preview, simulasi atau kelas angkatan. Frontend memakai klien
 anonim tanpa meneruskan cookie/Bearer. Kontrak: `api/tools/seo-contract.mjs`.
+Seluruh respons `/api/*`, termasuk anonim, 401, 404 dan validasi, memiliki
+`X-Robots-Tag: noindex, nofollow, noarchive` melalui middleware global. Header ini
+tidak mengganti autentikasi, cache privat, CSP sandbox atau format error.
 
 Kontributor LAZSIP menggantikan portal affiliator self-service. CRUD, dokumen privat,
 transaksi referral dan pencatatan pelunasan manual di `/lazsip/contributors` hanya

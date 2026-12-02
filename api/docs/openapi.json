@@ -19181,6 +19181,15 @@
         "responses": {
           "200": {
             "description": "Sitemap URL paths and optional real modification dates",
+            "headers": {
+              "X-Robots-Tag": {
+                "description": "All API responses are excluded from search indexing; authentication remains enforced independently.",
+                "schema": {
+                  "type": "string",
+                  "example": "noindex, nofollow, noarchive"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -19238,10 +19247,28 @@
             }
           },
           "422": {
-            "description": "Invalid pagination"
+            "description": "Invalid pagination",
+            "headers": {
+              "X-Robots-Tag": {
+                "description": "All API responses are excluded from search indexing; authentication remains enforced independently.",
+                "schema": {
+                  "type": "string",
+                  "example": "noindex, nofollow, noarchive"
+                }
+              }
+            }
           },
           "429": {
-            "description": "Rate limited"
+            "description": "Rate limited",
+            "headers": {
+              "X-Robots-Tag": {
+                "description": "All API responses are excluded from search indexing; authentication remains enforced independently.",
+                "schema": {
+                  "type": "string",
+                  "example": "noindex, nofollow, noarchive"
+                }
+              }
+            }
           }
         }
       }

@@ -7,6 +7,16 @@ const BASE = '/var/www/siperp-deploy';
 const REGISTRY = `${BASE}/registry.json`;
 const ID_PATTERN = /^\d{14}-[a-f0-9]{12}$/;
 const hash = value => crypto.createHash('sha256').update(value).digest('hex');
+function frontendEnvironment(previous, overrides = {}) {
+  const env = { NODE_ENV: 'production' };
+  const seoKeys = ['SITE_URL', 'SEO_INDEXING_ENABLED', 'GOOGLE_SITE_VERIFICATION', 'BING_SITE_VERIFICATION'];
+  for (const source of [previous, overrides]) {
+    for (const [key, value] of Object.entries(source)) {
+      if ((/^NEXT_PUBLIC_[A-Z0-9_]+$/.test(key) || seoKeys.includes(key)) && typeof value === 'string') env[key] = value;
+    }
+  }
+  return env;
+}
 function checkRecord(record) {
   const names = [`siperp-release-${record.id}`];
   if (record.id === '20261112115845-f18799e58267') names.push(`siperp-candidate-${record.id}`);
@@ -146,8 +156,7 @@ function cli() {
   } else if (command === 'config') {
     const record = get(registry, args[0]), current = get(registry, registry.active);
     const previous = JSON.parse(fs.readFileSync(path.join(current.path, 'ecosystem.release.json'), 'utf8')).apps[0];
-    const env = { NODE_ENV: 'production' };
-    for (const [key, value] of Object.entries(previous.env)) if (/^NEXT_PUBLIC_[A-Z0-9_]+$/.test(key) && typeof value === 'string') env[key] = value;
+    const env = frontendEnvironment(previous.env, process.env);
     env.LARAVEL_API_URL = `http://127.0.0.1:${record.apiPort}/api/v1`;
     env.NEXT_DEPLOYMENT_ID = record.id;
     env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY = fs.readFileSync(`${BASE}/shared/server-actions.key`, 'utf8').trim();
@@ -216,7 +225,7 @@ function cli() {
     throw new Error('Unknown routine operation.');
   }
 }
-module.exports = { checkRecord, routing, nextPort, transition, planHash, checkPlan, retireAllowed, cleanupCandidates };
+module.exports = { checkRecord, routing, nextPort, transition, planHash, checkPlan, retireAllowed, cleanupCandidates, frontendEnvironment };
 if (require.main === module) {
   try { cli(); } catch (error) {
     // Errors are operator messages generated above; do not leak fs/config dumps.

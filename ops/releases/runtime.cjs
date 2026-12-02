@@ -32,7 +32,7 @@ function snapshot(processes, release, legacy, shared, id) {
   const source = current[0].pm2_env;
   const env = { NODE_ENV: 'production' };
   for (const [name, value] of Object.entries(source)) {
-    if (/^NEXT_PUBLIC_[A-Z0-9_]+$/.test(name) && typeof value === 'string') env[name] = value;
+    if ((/^NEXT_PUBLIC_[A-Z0-9_]+$/.test(name) || ['SITE_URL', 'SEO_INDEXING_ENABLED', 'GOOGLE_SITE_VERIFICATION', 'BING_SITE_VERIFICATION'].includes(name)) && typeof value === 'string') env[name] = value;
   }
   const keyPath = path.join(shared, 'server-actions.key');
   if (!fs.existsSync(keyPath)) {
