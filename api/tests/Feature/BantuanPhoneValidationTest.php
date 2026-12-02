@@ -29,7 +29,16 @@ it('accepts local international and formatted telephone numbers without rewritin
     $id = $this->postJson('/api/v1/bantuan/applications', $input)->assertCreated()->json('data.id');
     $this->getJson('/api/v1/bantuan/applications/'.$id)->assertOk()->assertJsonPath('data.applicant.phone', $number)
         ->assertJsonPath('data.applicant.reporterPhone', $number);
-})->with(['08123456789', '+628123456789', '02112345678', '0812-3456-7890', '+62 812 3456 7890', '(021) 12345678']);
+})->with(['08123456789', '085641654025', "+62\u{00a0}812\u{202f}3456\u{00a0}7890", '+628123456789', '02112345678', '0812-3456-7890', '+62 812 3456 7890', '(021) 12345678']);
+
+it('identifies the reporter field when applicant phone is valid but reporter phone is invalid', function () {
+    $input = bantuanInput();
+    $input['applicant']['phone'] = '085641654025';
+    $input['applicant']['reporterPhone'] = 'tidak-ada';
+    $response = $this->postJson('/api/v1/bantuan/applications', [...$input, 'draft' => true])->assertUnprocessable();
+    expect($response->json('error.details')['applicant.reporterPhone'][0])->toContain('Nomor HP pelapor');
+    expect($response->json('error.details.applicant.phone'))->toBeNull();
+});
 
 it('keeps reporter phone optional and permits a minimal draft without a phone', function () {
     $input = bantuanInput();
@@ -37,4 +46,12 @@ it('keeps reporter phone optional and permits a minimal draft without a phone', 
     $this->postJson('/api/v1/bantuan/applications', $input)->assertCreated();
     $this->postJson('/api/v1/bantuan/applications', ['draft' => true, 'program' => 'Kesehatan', 'source' => 'online',
         'applicant' => ['name' => 'Draft UAT', 'nik' => '3271051234567899']])->assertCreated();
+});
+
+
+it('accepts WhatsApp direction markers without treating a valid number as invalid', function () {
+    $input = bantuanInput();
+    $input['applicant']['phone'] = "\u{200e}085641654025\u{200f}";
+    $input['applicant']['reporterPhone'] = "\u{2066}+62 812 3456 7890\u{2069}";
+    $this->postJson('/api/v1/bantuan/applications', $input)->assertCreated();
 });

@@ -18,6 +18,7 @@ class ModuleSessionController
     {
         $adapter = app(ModuleSessions::class)->for($module);
         $input = $request->validated();
+        abort_if(str_starts_with(strtoupper($input['code']), 'KZ'), 403, 'Gunakan halaman masuk kontributor LAZSIP untuk akun KZ.');
         $resolved = $adapter->resolveLogin($input['code']);
         $user = isset($resolved['userId']) ? User::find($resolved['userId']) : null;
         abort_unless($user && Hash::check($input['password'], $user->password_hash), 401, 'Kode akun atau password salah.');

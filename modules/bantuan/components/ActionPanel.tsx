@@ -44,6 +44,7 @@ const actions: Action[] = [
   {key:"request_data",label:"Minta lengkapi data",states:["screening","review1"],roles:["call_center","approver","chair","survey_approver"]},
   {key:"review1_approve",label:"Setujui untuk survei",states:["review1"],roles:["approver","chair","survey_approver"]},
   {key:"review1_reject",label:"Tolak pengajuan",states:["review1"],roles:["approver","chair","survey_approver"],danger:true},
+  {key:"review1_reconsider",label:"Tinjau ulang keputusan tahap 1",states:["survey_assignment","survey_assigned"],roles:["call_center","approver","chair","survey_approver"]},
   {key:"assign_survey",label:"Tugaskan / ganti Verifikator",states:["survey_assignment","survey_assigned"],roles:["call_center"]},
   {key:"survey_decline",label:"Tolak tugas survei",states:["survey_assigned"],roles:["verifier"],danger:true},
   {key:"survey_review_submit",label:"Review & kirim hasil ke Approver",states:["survey_cc_review"],roles:["call_center"]},
@@ -65,7 +66,7 @@ const actions: Action[] = [
   {key:"reopen",label:"Buka kembali pengajuan",states:["rejected_screening","rejected_t1","rejected_t2","rejected_bypass","cancelled","returned"],roles:["approver","chair","survey_approver"]},
   {key:"cancel",label:"Batalkan pengajuan",states:["draft","needs_data","screening","review1","survey_assignment","survey_assigned","survey_submitted","bypass_review","approved","fund_ready"],roles:["call_center","requester"],danger:true},
 ];
-const reasons=["survey_decline","survey_return","screen_reject","request_data","review1_reject","review_reject","survey_again","fund_reject","delivery_fail","cancel","reopen","comment","revise_amount"];
+const reasons=["survey_decline","survey_return","screen_reject","request_data","review1_reject","review1_reconsider","review_reject","survey_again","fund_reject","delivery_fail","cancel","reopen","comment","revise_amount"];
 const today=()=>new Date().toLocaleDateString("en-CA");
 
 
@@ -97,6 +98,7 @@ export function DocumentUpload({ row, viewer, reload }: { row: AidDetail; viewer
 
 function actionsForRole(row:AidDetail,viewer:BantuanViewer){
   return actions.filter(a=>a.key!=="other_report"||row.intakeType==="other")
+    .filter(a=>a.key!=="review1_reconsider"||row.source!=="bypass"&&row.intakeType!=="other"&&(!row.survey||Object.keys(row.survey).length===0)&&!row.fundingRequest)
     .filter(a=>row.intakeType!=="other"||!["survey_again"].includes(a.key))
     .filter(a=>a.states.includes(row.status)&&(viewer.role==="admin"||a.roles.includes(viewer.role)))
     .filter(a=>a.key!=="reopen"||
@@ -124,7 +126,7 @@ export function getPrimaryAction(row:AidDetail,viewer:BantuanViewer){
     const survey=available.find(action=>action.key==="survey_submit");
     if(survey)return survey;
   }
-  return available.find(action=>!action.danger&&!["request_data","survey_again","reopen"].includes(action.key))??available.find(action=>!action.danger);
+  return available.find(action=>!action.danger&&!["request_data","survey_again","reopen","review1_reconsider"].includes(action.key))??available.find(action=>!action.danger);
 }
 
 export function getActionSectionLabel(row:AidDetail,viewer:BantuanViewer){
@@ -149,6 +151,7 @@ const actionHelp:Record<string,string>={
   request_data:"Tulis data yang perlu diperbaiki. Pembuat pengajuan akan menerima permintaan kelengkapan.",
   review1_approve:"Setujui pengajuan ini untuk survei? Setelah disimpan, Call Center dapat menugaskan Verifikator.",
   review1_reject:"Tulis alasan penolakan. Keputusan dan alasannya akan tercatat pada riwayat pengajuan.",
+  review1_reconsider:"Tarik persetujuan untuk kembali ke pemeriksaan tahap 1. Alasan wajib diisi. Penugasan survei dihentikan dan petugas diberi tahu; data serta dokumen tetap tersimpan. Setelah itu penyetuju dapat menerima atau menolak kembali. Hanya sebelum hasil survei mulai diisi.",
   assign_survey:"Pilih petugas yang akan mengunjungi pemohon dan mengisi hasil survei.",
   survey_submit:"Lengkapi hasil kunjungan dan foto wajib. Hasil dikirim untuk diperiksa Call Center. Jika Anda juga Call Center, Anda dapat memeriksanya sendiri lalu mengirim ke Approver.",
   survey_revise:"Buka kembali hasil survei untuk diperbaiki. Data dan foto tetap tersimpan. Setelah selesai, kirim kembali kepada Call Center untuk diperiksa sebelum diteruskan ke Approver.",
@@ -176,6 +179,7 @@ const confirmLabels:Record<string,string>={
   request_data:"Kirim permintaan perbaikan",review1_approve:"Ya, setujui untuk survei",review1_reject:"Ya, tolak pengajuan",
   survey_decline:"Tolak tugas & beri tahu Call Center",survey_review_submit:"Kirim ke Approver",survey_return:"Kembalikan untuk diperbaiki",
   survey_review_withdraw:"Konfirmasi pemeriksaan kembali",
+  review1_reconsider:"Kembalikan ke pemeriksaan tahap 1",
   assign_survey:"Simpan penugasan",survey_submit:"Kirim hasil survei",approve:"Tetapkan nominal bantuan",
   review_reject:"Ya, tolak pengajuan",survey_again:"Minta survei ulang",assign_distributor:"Simpan penyalur",
   fund_submit:"Tandai dana diajukan",fund_approve:"Konfirmasi dana disetujui",fund_reject:"Tandai dana ditolak",

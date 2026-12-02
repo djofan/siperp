@@ -307,3 +307,20 @@ test('cancelled ordinary intake exposes stage-one reconsideration to every autho
     assert.equal(getAvailableActions({...row,...detail},{id:'actor',role:'survey_approver'}).some(a=>a.key==='reopen'),false);
   }
 });
+
+
+test('accepted stage-one decisions can be reconsidered only before survey work starts',()=>{
+ const app=mount();const {getAvailableActions}=app.load(root);
+ for(const role of ['call_center','approver','chair','survey_approver','admin']){
+  for(const status of ['survey_assignment','survey_assigned']){
+   const row={status,source:'online',createdBy:'other',verifierId:'verifier',survey:null};
+   assert.ok(getAvailableActions(row,{id:'actor',role}).some(a=>a.key==='review1_reconsider'));
+  }
+ }
+ for(const detail of [{survey:{needs:'Sudah diisi'}},{source:'bypass'},{intakeType:'other'},{fundingRequest:{id:'batch'}},{status:'survey_submitted'},{status:'disbursed'}]){
+  const row={status:'survey_assigned',source:'online',survey:null,...detail};
+  assert.equal(getAvailableActions(row,{id:'actor',role:'admin'}).some(a=>a.key==='review1_reconsider'),false);
+ }
+ const row={status:'survey_assignment',source:'online'};
+ assert.equal(getAvailableActions(row,{id:'actor',role:'observer'}).some(a=>a.key==='review1_reconsider'),false);
+});

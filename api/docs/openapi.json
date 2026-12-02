@@ -18001,6 +18001,230 @@
         }
       }
     },
+    "/api/v1/bantuan/applications/{id}/actions/review1_reconsider": {
+      "post": {
+        "tags": [
+          "Bantuan"
+        ],
+        "summary": "Reconsider accepted stage-one decision before survey work",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Call Center, approver, chair, survey_approver or admin. Only survey_assignment/survey_assigned for ordinary intake, with no survey content and no active funding group. Requires current version and reason. Returns to review1 and unassigns verifier; preserves evidence and audited previous assignment/decision, notifies prior verifier and stage-one reviewers. Normal independent decision permissions still apply after reconsideration.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "version",
+                  "reason"
+                ],
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 5000
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Application returned to review1"
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/bantuan/applications/{id}/actions/correct_amount": {
+      "post": {
+        "tags": [
+          "Bantuan"
+        ],
+        "summary": "Audited aid and handover amount correction by Call Center or admin",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Call Center, module admin or superadmin. Approved/fund_ready/fund_submitted/fund_approved/disbursed/completed/delivery_failed/returned only. No active funding group. Requires current version, reason and exact application number confirmation. Updates card amount; optional handoverAmount updates an existing report only. Preserves state, dates, evidence, transfer records and historical funding snapshots. Audits before/after amounts and handover; notifies finance and operational stakeholders. Does not initiate transfers.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "version",
+                  "amount",
+                  "reason",
+                  "confirmation"
+                ],
+                "properties": {
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "amount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9000000000000
+                  },
+                  "handoverAmount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9000000000000
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 5000
+                  },
+                  "confirmation": {
+                    "type": "string",
+                    "description": "Exact application number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Same-status application with corrected amounts and incremented version"
+          },
+          "401": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/lazsip/contributors": {
       "get": {
         "tags": [
@@ -19528,6 +19752,17 @@
     "input": "offlineDonorCount: optional integer 0..2147483647; default zero; omitted update preserves, null resets to zero",
     "purpose": "Actual historical/offline donors not already represented by website transactions. Do not enter donors already recorded manually.",
     "representation": "recordedDonorCount counts distinct donor IDs across paid legacy and current campaign transactions; donorCount = offlineDonorCount + recordedDonorCount. Pending payments excluded; repeat donor IDs counted once. Public displays combined total."
+  },
+  "x-contributor-session-boundary": {
+    "login": "KZ codes rejected on ordinary Core and other module login screens. Use LAZSIP contributor/sessions only. No session cookie is issued by rejected login.",
+    "session": "Dedicated KZ accounts and lazsip-contributor tokens (including existing wildcard tokens) expose empty Core module grants and panelRedirect /lazsip/kontributor. Only own contributor/me endpoints, auth/me and logout are permitted by user.active. Direct /admin pages redirect to own portal. Separate staff/Core sessions remain unchanged.",
+    "abilities": [
+      "lazsip-contributor"
+    ]
+  },
+  "x-bantuan-phone-validation": {
+    "accepted": "8–15 digits in string form; local/international notation, spaces, hyphens, area-code parentheses. Invisible WhatsApp directional markers ignored; nonbreaking spaces accepted. Applicant and reporter errors identify their respective fields.",
+    "frontend": "Reporter phone validated on step one; server draft-save errors mark fields and return to the affected step without discarding input."
   },
   "x-lazsip-contributors": {
     "access": "Superadmin or LAZSIP admin only; name/phone/rate/password required on creation. Core generates KZ001, KZ002 etc., distinct from referral code. Contact email optional. No role grants; no public registration. Admin output adds hasLogin, loginCode, loginManaged, never credentials. Identity profile and documents encrypted and private.",

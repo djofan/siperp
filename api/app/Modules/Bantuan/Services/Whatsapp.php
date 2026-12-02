@@ -16,7 +16,7 @@ class Whatsapp
     public static function isTaskEvent(string $action): bool
     {
         return str_starts_with($action, 'Pengingat:') || in_array($action, [
-            'submit', 'screen_pass', 'review1_approve', 'assign_survey', 'survey_submit',
+            'submit', 'screen_pass', 'review1_approve', 'review1_reconsider', 'assign_survey', 'survey_submit',
             'survey_review_submit', 'survey_return', 'survey_decline', 'approve', 'survey_again',
             'assign_distributor', 'Penyalur diperbarui', 'fund_submit', 'fund_approve', 'fund_reject',
             'disburse', 'delivery_fail', 'reopen', 'request_data',

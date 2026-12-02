@@ -113,3 +113,42 @@ it('lets admins add login to existing profiles and reset managed credentials wit
     $this->putJson('/api/v1/lazsip/contributors/'.$one->id,$this->input)->assertUnprocessable();
     expect($one->user->refresh()->password_hash)->toBe($before);
 });
+
+
+it('restricts KZ accounts to their own portal including old tokens and accidental module grants', function () {
+    $one = portalCreate($this);
+    DB::table('module_access')->insert(['id' => Str::uuid(), 'user_id' => $one->user_id, 'module_id' => 'portal-lazsip', 'role' => 'admin']);
+    $this->actingAs($one->user, 'sanctum')->getJson('/api/v1/auth/me')->assertOk()
+        ->assertJsonPath('data.panelRedirect', '/lazsip/kontributor')->assertJsonPath('data.isSuperadmin', false)->assertJsonCount(0, 'data.moduleSlugs');
+    $this->getJson('/api/v1/lazsip/contributor/me')->assertOk();
+    $this->getJson('/api/v1/lazsip/contributors')->assertForbidden();
+    $this->getJson('/api/v1/core/module-accounts')->assertForbidden();
+    $this->getJson('/api/v1/super/erp/overview')->assertForbidden();
+    $this->putJson('/api/v1/auth/password', [])->assertForbidden();
+    $this->postJson('/api/v1/auth/login', ['code' => $one->login_code, 'password' => $this->input['loginPassword']])->assertForbidden()->assertCookieMissing('sip_session');
+    $response = $this->postJson('/api/v1/lazsip/contributor/sessions', ['code' => $one->login_code, 'password' => $this->input['loginPassword']])->assertOk();
+    $cookie = collect($response->headers->getCookies())->first(fn ($cookie) => $cookie->getName() === 'sip_session');
+    $stored = \Laravel\Sanctum\PersonalAccessToken::findToken($cookie->getValue());
+    expect($stored->abilities)->toBe(['lazsip-contributor']);
+    $this->postJson('/api/v1/auth/login', ['code' => $one->login_code, 'password' => $this->input['loginPassword'], 'pwa' => true])->assertForbidden();
+    $legacyToken = $one->user->createToken('next-server', ['*']);
+    $request = \Illuminate\Http\Request::create('/api/v1/core/module-accounts');
+    $request->setUserResolver(fn () => $one->user->withAccessToken($legacyToken->accessToken));
+    expect(fn () => app(\App\Modules\Core\Http\Middleware\RequireActiveUser::class)->handle($request, fn () => response()->json(['ok' => true])))
+        ->toThrow(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+});
+
+it('restricts a contributor session of an existing Core account without taking away its separate staff login', function () {
+    $admin = $this->admin;
+    $token = $admin->createToken('lazsip-contributor', ['*']);
+    $admin->withAccessToken($token->accessToken);
+    $session = app(\App\Modules\Core\Auth\SessionData::class)->forUser($admin);
+    expect($session['panelRedirect'])->toBe('/lazsip/kontributor')->and($session['moduleSlugs'])->toBe([]);
+    $request = \Illuminate\Http\Request::create('/api/v1/lazsip/contributors');
+    $request->setUserResolver(fn () => $admin);
+    expect(fn () => app(\App\Modules\Core\Http\Middleware\RequireActiveUser::class)->handle($request, fn () => response()->json(['ok' => true])))
+        ->toThrow(\Symfony\Component\HttpKernel\Exception\HttpException::class);
+    $staffToken = $admin->createToken('next-server', ['*']);
+    $admin->withAccessToken($staffToken->accessToken);
+    expect(app(\App\Modules\Core\Auth\SessionData::class)->forUser($admin)['moduleSlugs'])->toBe(['lazsip']);
+});
