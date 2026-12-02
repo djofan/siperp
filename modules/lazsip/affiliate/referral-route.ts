@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { apiRequest, ApiError } from "@/lib/api";
 
 export async function GET(request: Request, { params }: { params: Promise<{ code: string }> }) {
@@ -13,7 +12,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
     destination.searchParams.set("ref", referral.referralCode);
     destination.searchParams.set("refToken", referral.referralToken);
     destination.hash = "form";
-    const response = NextResponse.redirect(destination, 307);
+    // Relative Location keeps the browser's real origin/port, including behind a
+    // reverse proxy. request.url can contain Next's internal listening address.
+    const response = new Response(null, { status: 307, headers: {
+      Location: destination.pathname + destination.search + destination.hash,
+    } });
     response.headers.set("Cache-Control", "no-store");
     response.headers.set("Referrer-Policy", "same-origin");
     return response;
