@@ -102,6 +102,17 @@ tidak `artisan down`, tidak clear cache bersama, dan tidak stop cron global.
 Hasil sukses `RELEASE_ACTIVE: <ID>`. Verifikasi di browser (termasuk tab lama),
 worker, cron dan log; jangan membuat pembayaran nyata sebagai health probe.
 
+## Konfigurasi frontend dan SEO
+
+Konfigurasi frontend publik dan SEO (`NEXT_PUBLIC_*`, `SITE_URL`,
+`SEO_INDEXING_ENABLED`, `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`)
+dipertahankan dari rilis aktif ke kandidat. Nilai yang diberikan pada environment
+perintah prepare/update mengganti nilai lama dan ikut disimpan untuk build/PM2.
+Kredensial backend serta environment privat tidak ikut disalin. Pengaturan SEO
+perlu diberikan sebelum prepare, termasuk jika update nanti dijeda untuk review
+migration. Lihat `docs/seo.md`; instal versi baru `routine.cjs` dan `runtime.cjs`
+sebelum memakai pengaturan ini pada helper yang sudah terpasang.
+
 ## Bila ada migration
 
 Prepare berhenti pada `MIGRATION_REVIEW_REQUIRED`, mencetak ID, nama migration,

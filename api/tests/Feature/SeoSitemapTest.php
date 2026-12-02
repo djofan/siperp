@@ -18,13 +18,19 @@ it('lists only published content without private recipient records or draft prev
     foreach ([['public-news', 'berita', 'published'], ['preview-demo', 'berita', 'published'], ['draft-news', 'berita', 'draft'], ['private-recipient', 'penerima-manfaat', 'published'], ['public-campaign', 'campaign', 'completed']] as [$id, $kind, $status]) {
         DB::table('sarsip_entries')->insert(['id' => $id, 'kind' => $kind, 'title' => 'Judul', 'description' => 'Isi', 'status' => $status, 'updated_at' => '2026-12-01 12:00:00']);
     }
-    $response = $this->getJson('/api/v1/seo/sitemap')->assertOk()->assertJsonPath('total', 3);
+    $response = $this->getJson('/api/v1/seo/sitemap')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive')->assertJsonPath('total', 3);
     $paths = collect($response->json('data'))->pluck('path')->all();
     expect($paths)->toBe(['/lazsip/artikel/article-published', '/sarsip/berita/public-news', '/sarsip/campaign/public-campaign']);
     expect(array_keys($response->json('data.0')))->toBe(['path', 'lastModified']);
     expect($response->json('data.1.lastModified'))->not->toBeNull();
     DB::table('modules')->where('slug', 'sarsip')->update(['is_active' => false]);
     $this->getJson('/api/v1/seo/sitemap')->assertOk()->assertJsonPath('total', 1);
+});
+
+it('marks public and rejected API responses noindex without changing authentication or error responses', function () {
+    $this->getJson('/api/v1/auth/me')->assertUnauthorized()->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    $this->getJson('/api/v1/seo/sitemap?per_page=1001')->assertUnprocessable()->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    $this->getJson('/api/v1/does-not-exist-for-seo-test')->assertNotFound()->assertHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
 });
 
 it('paginates across content sources without dropping or repeating URLs', function () {

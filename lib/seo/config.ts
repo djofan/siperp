@@ -16,7 +16,12 @@ export function siteOrigin():string{
  return url.origin;
 }
 export function absoluteUrl(path:string):string{return new URL(path,siteOrigin()).href;}
-export function indexingEnabled(){return process.env.SEO_INDEXING_ENABLED!=='false'&&process.env.VERCEL_ENV!=='preview';}
+export function canonicalUrl(path:string):string{
+ const origin=siteOrigin();const url=new URL(path,origin);
+ if(url.origin!==origin||url.username||url.password)throw Error('Canonical harus berada di domain situs sendiri.');
+ url.search='';url.hash='';return url.href;
+}
+export function indexingEnabled(){return process.env.SEO_INDEXING_ENABLED==='true'&&process.env.VERCEL_ENV!=='preview';}
 export const PRIVATE_ROBOTS={index:false,follow:false,noarchive:true} as const;
 export function textExcerpt(value:string,max=165):string{
  const clean=value.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[#*_>`]/g,'').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&').replace(/\s+/g,' ').trim();
@@ -24,7 +29,7 @@ export function textExcerpt(value:string,max=165):string{
  const part=clean.slice(0,max-1);const boundary=part.lastIndexOf(' ');return (boundary>max*.6?part.slice(0,boundary):part)+'…';
 }
 export function publicPageMetadata({path,title,description,brand='sip',image,article=false,publishedTime,modifiedTime,noindex=false}:{path:string;title:string;description:string;brand?:PublicBrand;image?:string|null;article?:boolean;publishedTime?:string;modifiedTime?:string;noindex?:boolean}):Metadata{
- const info=SEO_BRANDS[brand];const canonical=absoluteUrl(path.split(/[?#]/)[0]);const fullTitle=title.includes(info.name)?title:`${title} | ${info.name}`;
+ const info=SEO_BRANDS[brand];const canonical=canonicalUrl(path);const fullTitle=title.includes(info.name)?title:`${title} | ${info.name}`;
  const imageUrl=image&&/^(?:\/|https?:\/\/)/.test(image)?absoluteUrl(image):absoluteUrl(info.logo);
  return {title:{absolute:fullTitle},description:textExcerpt(description),alternates:{canonical},
   robots:noindex||!indexingEnabled()?PRIVATE_ROBOTS:{index:true,follow:true,googleBot:{index:true,follow:true,'max-image-preview':'large','max-snippet':-1,'max-video-preview':-1}},

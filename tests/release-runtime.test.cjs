@@ -114,12 +114,17 @@ test('candidate uses an isolated backend, preserves action key and public runtim
   const key = Buffer.alloc(32, 7).toString('base64');
   snapshot([{ name: 'siperp-web', pm2_env: { status: 'online',
     NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: key, NEXT_PUBLIC_SIP_WHATSAPP: 'test-number',
+    SITE_URL: 'https://erp.lazsip.or.id', SEO_INDEXING_ENABLED: 'true', GOOGLE_SITE_VERIFICATION: 'public-google', BING_SITE_VERIFICATION: 'public-bing',
     LARAVEL_API_URL: 'http://127.0.0.1:8000/api/v1', RESEND_API_KEY: 'must-not-copy',
     PAYMENT_API_KEY: 'must-not-copy', LEARNING_PREVIEW: 'true' } }], release, root, shared, 'baseline');
   const text = fs.readFileSync(path.join(release, 'ecosystem.release.json'), 'utf8');
   const app = require(path.join(release, 'ecosystem.release.json')).apps[0];
   assert.equal(app.env.LARAVEL_API_URL, 'http://127.0.0.1:8101/api/v1');
   assert.equal(app.env.NEXT_PUBLIC_SIP_WHATSAPP, 'test-number');
+  assert.equal(app.env.SITE_URL, 'https://erp.lazsip.or.id');
+  assert.equal(app.env.SEO_INDEXING_ENABLED, 'true');
+  assert.equal(app.env.GOOGLE_SITE_VERIFICATION, 'public-google');
+  assert.equal(app.env.BING_SITE_VERIFICATION, 'public-bing');
   assert.equal(app.env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY, key);
   assert.equal(app.env.NEXT_DEPLOYMENT_ID, 'baseline');
   assert.equal(app.env.LEARNING_PREVIEW, undefined);
