@@ -146,6 +146,11 @@ php artisan erp:backup restore <file.sipbak> --confirm-empty-target --files-dir=
 
 ## Deployment
 
+Persiapan pemisahan web publik `insanpeduli.org` dan `lazsip.or.id`, inventaris
+DNS lokal, serta pemisahan tujuan web/email dijelaskan di
+[`docs/public-domains.md`](docs/public-domains.md). Dukungan domain ini default
+nonaktif; tidak ada perubahan DNS atau VPS hanya dengan memasang kode.
+
 Deploy frontend dan backend sebagai dua proses. Arahkan `LARAVEL_API_URL` frontend ke endpoint Laravel yang berakhiran `/api/v1`. Proxy publik perlu meneruskan `/api/*` ke Laravel atau mempertahankan rewrite Next.js. Laravel memerlukan storage persisten, HTTPS, queue worker, scheduler, dan batas upload PHP minimal 50 MB untuk materi Academy.
 
 Schema Prisma serta migration SQL lama disimpan hanya sebagai referensi di `api/database/legacy`; keduanya bukan runtime dan tidak boleh dijalankan.

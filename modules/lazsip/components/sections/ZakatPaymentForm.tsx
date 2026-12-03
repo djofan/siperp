@@ -1,6 +1,7 @@
 "use client";
 
 import { describeApiProblem } from "@/lib/api-problem";
+import Link from "@/components/public-site/PublicLink";
 import { useRef } from "react";
 
 import { useMemo, useState, type FormEvent } from "react";
@@ -164,9 +165,9 @@ export function ZakatPaymentForm({
         </div>
         <p className="text-xs text-lazsip-primary-800/50">
           Belum tahu nominal zakat Anda? Pakai{" "}
-          <a href="/lazsip#kalkulator-zakat" className="font-semibold text-lazsip-primary-700 underline underline-offset-2">
+          <Link href="/lazsip#kalkulator-zakat" className="font-semibold text-lazsip-primary-700 underline underline-offset-2">
             kalkulator zakat
-          </a>{" "}
+          </Link>{" "}
           di beranda.
         </p>
       </div>

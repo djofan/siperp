@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 export const metadata: Metadata = { title: "Kontak | LAZSIP", description: "Alamat kantor, email, dan nomor telepon resmi LAZSIP." };
 import { getSiteContent } from "@/modules/lazsip/api/siteContent";
 import { getWhatsAppNumber } from "@/modules/lazsip/api/contact";

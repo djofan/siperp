@@ -1,13 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { academySurfaceHeader, isAcademyAppPath } from "@/modules/academy/pwa/navigation";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/session";
+import { publicSiteRoute } from '@/lib/public-sites';
 
 export const config = {
-  matcher: ["/admin/:path*", "/academy/:path*", "/academy-app/:path*"],
+  matcher: [
+    "/admin/:path*", "/academy/:path*", "/academy-app/:path*",
+    "/((?!_next/static|_next/image|uploads/|api/|.*\\.(?:png|jpg|jpeg|webp|svg|ico|woff2|css|js)$).*)",
+  ],
 };
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const route = publicSiteRoute(request.headers.get('host'), pathname, request.method);
+  if (route.type !== 'next') {
+    const destination = request.nextUrl.clone();
+    if (route.type === 'rewrite') {
+      destination.pathname = route.path;
+      return NextResponse.rewrite(destination);
+    }
+    const location = new URL(route.path);
+    location.search = request.nextUrl.search;
+    return NextResponse.redirect(location, 308);
+  }
 
   if (pathname === "/academy" || pathname.startsWith("/academy/") || isAcademyAppPath(pathname)) {
     const forwarded = new Headers(request.headers);
@@ -21,6 +36,8 @@ export async function proxy(request: NextRequest) {
   if (pathname.startsWith("/admin/login")) {
     return NextResponse.next();
   }
+
+  if (pathname !== '/admin' && !pathname.startsWith('/admin/')) return NextResponse.next();
 
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const session = token ? await verifySessionToken(token) : null;

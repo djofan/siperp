@@ -16,7 +16,7 @@ function load(filename){
   if(id.startsWith('.')||id.startsWith('@/')){const root=id.startsWith('@/')?path.resolve(id.slice(2)):path.resolve(path.dirname(full),id);return load([root,root+'.ts',root+'.tsx'].find(candidate=>existsSync(candidate)));}
   return nativeRequire(id);
  };
- vm.runInNewContext(ts.transpileModule(readFileSync(full,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{module:mod,exports:mod.exports,require,Date,Intl},{filename:full});return mod.exports;
+ vm.runInNewContext(ts.transpileModule(readFileSync(full,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{module:mod,exports:mod.exports,require,Date,Intl,process:{env:{NEXT_PUBLIC_PUBLIC_DOMAINS_ENABLED:'false'}}},{filename:full});return mod.exports;
 }
 const {PenyaluranBantuanCard}=load('modules/sip/components/PenyaluranBantuanCard.tsx');
 const content={title:'Bantuan pengobatan',description:'Penyaluran bantuan kesehatan',image:null,location:'Bogor',date:new Date('2026-11-11T00:00:00Z')};

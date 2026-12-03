@@ -1,5 +1,5 @@
 import { formatNumericText } from "@/lib/number-format";
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import type { SipDocumentationPhoto } from "@/contracts/modules/sip";
 import { SipGallery } from "./SipGallery";
 import { ImagePlaceholder } from "@/modules/sip/components/ui/ImagePlaceholder";

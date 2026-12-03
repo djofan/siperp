@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { BookOpen, ArrowUpRight } from "lucide-react";
 import { articleCategory, articleExcerpt, type LazsipArticle } from "@/contracts/modules/lazsipArticles";
 

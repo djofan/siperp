@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { ServiceInfoPage } from "../../components/ServiceInfoPage";
 export const metadata: Metadata = {title: 'Syarat & ketentuan | LAZSIP', description: 'Informasi penggunaan website dan layanan donasi serta zakat LAZSIP.'};
 export default function Page(){return <ServiceInfoPage title="Syarat & ketentuan" introduction="Informasi penggunaan website dan layanan donasi serta zakat LAZSIP." active="/lazsip/terms-and-conditions"><section><h2>1. Pengelola dan layanan</h2><p>Website LAZSIP dikelola oleh Lembaga Amil Zakat Solidaritas Insan Peduli di bawah Yayasan Solidaritas Insan Peduli. Website menyediakan informasi program, penerimaan donasi dan zakat, serta informasi penyaluran bantuan.</p></section>

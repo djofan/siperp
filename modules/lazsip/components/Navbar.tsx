@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import Image from "next/image";
 import lazsipLogo from "@/public/lazsip-logo.png";
 import { LazsipMark } from "@/modules/lazsip/components/LazsipMark";
@@ -10,19 +10,21 @@ import { lazsipSiteConfig } from "@/modules/lazsip/components/siteConfig";
 import { Button } from "@/modules/lazsip/components/ui/Button";
 
 import { smoothScrollToId } from "@/modules/lazsip/components/smoothScroll";
+import {publicHref,publicSitesEnabled} from '@/lib/public-sites';
 
 export function Navbar({contributorLoggedIn=false}:{contributorLoggedIn?:boolean}) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
+  const isHome = pathname === '/lazsip' || publicSitesEnabled() && pathname === '/';
 
   function handleNavClick(e: React.MouseEvent<HTMLAnchorElement>, href: string) {
     const id = href.replace("#", "");
-    if (pathname === "/lazsip" && smoothScrollToId(id)) {
+    if (isHome && smoothScrollToId(id)) {
       e.preventDefault();
-    } else if (pathname !== "/lazsip") {
+    } else if (!isHome) {
       e.preventDefault();
-      router.push(`/lazsip/${href}`);
+      router.push(publicHref(`/lazsip/${href}`));
     }
     setOpen(false);
   }
@@ -30,7 +32,7 @@ export function Navbar({contributorLoggedIn=false}:{contributorLoggedIn?:boolean
   function handleLogoClick(e: React.MouseEvent<HTMLAnchorElement>) {
     // Di beranda, klik logo/nama harus selalu balik ke paling atas (hero) —
     // bukan diam di posisi scroll section terakhir yang dikunjungi.
-    if (pathname === "/lazsip") {
+    if (isHome) {
       e.preventDefault();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -49,7 +51,7 @@ export function Navbar({contributorLoggedIn=false}:{contributorLoggedIn?:boolean
           {lazsipSiteConfig.nav.map((item) => (
             <a
               key={item.href}
-              href={item.href}
+              href={publicHref(`/lazsip/${item.href}`)}
               onClick={(e) => handleNavClick(e, item.href)}
               className="text-sm font-medium text-lazsip-primary-800/75 transition-colors hover:text-lazsip-primary-900"
             >
@@ -88,7 +90,7 @@ export function Navbar({contributorLoggedIn=false}:{contributorLoggedIn?:boolean
             {lazsipSiteConfig.nav.map((item) => (
               <a
                 key={item.href}
-                href={item.href}
+                href={publicHref(`/lazsip/${item.href}`)}
                 onClick={(e) => handleNavClick(e, item.href)}
                 className="text-sm font-medium text-lazsip-primary-800/80"
               >

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 
 // Dinamis: balik ke halaman asal (landing page kalau dibuka dari "Baca Selengkapnya",
 // atau halaman "Lihat Semua" kalau dibuka dari situ) lewat browser history, bukan

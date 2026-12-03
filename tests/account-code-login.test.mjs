@@ -25,7 +25,7 @@ function load(filename, overrides={},cache=new Map()){
   };
   const code=ts.transpileModule(readFileSync(full,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText;
   class TestFormData{constructor(form){this.values=form.values;}get(key){return this.values[key]??null;}}
-  vm.runInNewContext(code,{module:loadedModule,exports:loadedModule.exports,require:localRequire,fetch:overrides.fetch,FormData:TestFormData,URL,window:{location:{assign(){}}}},{filename:full});
+  vm.runInNewContext(code,{module:loadedModule,exports:loadedModule.exports,require:localRequire,fetch:overrides.fetch,FormData:TestFormData,URL,process:{env:{NEXT_PUBLIC_PUBLIC_DOMAINS_ENABLED:'false'}},window:{location:{assign(){}}}},{filename:full});
   return loadedModule.exports;
 }
 function findForm(node){

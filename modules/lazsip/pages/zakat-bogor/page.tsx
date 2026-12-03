@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/public-site/PublicLink';
 import {getSiteContent} from '@/modules/lazsip/api/siteContent';
 import {getWhatsAppNumber} from '@/modules/lazsip/api/contact';
 import {ORGANIZATION_CONTACT} from '@/lib/organization-contact';

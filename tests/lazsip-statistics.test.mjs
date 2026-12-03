@@ -8,6 +8,7 @@ const statistics = { totalDana: 123456, totalDonatur: 7, totalPenerima: 9, total
 const dependencies = {
   '@/lib/organization-contact': {ORGANIZATION_CONTACT:{}},
   'next/link': {default:'Link'},
+  '@/components/public-site/PublicLink': {default:'Link'},
   '@/modules/lazsip/api/statistics': { getLazsipStatistics: async () => statistics },
   '@/modules/lazsip/api/siteContent': { getSiteContent: async () => ({ totalDana: '999999', totalMitra: '999', totalVerifikator: '999' }) },
   '@/modules/lazsip/api/siteContentDefaults': { LAZSIP_SITE_CONTENT_DEFAULTS: { hero: {}, tentang: {}, legalitas: {}, kontak: {}, zakatFitrah: {} } },

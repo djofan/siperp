@@ -1,5 +1,5 @@
 import { ORGANIZATION_CONTACT } from "@/lib/organization-contact";
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { serviceLinks } from "./ServiceInfoPage";
 import { lazsipSiteConfig } from "@/modules/lazsip/components/siteConfig";
 import { LazsipMark } from "@/modules/lazsip/components/LazsipMark";
