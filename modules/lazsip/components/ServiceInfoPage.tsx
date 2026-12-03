@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import type { ReactNode } from "react";
 import { BackLink } from "./ui/BackLink";
 import { getSiteContent } from "../api/siteContent";

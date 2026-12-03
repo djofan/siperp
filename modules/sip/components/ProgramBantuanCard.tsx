@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { ImagePlaceholder } from "@/modules/sip/components/ui/ImagePlaceholder";
 import { cardSurface } from "@/modules/sip/components/ui/surface";
 

@@ -21,7 +21,7 @@ test('app paths preserve nested routes, queries and web boundaries',()=>{
 });
 test('proxy marks app requests without an absolute self-proxy or forged surface header',async()=>{
  const response={rewrite:(url,opts)=>({kind:'rewrite',url,opts}),next:opts=>({kind:'next',opts}),redirect:()=>({kind:'redirect'})};
- const {proxy}=moduleAt('proxy.ts',id=>id==='next/server'?{NextResponse:response}:id.includes('pwa/navigation')?nav:{SESSION_COOKIE_NAME:'session',verifySessionToken:async()=>null});
+ const {proxy}=moduleAt('proxy.ts',id=>id==='next/server'?{NextResponse:response}:id.includes('pwa/navigation')?nav:id==='@/lib/public-sites'?moduleAt('lib/public-sites.ts'):{SESSION_COOKIE_NAME:'session',verifySessionToken:async()=>null});
  for(const method of ['GET','POST']){
  const url=new URL('https://example.test/academy-app/kuis/id?x=1');url.clone=()=>new URL(url);
  const result=await proxy({nextUrl:url,headers:new Headers({'x-siperp-academy-surface':'web'}),method});

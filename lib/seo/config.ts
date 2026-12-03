@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import {erpOrigin,canonicalPublicUrl} from '../public-sites';
 
 export type PublicBrand='sip'|'lazsip'|'sarsip'|'academy'|'tanwir'|'ojol'|'teknisi';
 export const SEO_BRANDS:Record<PublicBrand,{name:string;home:string;logo:string;description:string}>={
@@ -11,15 +12,11 @@ export const SEO_BRANDS:Record<PublicBrand,{name:string;home:string;logo:string;
  teknisi:{name:'Teknisi HP SIP',home:'/teknisi',logo:'/sip-logo.png',description:'Informasi layanan servis HP dan tim teknisi SIP. Temukan informasi layanan dan cara memantau perbaikan perangkat Anda.'},
 };
 export function siteOrigin():string{
- const url=new URL(process.env.NEXT_PUBLIC_SITE_URL||process.env.SITE_URL||'https://erp.lazsip.or.id');
- if(!['https:','http:'].includes(url.protocol)||url.username||url.password)throw Error('SITE_URL harus berupa origin HTTP(S) publik tanpa kredensial.');
- return url.origin;
+ return erpOrigin();
 }
 export function absoluteUrl(path:string):string{return new URL(path,siteOrigin()).href;}
 export function canonicalUrl(path:string):string{
- const origin=siteOrigin();const url=new URL(path,origin);
- if(url.origin!==origin||url.username||url.password)throw Error('Canonical harus berada di domain situs sendiri.');
- url.search='';url.hash='';return url.href;
+ return canonicalPublicUrl(path);
 }
 export function indexingEnabled(){return process.env.SEO_INDEXING_ENABLED==='true'&&process.env.VERCEL_ENV!=='preview';}
 export const PRIVATE_ROBOTS={index:false,follow:false,noarchive:true} as const;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { usePathname } from "next/navigation";
 import { filterNavByHidden, sipSiteConfig } from "@/modules/sip/components/siteConfig";
 import { Button } from "@/modules/sip/components/ui/Button";

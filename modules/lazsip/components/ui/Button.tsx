@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { cn } from "@/lib/utils";
 
 type Variant = "primary" | "secondary" | "outline-light" | "white";

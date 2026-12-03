@@ -1,5 +1,6 @@
 import { ImagePlaceholder } from "@/modules/sip/components/ui/ImagePlaceholder";
 import { splitLines } from "@/modules/sip/api/siteContent";
+import { publicHref } from "@/lib/public-sites";
 
 // Semua teks hero datang dari Konten Umum admin (sudah digabung default lewat getMergedSiteContent).
 
@@ -40,7 +41,7 @@ export function Hero({
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
-              href={infaqHref}
+              href={publicHref(infaqHref)}
               className="group inline-flex items-center justify-center gap-2 rounded-full bg-sip-primary-900 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-sip-primary-800"
             >
               {hero.infaqLabel}
@@ -49,7 +50,7 @@ export function Hero({
               </svg>
             </a>
             <a
-              href={bantuanHref}
+              href={publicHref(bantuanHref)}
               target={bantuanIsExternal ? "_blank" : undefined}
               rel={bantuanIsExternal ? "noopener noreferrer" : undefined}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-sip-primary-50 px-6 py-3.5 text-sm font-semibold text-sip-primary-900 transition-colors hover:bg-sip-primary-100"

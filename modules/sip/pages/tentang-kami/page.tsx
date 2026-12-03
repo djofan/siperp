@@ -1,5 +1,5 @@
 import { formatNumericText } from "@/lib/number-format";
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { getMergedSiteContent, splitLines } from "@/modules/sip/api/siteContent";
 import { InfoPage, InfoLinks } from "@/modules/sip/components/InfoPage";
 

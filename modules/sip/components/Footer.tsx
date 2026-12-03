@@ -1,5 +1,5 @@
 import { OrganizationContact } from "@/components/OrganizationContact";
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { filterNavByHidden, sipSiteConfig } from "@/modules/sip/components/siteConfig";
 import { SipMark } from "@/modules/sip/components/SipMark";
 

@@ -10,7 +10,7 @@ function harness(file, overrides={}) {
   const hooks={...React,useState(initial){const i=cursor++;if(!(i in state))state[i]=initial;return [state[i],next=>state[i]=typeof next==="function"?next(state[i]):next];},useRef:()=>({current:null}),useMemo:fn=>fn(),useEffect:fn=>effects.push(fn)};
   const context={exports:{},AbortController,Intl,window:{setInterval:()=>1,clearInterval(){}},document:{visibilityState:"visible",addEventListener(){},removeEventListener(){}},fetch:overrides.fetch,require(id){
     if(id==="react")return hooks;
-    if(id==="next/link")return {__esModule:true,default:({children,...props})=>React.createElement("a",props,children)};
+    if(id==="next/link"||id==="@/components/public-site/PublicLink")return {__esModule:true,default:({children,...props})=>React.createElement("a",props,children)};
     if(id==="next/navigation")return {useRouter:()=>({push(){}})};
     if(id.endsWith(".css"))return {__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};
     if(id==="../format"||id.includes("components/format"))return {formatRupiah:n=>`Rp${n.toLocaleString("id-ID")}`};

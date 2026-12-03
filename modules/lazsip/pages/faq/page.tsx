@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { ServiceInfoPage } from "../../components/ServiceInfoPage";
 export const metadata: Metadata = {title: 'Pertanyaan umum | LAZSIP', description: 'Jawaban seputar donasi, zakat, pembayaran, dan bantuan transaksi.'};
 export default function Page(){return <ServiceInfoPage title="Pertanyaan umum" introduction="Jawaban seputar donasi, zakat, pembayaran, dan bantuan transaksi." active="/lazsip/faq"><details open><summary>Bagaimana cara berdonasi atau membayar zakat?</summary><p>Pilih program donasi atau jenis zakat, isi data yang diminta, lalu periksa nominal sebelum melanjutkan pembayaran. Ikuti petunjuk metode pembayaran yang tersedia dan simpan kode transaksi.</p></details>

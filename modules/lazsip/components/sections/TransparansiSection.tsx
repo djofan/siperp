@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 
 import { getSiteContent } from "@/modules/lazsip/api/siteContent";
 import { LAZSIP_SITE_CONTENT_DEFAULTS } from "@/modules/lazsip/api/siteContentDefaults";

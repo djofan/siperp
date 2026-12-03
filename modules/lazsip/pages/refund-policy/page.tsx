@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { ServiceInfoPage } from "../../components/ServiceInfoPage";
 export const metadata: Metadata = { title: "Kebijakan pengembalian dana | LAZSIP", description: "Syarat, batas waktu, dan prosedur pengajuan pengembalian dana donasi dan zakat LAZSIP." };
 export default function Page(){return <ServiceInfoPage title="Kebijakan pengembalian dana" introduction="Panduan penanganan transaksi ganda, kesalahan nominal, dan permohonan pengembalian dana donasi atau zakat." active="/lazsip/refund-policy">

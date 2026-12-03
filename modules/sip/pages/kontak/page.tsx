@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { getMergedSiteContent } from "@/modules/sip/api/siteContent";
 import { InfoPage, InfoLinks } from "@/modules/sip/components/InfoPage";
 export default async function ContactPage() {

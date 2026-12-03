@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { BackButton } from "@/modules/sip/components/ui/BackButton";
 
 export function InfoPage({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {

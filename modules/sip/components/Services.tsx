@@ -1,5 +1,5 @@
 import { formatNumericText } from "@/lib/number-format";
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 export const serviceDefinitions = [
   { slug: "lazsip", key: "lazsip", caption: "Zakat & Kepedulian Sosial", href: "/lazsip", links: [{href:"/lazsip/zakat",label:"Tunaikan zakat"},{href:"/lazsip/donasi",label:"Program donasi"},{href:"/lazsip/transparansi",label:"Transparansi dana"}] },
   { slug: "sarsip", key: "sarsip", caption: "Pencarian & Aksi Kemanusiaan", href: "/sarsip", links: [{href:"/sarsip/kegiatan",label:"Kegiatan SARSIP"},{href:"/sarsip/campaign",label:"Dukung campaign"},{href:"/sarsip/berita",label:"Berita tim"}] },

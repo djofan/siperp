@@ -17,13 +17,15 @@ export async function sitemapData(page=1){
  return response as unknown as SitemapPage;
 }
 export const xml=(value:string)=>value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
-export function sitemapXml(page:SitemapPage){
+export function sitemapXml(page:SitemapPage,origin?:string){
  const entries=[...(page.current_page===1?Object.entries(PUBLIC_SEO_PAGES).filter(([,info])=>page.modules.includes(info.brand)).map(([path])=>({path,lastModified:null})):[]),...page.data];
  const seen=new Set<string>();
  const unique=entries.flatMap(entry=>{
   let url:string;try{url=canonicalUrl(entry.path);}catch{return [];}
+  const sourcePath=new URL(entry.path,'https://erp.invalid').pathname;
   const pathname=new URL(url).pathname;
-  if(isPrivateSeoPath(pathname)||pathname.split('/').some(part=>part.startsWith('preview-'))||seen.has(url))return [];
+  if(origin&&new URL(url).origin!==origin)return [];
+  if(isPrivateSeoPath(sourcePath)||isPrivateSeoPath(pathname)||pathname.split('/').some(part=>part.startsWith('preview-'))||seen.has(url))return [];
   seen.add(url);return [{...entry,url}];
  });
  if(unique.length>1000)throw Error('Jumlah URL dalam satu sitemap melebihi batas.');

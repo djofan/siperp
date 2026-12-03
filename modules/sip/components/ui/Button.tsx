@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { cn } from "@/lib/utils";
 
 // Varian tombol landing page SIP (tema terang, warna dari logo resmi):

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/public-site/PublicLink";
 import { listArticles } from "@/modules/lazsip/api/articles";
 import { ArticleCard } from "@/modules/lazsip/components/ArticleCard";
 import { SectionHeading } from "@/modules/lazsip/components/ui/SectionHeading";
