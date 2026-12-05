@@ -45,6 +45,18 @@ const SIP_SECTIONS = new Set([
   'laporan', 'kontak', 'pertanyaan-umum',
 ]);
 
+/** Relative beforeFiles rules avoid proxying TLS back to the plain-HTTP Next port. */
+export function publicSiteRewrites() {
+  if (!publicSitesEnabled()) return [];
+  const has = [{ type: 'host' as const, value: '(?:www\\.)?lazsip\\.or\\.id\\.?' }];
+  return [
+    { source: '/', destination: '/lazsip', has },
+    ...[...LAZSIP_SECTIONS].map(section => ({
+      source: `/${section}/:path*`, destination: `/lazsip/${section}/:path*`, has,
+    })),
+  ];
+}
+
 /** Receives the repository's internal path, not the unprefixed LAZSIP browser path. */
 export function publicPathOwner(pathname: string): 'sip' | 'lazsip' | null {
   if (pathname === '/') return 'sip';

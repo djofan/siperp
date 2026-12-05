@@ -14,10 +14,10 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const route = publicSiteRoute(request.headers.get('host'), pathname, request.method);
   if (route.type !== 'next') {
-    const destination = request.nextUrl.clone();
     if (route.type === 'rewrite') {
-      destination.pathname = route.path;
-      return NextResponse.rewrite(destination);
+      // next.config applies host-scoped relative rewrites after Proxy. An absolute
+      // rewrite here can target https://localhost:<plain-HTTP Next port> behind TLS.
+      return NextResponse.next();
     }
     const location = new URL(route.path);
     location.search = request.nextUrl.search;

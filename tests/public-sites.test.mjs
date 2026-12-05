@@ -29,11 +29,15 @@ test.afterEach(()=>{
 });
 function enable(){process.env.NEXT_PUBLIC_PUBLIC_DOMAINS_ENABLED='true';process.env.NEXT_PUBLIC_SITE_URL='https://erp.lazsip.or.id';}
 
-test('multi-domain support is off until explicitly enabled; existing ERP links and canonical stay unchanged',()=>{
+test('multi-domain support is off until explicitly enabled; existing ERP links and canonical stay unchanged',async()=>{
  delete process.env.NEXT_PUBLIC_PUBLIC_DOMAINS_ENABLED;
  assert.equal(sites.publicHref('/lazsip/zakat?ref=KEEP#form'),'/lazsip/zakat?ref=KEEP#form');
  assert.deepEqual(sites.publicSiteRoute('lazsip.or.id','/','GET'),{type:'next'});
  assert.equal(sites.canonicalPublicUrl('/lazsip/zakat?ref=DROP#form'),'https://erp.lazsip.or.id/lazsip/zakat');
+ assert.deepEqual(sites.publicSiteRewrites(),[]);
+ const rules=await load('next.config.ts').default.rewrites();
+ assert.equal(rules.beforeFiles.some(rule=>rule.has?.some(h=>h.type==='host')),false);
+ assert.ok(rules.beforeFiles.some(rule=>rule.source==='/api/:path*'));
 });
 test('public link renders the canonical public destination while preserving normal link props',()=>{
  enable();const React=require('react');const {renderToStaticMarkup}=require('react-dom/server');
@@ -111,12 +115,28 @@ test('sitemap and robots use the allowlisted request host, including a blocked u
   const robots=await load('app/robots.ts').default();assert.equal(robots.sitemap,'https://lazsip.or.id/sitemap.xml');
  }finally{globalThis.fetch=original;}
 });
-test('real Next proxy preserves query strings, admin guards, and the Academy app surface header',async()=>{
+test('TLS public rewrites stay relative in Next config while Proxy retains redirects and account guards',async()=>{
  enable();const {NextRequest}=require('next/server');const {proxy}=load('proxy.ts');
  const req=(path,host)=>new NextRequest('http://127.0.0.1:3109'+path,{headers:{host,'x-forwarded-host':'evil.test','x-siperp-academy-surface':'forged'}});
  let response=await proxy(req('/zakat?ref=KEEP','lazsip.or.id'));
- assert.equal(new URL(response.headers.get('x-middleware-rewrite')).pathname,'/lazsip/zakat');
- assert.equal(new URL(response.headers.get('x-middleware-rewrite')).search,'?ref=KEEP');
+ assert.equal(response.headers.get('x-middleware-rewrite'),null);
+ assert.equal(response.headers.get('x-middleware-next'),'1');
+ const tlsRequest=new NextRequest('https://127.0.0.1:3109/zakat?ref=KEEP',{headers:{host:'lazsip.or.id','x-forwarded-proto':'https'}});
+ response=await proxy(tlsRequest);assert.equal(response.headers.get('x-middleware-rewrite'),null);
+ response=await proxy(new NextRequest('https://127.0.0.1:3109/zakat',{method:'POST',headers:{host:'lazsip.or.id','x-forwarded-proto':'https'}}));
+ assert.equal(response.headers.get('x-middleware-rewrite'),null);assert.equal(response.headers.get('location'),null);
+ const rewrites=(await load('next.config.ts').default.rewrites()).beforeFiles;
+ const publicRules=rewrites.filter(r=>r.has?.some(h=>h.type==='host'));
+ for(const [source,destination] of [['/','/lazsip'],['/zakat/:path*','/lazsip/zakat/:path*'],['/kontak/:path*','/lazsip/kontak/:path*'],['/artikel/:path*','/lazsip/artikel/:path*']]){
+  const rule=publicRules.find(r=>r.source===source);assert.equal(rule?.destination,destination);
+ }
+ for(const rule of publicRules){
+  assert.ok(rule.destination.startsWith('/lazsip')&&!rule.destination.includes('://'));
+  const hostPattern=new RegExp('^'+rule.has.find(h=>h.type==='host').value+'$');
+  assert.ok(hostPattern.test('lazsip.or.id'));assert.ok(hostPattern.test('www.lazsip.or.id'));
+  for(const host of ['erp.lazsip.or.id','insanpeduli.org','lazsip.or.id.evil.test'])assert.equal(hostPattern.test(host),false);
+  assert.doesNotMatch(rule.source,/api|admin|academy|payment|uploads/);
+ }
  response=await proxy(req('/lazsip/zakat?ref=KEEP','erp.lazsip.or.id'));assert.equal(response.headers.get('location'),'https://lazsip.or.id/zakat?ref=KEEP');
  response=await proxy(req('/admin','erp.lazsip.or.id'));assert.equal(response.status,307);assert.match(response.headers.get('location'),/\/admin\/login/);
  response=await proxy(req('/academy-app/login','erp.lazsip.or.id'));assert.equal(response.headers.get('x-middleware-request-x-siperp-academy-surface'),'app');
