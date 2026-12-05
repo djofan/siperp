@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import {PRIVATE_SEO_EXACT,PRIVATE_SEO_PREFIXES,PRIVATE_SEO_PATTERNS} from './lib/seo/policy';
 import { securityHeaders } from "./lib/security-headers";
+import { publicSiteRewrites } from './lib/public-sites';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -26,6 +27,7 @@ const nextConfig: NextConfig = {
     const backend = (process.env.LARAVEL_API_URL ?? "http://127.0.0.1:8000/api/v1").replace(/\/$/, "");
     return {
       beforeFiles: [
+        ...publicSiteRewrites(),
         { source: "/uploads/sip/:filename", destination: `${backend}/sip/files/:filename` },
         { source: "/uploads/sarsip/:filename", destination: `${backend}/sarsip/files/:filename` },
         { source: "/uploads/lazsip/:filename", destination: `${backend}/lazsip/files/:filename` },
