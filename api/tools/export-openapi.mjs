@@ -8,6 +8,7 @@ import { applyTanwirTaskRecapContract } from './tanwir-task-recap-contract.mjs';
 import { applyRapatContract } from './rapat-contract.mjs';
 import { applyLazsipContributorContract } from './lazsip-contributor-contract.mjs';
 import { applySeoContract } from './seo-contract.mjs';
+import { applySipzakatContract } from './sipzakat-contract.mjs';
 
 // Preserve the existing partial Core/Academy contract as the baseline. Module
 // additions live here; openapi.json is generated, never edited by hand.
@@ -697,6 +698,7 @@ document['x-bantuan-phone-validation']={accepted:'8–15 digits in string form; 
 document.paths['/api/v1/bantuan/applications/{id}/actions/correct_amount']={post:{tags:['Bantuan'],summary:'Audited aid and handover amount correction by Call Center or admin',security:[{bearerAuth:[]}],description:'Call Center, module admin or superadmin. Approved/fund_ready/fund_submitted/fund_approved/disbursed/completed/delivery_failed/returned only. No active funding group. Requires current version, reason and exact application number confirmation. Updates card amount; optional handoverAmount updates an existing report only. Preserves state, dates, evidence, transfer records and historical funding snapshots. Audits before/after amounts and handover; notifies finance and operational stakeholders. Does not initiate transfers.',parameters:[{name:'id',in:'path',required:true,schema:{type:'string'}}],requestBody:{required:true,content:json({type:'object',required:['version','amount','reason','confirmation'],properties:{version:{type:'integer',minimum:1},amount:{type:'integer',minimum:1,maximum:9000000000000},handoverAmount:{type:'integer',minimum:1,maximum:9000000000000},reason:{type:'string',minLength:10,maxLength:5000},confirmation:{type:'string',description:'Exact application number'}}})},responses:{200:{description:'Same-status application with corrected amounts and incremented version'},401:error,403:error,404:error,409:error,422:error}}};
 applyLazsipContributorContract(document);
 applySeoContract(document);
+applySipzakatContract(document);
 const output = `${JSON.stringify(document, null, 2)}\n`;
 const target = new URL('../docs/openapi.json', import.meta.url);
 if (process.argv.includes('--check')) {

@@ -63,4 +63,5 @@ academy-dev*.local.log
 /.keuangan-import/
 /tools/keuangan/__pycache__/
 /tools/rapat/__pycache__/
+/tools/sipzakat/__pycache__/
 /.tmp-uat/

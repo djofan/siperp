@@ -1,5 +1,17 @@
 # Konvensi REST API Siperp
 
+SIP Zakat internal: `/sipzakat/overview`, `/references`, `/muzakkis[/{id}]` dan
+`/incomes[/{id}]` memakai Core/Sanctum, user aktif, module.access:sipzakat serta
+allowlist admin/operator/viewer (Superadmin dapat preview). Koleksi paginasi 25,
+maksimal 100. Referensi adalah singleton pilihan terbatas, bukan daftar donor;
+wilayah anak wajib parentId. GET tidak memutasi data. Semua respons privat/no-store.
+POST memerlukan requestId UUID; PATCH memerlukan requestId, version dan reason
+minimal 5 karakter. Field PATCH yang absen dipertahankan. Master POST hanya admin.
+Rupiah integer string 1..9000000000000, status paid/waiting/cancelled/invalid;
+hanya paid masuk ringkasan. Koreksi diaudit terenkripsi, tanpa hard-delete atau
+posting lintas modul/gateway. Impor lewat CLI, dry-run default, checksum wajib
+untuk apply; tidak membuat akun lama. Kontrak: `tools/sipzakat-contract.mjs`.
+
 Bantuan correct_amount: Call Center/admin/superadmin dapat mengoreksi amount card
 pada approved/fund_ready/fund_submitted/fund_approved/disbursed/completed/
 delivery_failed/returned, tanpa kartu dana aktif. Wajib version, reason 10–5000,

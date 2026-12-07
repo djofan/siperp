@@ -4944,6 +4944,414 @@
             }
           }
         }
+      },
+      "SipzakatMuzakki": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "typeId",
+          "version",
+          "legacyId",
+          "archived",
+          "phone",
+          "email",
+          "address",
+          "gender",
+          "nik",
+          "npwp",
+          "npwz",
+          "birthPlace",
+          "birthDate",
+          "jobId",
+          "institutionId",
+          "provinceId",
+          "regencyId",
+          "districtId",
+          "haulDate",
+          "notes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "typeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "legacyId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gender": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "npwp": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "npwz": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthPlace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "jobId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "institutionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provinceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regencyId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "districtId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "haulDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SipzakatIncome": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "code",
+          "muzakkiId",
+          "muzakkiName",
+          "fundTypeId",
+          "programId",
+          "amount",
+          "date",
+          "status",
+          "notes",
+          "version",
+          "legacyId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "muzakkiId": {
+            "type": "string"
+          },
+          "muzakkiName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fundTypeId": {
+            "type": "string"
+          },
+          "programId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Whole Indonesian rupiah, never a floating-point JSON number."
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "waiting",
+              "cancelled",
+              "invalid"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "legacyId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SipzakatMuzakkiInput": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 2000
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 191
+          },
+          "typeId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "address": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "gender": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nik": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "npwp": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "npwz": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthPlace": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "birthDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "jobId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "institutionId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provinceId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "regencyId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "districtId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "haulDate": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SipzakatIncomeInput": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 2000
+          },
+          "muzakkiId": {
+            "type": "string"
+          },
+          "fundTypeId": {
+            "type": "string"
+          },
+          "programId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,12}$",
+            "description": "1..9000000000000 whole rupiah"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "paid",
+              "waiting",
+              "cancelled",
+              "invalid"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       }
     }
   },
@@ -19490,6 +19898,1211 @@
                 "schema": {
                   "type": "string",
                   "example": "noindex, nofollow, noarchive"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sipzakat/muzakkis": {
+      "get": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "List muzakkis",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Internal ERP only. Core/Sanctum, active user and sipzakat module. Superadmin preview supported while inactive. Allowed roles admin/operator/viewer. No payment gateway, automatic WhatsApp, legacy credentials or posting into LAZSIP/Core finance. Payloads and imported originals remain private.",
+        "responses": {
+          "200": {
+            "description": "Private SIP Zakat response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store, private"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta",
+                    "links"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "$ref": "#/components/schemas/SipzakatMuzakki"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "last_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "links": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "filter[from]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "filter[to]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "filter[status]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "paid",
+                "waiting",
+                "cancelled",
+                "invalid"
+              ]
+            }
+          },
+          {
+            "name": "filter[fundTypeId]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter[muzakkiId]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "Create muzakkis",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Internal ERP only. Core/Sanctum, active user and sipzakat module. Superadmin preview supported while inactive. Allowed roles admin/operator/viewer. No payment gateway, automatic WhatsApp, legacy credentials or posting into LAZSIP/Core finance. Payloads and imported originals remain private.",
+        "responses": {
+          "201": {
+            "description": "Private SIP Zakat response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store, private"
+                }
+              },
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SipzakatMuzakki"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SipzakatMuzakkiInput"
+                  },
+                  {
+                    "required": [
+                      "requestId",
+                      "name"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sipzakat/muzakkis/{id}": {
+      "get": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "Read muzakkis detail",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Internal ERP only. Core/Sanctum, active user and sipzakat module. Superadmin preview supported while inactive. Allowed roles admin/operator/viewer. No payment gateway, automatic WhatsApp, legacy credentials or posting into LAZSIP/Core finance. Payloads and imported originals remain private.",
+        "responses": {
+          "200": {
+            "description": "Private SIP Zakat response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store, private"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SipzakatMuzakki"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "Correct muzakkis with encrypted audit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Admin/operator only. requestId UUID, current version and reason required. Omitted fields preserved. Financial code never changed; no deletion. Mutation serialized with imports. Repeated identical requestId returns same resource, changed operation/payload returns 409.",
+        "responses": {
+          "200": {
+            "description": "Private SIP Zakat response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store, private"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SipzakatMuzakki"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SipzakatMuzakkiInput"
+                  },
+                  {
+                    "required": [
+                      "requestId",
+                      "version",
+                      "reason"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sipzakat/incomes": {
+      "get": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "List incomes",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Internal ERP only. Core/Sanctum, active user and sipzakat module. Superadmin preview supported while inactive. Allowed roles admin/operator/viewer. No payment gateway, automatic WhatsApp, legacy credentials or posting into LAZSIP/Core finance. Payloads and imported originals remain private.",
+        "responses": {
+          "200": {
+            "description": "Private SIP Zakat response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store, private"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta",
+                    "links"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "$ref": "#/components/schemas/SipzakatIncome"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "current_page": {
+                          "type": "integer"
+                        },
+                        "last_page": {
+                          "type": "integer"
+                        },
+                        "per_page": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "links": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "filter[from]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "filter[to]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "filter[status]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "paid",
+                "waiting",
+                "cancelled",
+                "invalid"
+              ]
+            }
+          },
+          {
+            "name": "filter[fundTypeId]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter[muzakkiId]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "Create incomes",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Internal ERP only. Core/Sanctum, active user and sipzakat module. Superadmin preview supported while inactive. Allowed roles admin/operator/viewer. No payment gateway, automatic WhatsApp, legacy credentials or posting into LAZSIP/Core finance. Payloads and imported originals remain private.",
+        "responses": {
+          "201": {
+            "description": "Private SIP Zakat response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store, private"
+                }
+              },
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SipzakatIncome"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SipzakatIncomeInput"
+                  },
+                  {
+                    "required": [
+                      "requestId",
+                      "muzakkiId",
+                      "fundTypeId",
+                      "amount",
+                      "date",
+                      "status"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sipzakat/incomes/{id}": {
+      "get": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "Read incomes detail",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Internal ERP only. Core/Sanctum, active user and sipzakat module. Superadmin preview supported while inactive. Allowed roles admin/operator/viewer. No payment gateway, automatic WhatsApp, legacy credentials or posting into LAZSIP/Core finance. Payloads and imported originals remain private.",
+        "responses": {
+          "200": {
+            "description": "Private SIP Zakat response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store, private"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SipzakatIncome"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "Correct incomes with encrypted audit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Admin/operator only. requestId UUID, current version and reason required. Omitted fields preserved. Financial code never changed; no deletion. Mutation serialized with imports. Repeated identical requestId returns same resource, changed operation/payload returns 409.",
+        "responses": {
+          "200": {
+            "description": "Private SIP Zakat response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store, private"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SipzakatIncome"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SipzakatIncomeInput"
+                  },
+                  {
+                    "required": [
+                      "requestId",
+                      "version",
+                      "reason"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sipzakat/overview": {
+      "get": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "Read filtered receipts and paid totals",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Internal ERP only. Core/Sanctum, active user and sipzakat module. Superadmin preview supported while inactive. Allowed roles admin/operator/viewer. No payment gateway, automatic WhatsApp, legacy credentials or posting into LAZSIP/Core finance. Payloads and imported originals remain private.",
+        "responses": {
+          "200": {
+            "description": "Private SIP Zakat response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store, private"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "role",
+                        "canWrite",
+                        "canManage",
+                        "muzakkiCount",
+                        "incomeCount",
+                        "paidAmount",
+                        "waitingCount",
+                        "byFund"
+                      ],
+                      "properties": {
+                        "role": {
+                          "type": "string"
+                        },
+                        "canWrite": {
+                          "type": "boolean"
+                        },
+                        "canManage": {
+                          "type": "boolean"
+                        },
+                        "muzakkiCount": {
+                          "type": "integer"
+                        },
+                        "incomeCount": {
+                          "type": "integer"
+                        },
+                        "paidAmount": {
+                          "type": "string",
+                          "pattern": "^[0-9]+$",
+                          "description": "Whole Indonesian rupiah, never a floating-point JSON number."
+                        },
+                        "waitingCount": {
+                          "type": "integer"
+                        },
+                        "byFund": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "fundTypeId": {
+                                "type": "string"
+                              },
+                              "count": {
+                                "type": "integer"
+                              },
+                              "amount": {
+                                "type": "string",
+                                "pattern": "^[0-9]+$",
+                                "description": "Whole Indonesian rupiah, never a floating-point JSON number."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "filter[from]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "filter[to]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "filter[status]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "paid",
+                "waiting",
+                "cancelled",
+                "invalid"
+              ]
+            }
+          },
+          {
+            "name": "filter[fundTypeId]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "filter[muzakkiId]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/sipzakat/references": {
+      "get": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "Read bounded reference options",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Bootstrap options (at most 300); no donor information or raw imports. Geographic children require parentId. Source IDs preserved; never auto-creates data on GET.",
+        "responses": {
+          "200": {
+            "description": "Private SIP Zakat response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store, private"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "items": {
+                          "type": "array",
+                          "maxItems": 300,
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "kind",
+                              "id",
+                              "name",
+                              "parentId"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "fund_types",
+                                  "programs",
+                                  "zakat_types",
+                                  "institution_types",
+                                  "jobs",
+                                  "provinces",
+                                  "regencies",
+                                  "districts"
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "parentId": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fund_types",
+                "programs",
+                "zakat_types",
+                "institution_types",
+                "jobs",
+                "provinces",
+                "regencies",
+                "districts"
+              ]
+            }
+          },
+          {
+            "name": "parentId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "Add an administrator reference option",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Admin/Superadmin only; idempotent requestId. Adds a new option without overwriting or removing imported options.",
+        "responses": {
+          "201": {
+            "description": "Private SIP Zakat response",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "requestId",
+                  "kind",
+                  "name"
+                ],
+                "properties": {
+                  "requestId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "kind": {
+                    "enum": [
+                      "fund_types",
+                      "programs",
+                      "zakat_types",
+                      "institution_types",
+                      "jobs"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 191
+                  }
                 }
               }
             }
