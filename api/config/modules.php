@@ -10,6 +10,7 @@ use App\Modules\Payment\Providers\PaymentServiceProvider;
 use App\Modules\Rapat\Providers\RapatServiceProvider;
 use App\Modules\Sarsip\Providers\SarsipServiceProvider;
 use App\Modules\Sip\Providers\SipServiceProvider;
+use App\Modules\Sipzakat\Providers\SipzakatServiceProvider;
 use App\Modules\Tanwir\Providers\TanwirServiceProvider;
 use App\Modules\Teknisi\Providers\TeknisiServiceProvider;
 
@@ -26,4 +27,5 @@ return ['providers' => [
     TeknisiServiceProvider::class,
     BantuanServiceProvider::class,
     RapatServiceProvider::class,
+    SipzakatServiceProvider::class,
 ]];
