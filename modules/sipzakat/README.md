@@ -9,3 +9,19 @@ audit dan impor berada di Laravel `api/app/Modules/Sipzakat`.
 
 Lihat [PRD dan migrasi data](../../docs/prd-sipzakat.md). Backup, JSON impor,
 konfigurasi dan data pribadi tidak boleh masuk repository publik.
+
+## Format bukti setor
+
+Cetak A4 mengikuti format Form Zakat Kosongan yang diberikan pengelola: kop
+Kemenag/BAZNAS/LAZSIP, kontak dan izin operasional, garis oranye, identitas muzakki,
+tabel setoran hijau, watermark, serta tanda tangan penerima dan penyetor.
+NIK, NPWZ, NPWP, alamat dan telepon mengikuti data muzakki. Nomor, tanggal, jenis
+dana, program dan nominal mengikuti penerimaan; terbilang tetap tersedia.
+Dasar pengenaan dan kadar belum tersimpan pada penerimaan, sehingga kolom itu
+kosong, tanpa menghitung balik atau mengasumsikan seluruh zakat berkadar 2,5%.
+Penerimaan bukan zakat memakai judul Bukti Setor Dana. Status belum Lunas tetap
+ditandai DRAF; tanda tangan privat hanya untuk Lunas dengan petugas yang sesuai.
+
+`public/sipzakat/receipt/` hanya berisi potongan kop logo dan path watermark yang
+diambil dari bagian tanpa tanda tangan pada PDF contoh. PDF asli dan gambar
+tanda tangan tidak menjadi aset publik. Tidak ada perubahan data atau migration.

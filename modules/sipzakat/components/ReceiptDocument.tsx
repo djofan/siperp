@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Income, Muzakki, Reference } from '@/contracts/modules/sipzakat';
 import PrintButton from './PrintButton';
 import SignatureImage from './SignatureImage';
@@ -7,38 +8,48 @@ import s from '../receipt.module.css';
 
 export default function ReceiptDocument({income, muzakki, references}: {income: Income; muzakki: Muzakki; references: Reference[]}) {
   const reference = (kind: string, key: string | null) => references.find(row => row.kind === kind && row.id === key)?.name ?? '—';
+  const fund = reference('fund_types', income.fundTypeId);
+  const program = reference('programs', income.programId);
   const status = {paid: 'Lunas', waiting: 'Menunggu', cancelled: 'Dibatalkan', invalid: 'Tidak valid'}[income.status];
-  const amount = `Rp ${BigInt(income.amount).toLocaleString('id-ID')}`;
-  const isZakat = reference('fund_types', income.fundTypeId).toLocaleLowerCase('id-ID').includes('zakat');
+  const isZakat = fund.toLocaleLowerCase('id-ID').includes('zakat');
   const showSignature = income.status === 'paid' && income.receivingOfficerName === 'Muhamad Irfandi' && income.signatureAvailable;
+  const date = new Intl.DateTimeFormat('id-ID', {dateStyle: 'long', timeZone: 'Asia/Jakarta'}).format(new Date(`${income.date}T00:00:00+07:00`));
+  const blank = <span className={s.blankLine} aria-label="Belum dicatat"/>;
   return <main className={s.page}>
     <div className={s.toolbar}><Link href="/admin/sipzakat">← Kembali ke SIP Zakat</Link><PrintButton/></div>
     <article className={s.paper}>
       <header className={s.header}>
-        <div><p className={s.brand}>SOLIDARITAS INSAN PEDULI</p><h1>{isZakat ? 'Tanda Terima Setor Zakat' : 'Tanda Terima Setor Dana'}</h1><p className={s.receiptCode}>SIP Zakat · No. {income.code}</p></div>
-        <strong className={`${s.badge} ${income.status !== 'paid' ? s.draftBadge : ''}`}>{status}</strong>
+        <div className={s.logos}><Image src="/sipzakat/receipt/letterhead.png" alt="Kementerian Agama, BAZNAS, dan LAZSIP Membahagiakan Umat" width={721} height={467} unoptimized loading="eager"/></div>
+        <div className={s.letterhead}><h2>Lembaga Amil Zakat<br/>Solidaritas Insan Peduli</h2><dl>
+          <div><dt>Alamat / Telepon</dt><dd>Cibubur Mansion Blok A2 no.15, Cileungsi, Kec. Cileungsi, Kabupaten Bogor, Jawa Barat 16820</dd></div>
+          <div><dt>Email</dt><dd>lazsip.id@gmail.com</dd></div>
+          <div><dt>Izin Operasional</dt><dd>SK Kakanwil Kemenag Provinsi Jawa Barat No. 435 Tahun 2024</dd></div>
+        </dl></div>
       </header>
-      {income.status !== 'paid' && <p className={s.draftNotice}>DRAF - BUKAN BUKTI PEMBAYARAN LUNAS</p>}
+      <div className={s.copyLabel}><div className={s.statusGroup}><span className={income.status === 'paid' ? s.paidStatus : s.draftStatus}>{status}</span>{income.status !== 'paid' && <strong className={s.draftNotice}>DRAF - BUKAN BUKTI PEMBAYARAN LUNAS</strong>}</div><span>Lembar 1 Untuk Muzaki</span></div>
       <div className={s.body}>
+        <div className={s.rule}/>
+        <div className={s.receiptMeta}><div><h1>{isZakat ? 'Bukti Setor Zakat:' : 'Bukti Setor Dana:'}</h1><p>{income.code}</p></div><div><h2>Tanggal Setor:</h2><p>{date}</p></div></div>
         <dl className={s.details}>{[
-          ['Tanggal penerimaan', new Intl.DateTimeFormat('id-ID', {dateStyle: 'long', timeZone: 'Asia/Jakarta'}).format(new Date(`${income.date}T00:00:00+07:00`))],
-          ['Nama muzakki', muzakki.name], ['Jenis dana', reference('fund_types', income.fundTypeId)],
-          ['Program', reference('programs', income.programId)], ['NPWZ', muzakki.npwz ?? '—'], ['Alamat', muzakki.address ?? '—'],
-        ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-          <div><dt>NPWP muzakki</dt><dd>{muzakki.npwp || <span className={s.blankLine} aria-label="Belum dicatat"/>}</dd></div>
-          <div><dt>NPWP lembaga</dt><dd><span className={s.blankLine} aria-label="Belum tersedia"/></dd></div>
-        </dl>
-        <div className={s.highlightGrid}>
-          <section className={s.amountCard}><h2>Nominal penerimaan</h2><strong className={`${s.amount} ${amount.length > 18 ? s.amountCompact : ''}`}>{amount}</strong><p className={s.words}>{terbilangRupiah(income.amount)}</p></section>
-          <aside className={s.infoCard}><h2>{isZakat ? 'Zakat & administrasi perpajakan' : 'Catatan penerimaan'}</h2><p>{isZakat ? 'Zakat atas penghasilan dapat menjadi pengurang penghasilan bruto apabila disalurkan melalui badan atau lembaga yang memenuhi ketentuan pemerintah dan didukung bukti pembayaran yang sah. Lengkapi identitas dan persyaratan sesuai ketentuan DJP.' : 'Simpan tanda terima ini sebagai catatan penyerahan dana. Periksa nama, tanggal, dan nominal penerimaan sebelum dokumen digunakan.'}</p>{isZakat && <a href="https://pajak.go.id/id/coretaxpedia/bukti-pembayaran-zakat-atau-sumbangan-keagamaan-yang-bersifat-wajib" target="_blank" rel="noopener noreferrer">Ketentuan bukti pembayaran · DJP ↗</a>}</aside>
-        </div>
-        {income.notes && <section className={s.notes}><h2>Keterangan</h2><p>{income.notes}</p></section>}
-        <div className={s.closing}>
-          <p>Terima kasih telah menunaikan {isZakat ? 'zakat' : 'amanah kebaikan'}. Semoga Allah Subhanahu wa Ta’ala memberi keberkahan pada harta yang tersisa dan membalasnya dengan pahala berlipat.</p>
-          <section className={s.signature}><p>Petugas penerima,</p><div className={`${s.signatureSpace} ${showSignature ? s.signatureWithStamp : ''}`}>{showSignature && <SignatureImage key={income.id} incomeId={income.id}/>}</div><strong>{income.receivingOfficerName || '________________________'}</strong>{!income.receivingOfficerName && <small>Petugas belum dicatat</small>}</section>
+          ['Telah Terima Dari', muzakki.name], ['NIK', muzakki.nik], ['NPWZ', muzakki.npwz],
+          ['NPWP', muzakki.npwp], ['Alamat', muzakki.address], ['Telepon', muzakki.phone],
+        ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || blank}</dd></div>)}</dl>
+        <div className={s.rule}/>
+        <table className={s.fundTable} aria-label="Rincian setoran"><colgroup><col className={s.descriptionColumn}/><col className={s.baseColumn}/><col className={s.rateColumn}/><col className={s.amountColumn}/></colgroup>
+          <thead><tr><th scope="col">Keterangan</th><th scope="col">Dasar Pengenaan {isZakat ? 'Zakat' : 'Dana'}<br/>(Rp)</th><th scope="col">Kadar<br/>(%)</th><th scope="col">Jumlah {isZakat ? 'Zakat' : 'Dana'}<br/>(Rp)</th></tr></thead>
+          <tbody><tr><td>{fund}{program !== '—' && <small>{program}</small>}</td><td>{blank}</td><td>{blank}</td><td className={s.amount}>{BigInt(income.amount).toLocaleString('id-ID')}</td></tr></tbody>
+        </table>
+        <p className={s.words}><strong>Terbilang:</strong> {terbilangRupiah(income.amount)}</p>
+        {income.notes && <section className={s.notes}><h2>Keterangan tambahan</h2><p>{income.notes}</p></section>}
+        <div className={s.signatures}>
+          <div className={s.rule}/>
+          <div className={s.signatureGrid}>
+            <section className={s.signature}><h2>Diterima Oleh:</h2><div className={`${s.signatureSpace} ${showSignature ? s.signatureWithStamp : ''}`}>{showSignature && <SignatureImage key={income.id} incomeId={income.id}/>}</div><strong>{income.receivingOfficerName || '________________________'}</strong>{!income.receivingOfficerName && <small>Petugas belum dicatat</small>}</section>
+            <section className={s.signature}><h2>Penyetor / Wajib {isZakat ? 'Zakat' : 'Dana'}</h2><div className={s.signatureSpace}/><strong>{muzakki.name}</strong></section>
+          </div>
         </div>
       </div>
-      <footer className={s.footer}><p>Dicetak dari catatan SIP Zakat di SIPERP. {income.status === 'paid' ? 'Penerimaan ditandai lunas oleh petugas; dokumen ini bukan konfirmasi transaksi bank.' : 'Status penerimaan belum lunas.'}</p><p>ID catatan: {income.id}</p></footer>
+      <footer className={s.footer}>SIP Zakat · ID catatan: {income.id} · {income.status === 'paid' ? 'Penerimaan ditandai lunas oleh petugas.' : 'Status penerimaan belum lunas.'}</footer>
     </article>
   </main>;
 }
