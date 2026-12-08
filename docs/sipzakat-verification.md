@@ -39,3 +39,40 @@ memindahkan folder tersebut ke `public/` atau memasukkannya ke commit. Untuk VPS
 buat backup target, review migration, deploy backend/frontend bersama, review
 JSON privat/checksum, jalankan impor eksplisit, verifikasi jumlah/nominal, lalu
 aktifkan modul dan tetapkan akses akun melalui Core.
+
+## Bukti setor, kalkulator dan petugas — 8 Desember 2026
+
+- Backend: 12 tes lolos, 136 assertions, seluruhnya SQLite dalam memori. Satu
+  tes fixture backup privat dilewati karena fixture tidak diberikan pada run ini.
+  Mencakup petugas terenkripsi, koreksi parsial, nama yang tidak diizinkan,
+  kalkulator pembaca tanpa penulisan transaksi, haul/utang, ambang bulanan tepat,
+  pembulatan, fitrah, input salah, dan modul/peran yang tidak berhak.
+- Frontend: 4 tes format angka/terbilang lolos, termasuk batas 9 triliun rupiah
+  dan penolakan nominal pecahan/negatif. ESLint berkas berubah dan TypeScript lolos.
+- Browser lokal dengan data sintetis: mal, penghasilan, fitrah, perubahan input
+  yang membatalkan hasil lama, prefill penerimaan berstatus Menunggu, penyimpanan
+  pilihan petugas, serta desktop/ponsel tanpa overflow halaman lolos.
+- Cetak Chromium A4 normal dan draf masing-masing satu halaman. Nama
+  petugas, nominal dan terbilang diverifikasi pada teks PDF. Catatan lama tanpa
+  petugas tetap kosong. Nama/alamat/keterangan panjang dapat menjadi dua halaman
+  tanpa terpotong; jeda halaman dan gambar hasil render diperiksa.
+- NPWP lembaga tetap kosong sesuai arahan pengguna. PDF contoh memakai data
+  simulasi, bukan identitas dari backup atau referensi pengguna.
+- Pint, konsistensi generator OpenAPI, whitespace, dan build produksi akhir lolos.
+  Tidak menambah migration, mengubah database pengguna, deploy, atau impor VPS.
+
+### Penyesuaian petugas dan template tanda tangan
+
+- Petugas aktif dibatasi ke Muhamad Irfandi. Formulir baru mengisi pilihan ini;
+  catatan lama tanpa nama tetap kosong. Nama historis lain tetap dapat dibaca dan
+  koreksi bidang lain tidak mengganti petugas, tetapi tidak tersedia untuk pilihan baru.
+- Template asli tersimpan di storage lokal privat dan diabaikan Git. Pratinjau
+  PDF bertanda tangan juga diabaikan Git. Gambar tidak dimodifikasi/dibundel di
+  direktori publik. Saat deploy, file harus dipasang terpisah pada storage persisten.
+- Tes menggunakan PNG sintetis dan Storage::fake, mencakup izin peran/modul,
+  cookie sesi browser, header privat/nosniff, status Lunas, nama petugas, template
+  hilang, serta petugas lama. Tidak membaca gambar asli untuk tes backend.
+- Uji browser memakai transaksi simulasi dan gambar asli yang diberikan pengguna:
+  posisi stempel di atas nama, default petugas baru, preservasi catatan lama,
+  tidak memuat gambar pada draf/tanpa nama/petugas lain, fallback muat gagal,
+  ponsel, dan PDF A4 satu halaman lolos. Dokumen panjang dua halaman tetap rapi.

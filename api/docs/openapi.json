@@ -5110,6 +5110,8 @@
           "date",
           "status",
           "notes",
+          "receivingOfficerName",
+          "signatureAvailable",
           "version",
           "legacyId"
         ],
@@ -5161,6 +5163,17 @@
               "string",
               "null"
             ]
+          },
+          "receivingOfficerName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Selected receiving officer, kept in the encrypted receipt payload. Null for unassigned legacy receipts; not inferred from the logged-in user."
+          },
+          "signatureAvailable": {
+            "type": "boolean",
+            "readOnly": true
           },
           "version": {
             "type": "integer",
@@ -5349,6 +5362,86 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "receivingOfficerName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Selected receiving officer, kept in the encrypted receipt payload. Null for unassigned legacy receipts; not inferred from the logged-in user.",
+            "enum": [
+              null,
+              "Muhamad Irfandi"
+            ]
+          }
+        }
+      },
+      "SipzakatCalculation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "period",
+          "baseAmount",
+          "nisabAnnual",
+          "nisabPeriod",
+          "ratePercent",
+          "amount",
+          "eligible",
+          "reason"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "maal",
+              "income",
+              "fitrah"
+            ]
+          },
+          "period": {
+            "enum": [
+              "monthly",
+              "yearly",
+              null
+            ]
+          },
+          "baseAmount": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Whole Indonesian rupiah, never a floating-point JSON number."
+          },
+          "nisabAnnual": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nisabPeriod": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ratePercent": {
+            "enum": [
+              "2.5",
+              null
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Whole Indonesian rupiah, never a floating-point JSON number."
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "reason": {
+            "enum": [
+              "ready",
+              "below_nisab",
+              "haul_pending"
             ]
           }
         }
@@ -19905,6 +19998,239 @@
         }
       }
     },
+    "/api/v1/sipzakat/calculations": {
+      "post": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "Estimate zakat without saving assets or receipts",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "All allowed SIP Zakat roles may calculate. Stateless/no-store, no requestId or database mutation. 85 grams of user-supplied gold price is the annual nisab, divided by 12 for monthly income using an exact threshold comparison. Maal uses max(wealth-dueDebt,0) and requires haul; income uses income+additionalIncome. Rate 2.5%, rounded up to whole rupiah. Fitrah uses people times the user-supplied per-person cash value. Does not mark payments paid or create a receipt.",
+        "responses": {
+          "200": {
+            "description": "Private SIP Zakat response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store, private"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SipzakatCalculation"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "wealth",
+                      "goldPricePerGram",
+                      "haulCompleted"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "maal"
+                      },
+                      "wealth": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,12})$",
+                        "description": "Whole rupiah string, 0..9000000000000."
+                      },
+                      "dueDebt": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,12})$",
+                        "description": "Whole rupiah string, 0..9000000000000."
+                      },
+                      "goldPricePerGram": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,12})$",
+                        "description": "Positive whole rupiah per gram, supplied by the user; not a live gold quote.",
+                        "not": {
+                          "const": "0"
+                        }
+                      },
+                      "haulCompleted": {
+                        "type": "boolean"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "income",
+                      "goldPricePerGram",
+                      "period"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "income"
+                      },
+                      "income": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,12})$",
+                        "description": "Whole rupiah string, 0..9000000000000."
+                      },
+                      "additionalIncome": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,12})$",
+                        "description": "Whole rupiah string, 0..9000000000000."
+                      },
+                      "goldPricePerGram": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,12})$",
+                        "description": "Positive whole rupiah per gram, supplied by the user; not a live gold quote.",
+                        "not": {
+                          "const": "0"
+                        }
+                      },
+                      "period": {
+                        "enum": [
+                          "monthly",
+                          "yearly"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "people",
+                      "fitrahPerPerson"
+                    ],
+                    "properties": {
+                      "type": {
+                        "const": "fitrah"
+                      },
+                      "people": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000
+                      },
+                      "fitrahPerPerson": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,7}$",
+                        "description": "User-supplied local cash value per person; no fixed regional/yearly rate."
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sipzakat/incomes/{id}/signature": {
+      "get": {
+        "tags": [
+          "Sipzakat"
+        ],
+        "summary": "Read the private receiving-officer stamp for a paid receipt",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Private PNG, Core/Sanctum and SIP Zakat role required. Only a paid receipt explicitly assigned to Muhamad Irfandi is eligible; missing template, draft, unassigned or another officer returns 404. No public asset or image-optimization cache. Image stored outside Git in persistent private storage. Does not change a receipt or assign legacy staff.",
+        "responses": {
+          "200": {
+            "description": "Private PNG stamp/signature",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store, private"
+                }
+              },
+              "X-Content-Type-Options": {
+                "schema": {
+                  "const": "nosniff"
+                }
+              }
+            },
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Active module role required"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          },
+          "409": {
+            "description": "Stale version or requestId conflict"
+          },
+          "422": {
+            "description": "Invalid input"
+          },
+          "429": {
+            "description": "Rate limit"
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/sipzakat/muzakkis": {
       "get": {
         "tags": [
@@ -20912,6 +21238,10 @@
                   "properties": {
                     "data": {
                       "type": "object",
+                      "required": [
+                        "items",
+                        "receivingOfficers"
+                      ],
                       "properties": {
                         "items": {
                           "type": "array",
@@ -20953,6 +21283,17 @@
                               }
                             }
                           }
+                        },
+                        "receivingOfficers": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "Muhamad Irfandi"
+                            ]
+                          },
+                          "minItems": 1,
+                          "maxItems": 1
                         }
                       }
                     }

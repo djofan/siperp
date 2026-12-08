@@ -12,6 +12,22 @@ hanya paid masuk ringkasan. Koreksi diaudit terenkripsi, tanpa hard-delete atau
 posting lintas modul/gateway. Impor lewat CLI, dry-run default, checksum wajib
 untuk apply; tidak membuat akun lama. Kontrak: `tools/sipzakat-contract.mjs`.
 
+SIP Zakat: `receivingOfficerName` nullable pada penerimaan, pilihan baru hanya
+Muhamad Irfandi; tersimpan pada payload terenkripsi dengan audit koreksi.
+Omisi mempertahankan nama, null mengosongkan; impor lama tidak dibackfill.
+GET references menyertakan receivingOfficers tanpa membuat akun atau record.
+Income menambahkan signatureAvailable read-only. GET incomes/{id}/signature
+mengirim PNG privat/no-store/nosniff hanya pada Lunas dengan petugas Muhamad
+Irfandi dan template privat tersedia. Draf/tanpa petugas/petugas lain/file hilang
+404; tetap membutuhkan autentikasi dan hak baca modul. Template tidak masuk repo
+publik atau optimizer Next.js. Pembacaan tidak mengubah data petugas lama.
+POST calculations privat/no-store boleh semua peran pembaca modul, tidak menulis
+database. Input uang berupa string rupiah bulat; mal memperhitungkan utang jatuh
+tempo dan haul, penghasilan memakai periode bulanan/tahunan. Nisab 85 gram emas
+dari harga yang diisi pengguna; kadar 2,5%, pembulatan hasil ke atas. Fitrah memakai
+jumlah jiwa dan nilai per jiwa eksplisit. Tidak ada harga live atau nominal fitrah
+baku; hasil tidak membuat transaksi atau mengubah status pembayaran.
+
 Bantuan correct_amount: Call Center/admin/superadmin dapat mengoreksi amount card
 pada approved/fund_ready/fund_submitted/fund_approved/disbursed/completed/
 delivery_failed/returned, tanpa kartu dana aktif. Wajib version, reason 10–5000,

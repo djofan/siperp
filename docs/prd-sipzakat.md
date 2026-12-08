@@ -66,3 +66,51 @@ Tes backend memakai SQLite dalam memori melalui `api/phpunit.xml`. Fixture publi
 hanya data sintetis. Uji backup asli opsional melalui `SIPZAKAT_IMPORT_FIXTURE`
 berisi path JSON privat; tidak mencetak identitas/nomor kontak/isi dump.
 Perubahan lokal tidak berarti kode, migration atau impor telah diterapkan di VPS.
+
+## Bukti setor, petugas, dan kalkulator (8 Desember 2026)
+
+- Bukti cetak A4 menggunakan header hijau, status, identitas, nominal dan terbilang,
+  keterangan, serta tempat tanda tangan. NPWP muzakki mengikuti data; NPWP lembaga
+  dibiarkan kosong sampai tersedia. Bukti selain Lunas tetap ditandai draf.
+- Petugas penerima aktif hanya Muhamad Irfandi. Nama diisikan untuk penerimaan baru;
+  data lama tetap memerlukan pemilihan petugas secara eksplisit. Nama disimpan pada payload terenkripsi dan mengikuti koreksi berversi/audit.
+  Catatan lama tetap null; tidak diisi berdasarkan akun yang sedang login.
+  Pilihan ini tidak membuat akun login baru. Tidak memerlukan migration.
+- Menu Kalkulator zakat memakai POST privat `/api/v1/sipzakat/calculations`.
+  Semua peran yang boleh membaca SIP Zakat dapat menghitung; kalkulator tidak
+  menyimpan isian harta dan tidak membuat transaksi.
+- Mal: max(harta dikurangi utang jatuh tempo, 0); nisab 85 gram emas dan haul.
+  Penghasilan: total utama dan tambahan, nisab 85 gram emas per tahun atau
+  seperduabelasnya untuk bulanan. Kadar 2,5%; hasil pecahan rupiah dibulatkan
+  ke atas. Ambang bulanan dibandingkan sebelum pembulatan agar tidak meloloskan
+  penghasilan di bawah nisab. Harga emas diisi pengguna, bukan kutipan otomatis.
+- Fitrah uang: jumlah jiwa dikali nilai per jiwa yang dimasukkan pengguna sesuai
+  acuan wilayah/tahun. Tidak mengunci angka fitrah tertentu.
+- Pengguna dengan hak tulis dapat meneruskan nominal ke formulir penerimaan
+  berstatus Menunggu. Pengguna tetap memilih muzakki, memeriksa petugas dan
+  pembayaran, lalu menyimpan; hasil hitung tidak otomatis menandai Lunas.
+
+Acuan perhitungan: [BAZNAS](https://baznas.go.id/kalkulatorzakat) dan
+[Bimas Islam Kemenag](https://simbi.kemenag.go.id/tools/kalkulator-zakat).
+Informasi perpajakan pada bukti bersifat bersyarat, mengikuti
+[DJP](https://pajak.go.id/id/coretaxpedia/bukti-pembayaran-zakat-atau-sumbangan-keagamaan-yang-bersifat-wajib);
+desain dokumen tidak menjamin kelengkapan bukti untuk pengurang penghasilan bruto.
+
+## Template stempel dan tanda tangan privat
+
+- Gambar asli yang diberikan pengelola dipertahankan tanpa perubahan, disimpan
+  di disk Laravel `local`: `sipzakat/templates/irfandi-signature.png`, yaitu
+  `api/storage/app/private/sipzakat/templates/irfandi-signature.png`.
+- Gambar tidak disimpan di `public/` atau Git. Pemasangan VPS memerlukan transfer
+  file privat terpisah dari deploy kode, pada storage persisten yang ditautkan rilis.
+  Gunakan direktori milik siperp/grup www-data 2750 dan file 0640 agar PHP dapat
+  membacanya tanpa akses publik. Jangan mengganti izin modul lain.
+- `GET /api/v1/sipzakat/incomes/{id}/signature` memakai autentikasi dan izin baca
+  SIP Zakat yang sama seperti bukti. Hanya Lunas dengan petugas Muhamad Irfandi
+  dan file tersedia yang mengembalikan PNG privat/no-store/nosniff. Draf, catatan
+  tanpa petugas, petugas lain, dan file yang hilang menghasilkan 404.
+- Income mengirim `signatureAvailable` read-only. Halaman cetak memakai gambar
+  autentikasi tanpa cache optimizer Next.js. Gambar diletakkan di atas nama petugas;
+  kegagalan muat menampilkan keterangan tanpa gambar rusak.
+- Nama petugas lama tetap dipertahankan, tidak diganti massal. Nama yang dinonaktifkan
+  tidak dapat dipilih untuk penerimaan baru; koreksi bidang lain tidak menimpanya.

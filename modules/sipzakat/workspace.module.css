@@ -120,7 +120,6 @@
 .fields small { font-size: 11px; line-height: 1.6; font-weight: 400; color: var(--muted); }
 .full { grid-column: 1 / -1; }
 .dialog footer { margin: 22px 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
-.receipt{font-family:Arial,sans-serif;color:#15373b;max-width:850px;margin:30px auto;background:white;padding:45px;line-height:1.6}.receipt h1{font-size:28px}.receipt header{border-bottom:2px solid #15373b;padding-bottom:20px}.receipt dl{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:35px 0}.receipt dt{font-size:12px;color:#617276}.receipt dd{margin:3px 0;font-weight:600}.receipt .total{font-size:30px;font-weight:700;padding:22px 0}.receipt footer{border-top:1px solid #ddd;margin-top:30px;font-size:11px;padding-top:15px}.printActions{display:flex;gap:20px;margin-bottom:30px}.printActions button{padding:10px 15px;border:1px solid #ccc;border-radius:7px;cursor:pointer}.printActions a{color:#165f68}.watermark{background:#fff0d4;padding:12px;font-weight:700}.receipt p{white-space:pre-wrap;overflow-wrap:anywhere}
 @media (min-width: 1500px) {
   .filterFields { grid-template-columns: minmax(220px, 1.6fr) repeat(2, minmax(140px, 1fr)) repeat(2, minmax(120px, .9fr)) auto; }
   .filterActions { grid-column: auto; }
@@ -167,10 +166,41 @@
   .pagination { align-items: flex-start; flex-direction: column; }
   .workspace td { min-width: 130px; }
 }
-@media print {
-  @page { size: A4; margin: 0; }
-  .printActions { display: none; }
-  .receipt { margin: 0; max-width: none; padding: 18mm; font-size: 12px; }
-  .receipt h1 { font-size: 24px; }
-  .receipt footer { break-inside: avoid; }
+
+.calculatorLayout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.calculatorLayout .card { margin-bottom: 0; }
+.calculatorAside { display: grid; gap: 24px; min-width: 0; }
+.calculatorForm { border: 0; padding: 0; margin: 24px 0; display: grid; gap: 21px; }
+.calculatorForm label > small { color: var(--muted); font-size: 11px; font-weight: 400; line-height: 1.65; }
+.rupiahInput { position: relative; }
+.rupiahInput > span { position: absolute; top: 11px; left: 12px; color: var(--muted); font-weight: 500; font-size: 12px; }
+.rupiahInput > input { padding-left: 40px; }
+.workspace .checkLabel { display: flex; align-items: flex-start; gap: 11px; padding: 16px; border: 1px solid #d7e5da; background: #f3f8f4; border-radius: 8px; cursor: pointer; }
+.workspace .checkLabel input { min-height: 0; width: 17px; height: 17px; flex-shrink: 0; padding: 0; margin: 2px 0 0; accent-color: var(--accent); }
+.checkLabel small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 5px; line-height: 1.6; }
+.calculatorActions { display: flex; gap: 10px; flex-wrap: wrap; }
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.workspace .calculatorResult { background: #edf5ef; border-color: #d0e2d5; padding: 26px; }
+.resultLabel { display: block; font-size: 13px; margin: 20px 0 10px; }
+.resultAmount { font-size: 35px; font-weight: 750; line-height: 1.25; letter-spacing: -.035em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.calculatorResult > p { font-size: 12px; }
+.calculationBreakdown { display: grid; gap: 12px; padding: 20px 0; margin: 20px 0; border-block: 1px solid #d4e4d8; font-size: 12px; }
+.calculationBreakdown > div { display: flex; justify-content: space-between; align-items: start; gap: 20px; }
+.calculationBreakdown dt { color: #52745f; }
+.calculationBreakdown dd { margin: 0; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
+.calculatorResult .resultHint { font-size: 11px; margin: 15px 0 0; }
+.calculatorPlaceholder { padding: 20px 0 8px; }
+.calculatorPlaceholder .emptyIcon { background: #dbece0; }
+.calculatorPlaceholder p { font-size: 12px; margin-bottom: 0; }
+.calculatorGuide h2 { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+.calculatorGuide ul { padding-left: 17px; margin: 16px 0; color: var(--muted); font-size: 12px; display: grid; gap: 11px; line-height: 1.8; }
+.calculatorGuide p { font-size: 11px; }
+.calculatorGuide p svg { vertical-align: middle; margin-right: 5px; }
+.calculatorGuide a { color: var(--accent); font-size: 12px; text-underline-offset: 3px; }
+@media (max-width: 1000px) {
+  .calculatorLayout { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .workspace .calculatorResult { padding: 22px 18px; }
+  .resultAmount { font-size: 30px; }
 }
