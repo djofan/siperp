@@ -1,5 +1,17 @@
 # Konvensi REST API Siperp
 
+Profil mandiri Core: PATCH `/auth/profile` memerlukan sesi Sanctum dan user aktif;
+target selalu user yang login. Hanya `name` (trim, wajib, maksimal 191 karakter)
+yang ditulis, tanpa perubahan kode, email, role, password atau akun lain.
+Respons eksplisit userId/name/code privat/no-store; throttle 10/menit.
+PUT `/auth/password` memerlukan password saat ini, konfirmasi sama, password baru
+berbeda dengan minimal 12 karakter dan maksimal 72 byte UTF-8 agar aman untuk
+bcrypt. Setelah berhasil, token sesi lain dicabut, token saat ini dipertahankan.
+Throttle password tetap 5/menit. Keduanya mempertahankan pembatasan sesi
+kontributor dan pemeriksaan Origin untuk cookie. Menu Profil Keuangan memakai
+endpoint Core tersebut; nama/password berlaku untuk akun SIPERP yang sama.
+Kontrak: `tools/self-profile-contract.mjs`. Tidak ada migration.
+
 SIP Zakat internal: `/sipzakat/overview`, `/references`, `/muzakkis[/{id}]` dan
 `/incomes[/{id}]` memakai Core/Sanctum, user aktif, module.access:sipzakat serta
 allowlist admin/operator/viewer (Superadmin dapat preview). Koleksi paginasi 25,

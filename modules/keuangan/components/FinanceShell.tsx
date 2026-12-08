@@ -5,7 +5,7 @@ import { formatNumericText } from "@/lib/number-format";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Wallet, LayoutDashboard, FileText, CheckCheck, Settings, ArrowLeft, Menu, X, LogOut, Bell, ArrowUpRight } from "lucide-react";
+import { Wallet, LayoutDashboard, FileText, CheckCheck, Settings, ArrowLeft, Menu, X, LogOut, Bell, ArrowUpRight, UserRound } from "lucide-react";
 import type { KeuanganOverview } from "@/contracts/modules/keuangan";
 
 export function FinanceShell({ name, role, permissions, showCore, pendingApprovals, children }: {
@@ -34,6 +34,7 @@ export function FinanceShell({ name, role, permissions, showCore, pendingApprova
     { href: "/admin/keuangan/pengeluaran", label: "Pengajuan Keuangan", icon: FileText },
     ...(permissions.readApprovals ? [{ href: "/admin/keuangan/approval", label: "Approval Saya", icon: CheckCheck }] : []),
     ...(permissions.readMasters ? [{ href: "/admin/keuangan/pengaturan", label: "Program & Pengaturan", icon: Settings }] : []),
+    { href: "/admin/keuangan/profil", label: "Profil", icon: UserRound },
   ];
   const active = [...nav].reverse().find(item => pathname === item.href || pathname.startsWith(item.href + "/"));
   async function logout() {

@@ -22,6 +22,6 @@ export async function saveFinance(kind:"approval-request"|"expense"|"decision"|"
   catch(error){return {error:error instanceof ApiError?error.message:"Permintaan belum dapat dipastikan. Muat ulang dan periksa daftar sebelum membuat ulang."};}
   revalidatePath("/admin/keuangan","layout");
   if(kind==="expense"||kind==="approval-request")redirect(`/admin/keuangan/pengeluaran/${encodeURIComponent(result.id)}?saved=1`);
-  if(kind==="decision")redirect(`/admin/keuangan/approval/${encodeURIComponent(result.id)}?saved=1`);
+  if(kind==="decision")redirect("/admin/keuangan/approval?saved=1");
   redirect("/admin/keuangan/pengaturan?saved=1");
 }
