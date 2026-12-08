@@ -69,9 +69,12 @@ Perubahan lokal tidak berarti kode, migration atau impor telah diterapkan di VPS
 
 ## Bukti setor, petugas, dan kalkulator (8 Desember 2026)
 
-- Bukti cetak A4 menggunakan header hijau, status, identitas, nominal dan terbilang,
-  keterangan, serta tempat tanda tangan. NPWP muzakki mengikuti data; NPWP lembaga
-  dibiarkan kosong sampai tersedia. Bukti selain Lunas tetap ditandai draf.
+- Bukti cetak A4 mengikuti format Form Zakat Kosongan: kop logo, kontak dan izin
+  operasional, garis oranye, identitas muzakki (termasuk NIK dan telepon), tabel
+  hijau, watermark dan tanda tangan penerima/penyetor. NPWP mengikuti muzakki;
+  nomor, tanggal, program, nominal, terbilang dan catatan mengikuti penerimaan.
+  Dasar pengenaan/kadar yang belum tersimpan tetap kosong, tanpa menghitung balik
+  nominal atau mengasumsikan 2,5%. Bukti selain Lunas tetap ditandai draf.
 - Petugas penerima aktif hanya Muhamad Irfandi. Nama diisikan untuk penerimaan baru;
   data lama tetap memerlukan pemilihan petugas secara eksplisit. Nama disimpan pada payload terenkripsi dan mengikuti koreksi berversi/audit.
   Catatan lama tetap null; tidak diisi berdasarkan akun yang sedang login.
@@ -92,9 +95,7 @@ Perubahan lokal tidak berarti kode, migration atau impor telah diterapkan di VPS
 
 Acuan perhitungan: [BAZNAS](https://baznas.go.id/kalkulatorzakat) dan
 [Bimas Islam Kemenag](https://simbi.kemenag.go.id/tools/kalkulator-zakat).
-Informasi perpajakan pada bukti bersifat bersyarat, mengikuti
-[DJP](https://pajak.go.id/id/coretaxpedia/bukti-pembayaran-zakat-atau-sumbangan-keagamaan-yang-bersifat-wajib);
-desain dokumen tidak menjamin kelengkapan bukti untuk pengurang penghasilan bruto.
+Desain dokumen tidak menjamin kelengkapan bukti untuk pengurang penghasilan bruto.
 
 ## Template stempel dan tanda tangan privat
 
