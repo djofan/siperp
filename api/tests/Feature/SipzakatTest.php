@@ -5,9 +5,11 @@ use App\Modules\Core\Services\UserService;
 use App\Modules\Sipzakat\Models\Income;
 use App\Modules\Sipzakat\Models\Muzakki;
 use App\Modules\Sipzakat\Services\LegacyImport;
+use App\Modules\Sipzakat\Services\SignatureTemplate;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 
@@ -38,6 +40,7 @@ function sipzakatFixture(): array
 }
 
 beforeEach(function () {
+    Storage::fake('local');
     DB::table('modules')->where('slug', 'sipzakat')->update(['is_active' => true]);
     $this->admin = sipzakatActor('admin');
     $this->operator = sipzakatActor('operator');
@@ -112,6 +115,87 @@ it('validates filters, paginates results and counts only paid receipts in the se
     $this->getJson('/api/v1/sipzakat/incomes?filter[status]=unknown')->assertUnprocessable();
     $this->getJson('/api/v1/sipzakat/incomes?filter[from]=2026-12-10&filter[to]=2026-12-01')->assertUnprocessable();
     $this->getJson('/api/v1/sipzakat/references?kind=districts')->assertUnprocessable();
+});
+
+it('stores the selected receiving officer privately and preserves missing legacy officers', function () {
+    $this->getJson('/api/v1/sipzakat/references')->assertOk()->assertJsonPath('data.receivingOfficers', ['Muhamad Irfandi']);
+    $this->getJson('/api/v1/sipzakat/incomes/legacy-20')->assertOk()->assertJsonPath('data.receivingOfficerName', null);
+    $this->patchJson('/api/v1/sipzakat/incomes/legacy-20', sipzakatInput(['version' => 1, 'reason' => 'Mencatat petugas penerima', 'receivingOfficerName' => 'Muhamad Irfandi']))
+        ->assertOk()->assertJsonPath('data.receivingOfficerName', 'Muhamad Irfandi')->assertJsonPath('data.code', 'KODE-LAMA');
+    expect(DB::table('sipzakat_incomes')->value('payload'))->not->toContain('Muhamad Irfandi');
+    $this->patchJson('/api/v1/sipzakat/incomes/legacy-20', sipzakatInput(['version' => 2, 'reason' => 'Melengkapi keterangan', 'notes' => 'Keterangan baru']))
+        ->assertOk()->assertJsonPath('data.receivingOfficerName', 'Muhamad Irfandi');
+    $this->patchJson('/api/v1/sipzakat/incomes/legacy-20', sipzakatInput(['version' => 3, 'reason' => 'Pilihan petugas dinonaktifkan', 'receivingOfficerName' => 'Amru Bahrul Ulum']))->assertUnprocessable();
+    $this->patchJson('/api/v1/sipzakat/incomes/legacy-20', sipzakatInput(['version' => 3, 'reason' => 'Pilihan tidak tersedia', 'receivingOfficerName' => 'Nama bebas']))->assertUnprocessable();
+    expect(DB::table('sipzakat_events')->count())->toBe(2);
+});
+
+it('serves the private stamp only for paid receipts assigned to the current officer', function () {
+    $url = '/api/v1/sipzakat/incomes/legacy-20/signature';
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8ksAAAAASUVORK5CYII=');
+    $this->getJson($url)->assertNotFound();
+    $income = Income::first();
+    $income->update(['payload' => [...$income->payload, 'receivingOfficerName' => 'Muhamad Irfandi']]);
+    $this->getJson($url)->assertNotFound();
+    Storage::disk('local')->put(SignatureTemplate::PATH, $png);
+    $this->getJson('/api/v1/sipzakat/incomes/legacy-20')->assertOk()->assertJsonPath('data.signatureAvailable', true);
+    Sanctum::actingAs($this->viewer);
+    $response = $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png')->assertHeader('Cache-Control', 'no-store, private')->assertHeader('X-Content-Type-Options', 'nosniff');
+    expect($response->getContent())->toBe($png);
+    $income->update(['status' => 'waiting']);
+    $this->getJson($url)->assertNotFound();
+    $this->getJson('/api/v1/sipzakat/incomes/legacy-20')->assertOk()->assertJsonPath('data.signatureAvailable', false);
+    $income->update(['status' => 'paid', 'payload' => [...$income->payload, 'receivingOfficerName' => 'Amru Bahrul Ulum']]);
+    $this->getJson($url)->assertNotFound();
+    Sanctum::actingAs($this->admin);
+    $this->patchJson('/api/v1/sipzakat/incomes/legacy-20', sipzakatInput(['version' => 1, 'reason' => 'Koreksi catatan tanpa mengganti petugas lama', 'notes' => 'Catatan baru']))
+        ->assertOk()->assertJsonPath('data.receivingOfficerName', 'Amru Bahrul Ulum')->assertJsonPath('data.signatureAvailable', false);
+    Sanctum::actingAs(sipzakatActor('unrecognized'));
+    $this->getJson($url)->assertForbidden();
+    Sanctum::actingAs($this->admin);
+    DB::table('modules')->where('slug', 'sipzakat')->update(['is_active' => false]);
+    $this->getJson($url)->assertForbidden();
+    $this->app['auth']->forgetGuards();
+    $this->getJson($url)->assertUnauthorized();
+});
+
+it('accepts the same private session cookie used by browser signature images', function () {
+    $income = Income::first();
+    $income->update(['payload' => [...$income->payload, 'receivingOfficerName' => 'Muhamad Irfandi']]);
+    Storage::disk('local')->put(SignatureTemplate::PATH, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a8ksAAAAASUVORK5CYII='));
+    $token = $this->viewer->createToken('signature-cookie-test')->plainTextToken;
+    $this->app['auth']->forgetGuards();
+    $this->withUnencryptedCookie('sip_session', $token)->get('/api/v1/sipzakat/incomes/legacy-20/signature')
+        ->assertOk()->assertHeader('Content-Type', 'image/png')->assertHeader('Cache-Control', 'no-store, private');
+});
+
+it('calculates maal with due debt and haul without saving financial inputs or receipts', function () {
+    Sanctum::actingAs($this->viewer);
+    $input = ['type' => 'maal', 'wealth' => '100000000', 'dueDebt' => '10000000', 'goldPricePerGram' => '1000000', 'haulCompleted' => true];
+    $this->postJson('/api/v1/sipzakat/calculations', $input)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+        ->assertJsonPath('data.amount', '2250000')->assertJsonPath('data.baseAmount', '90000000')->assertJsonPath('data.nisabAnnual', '85000000')->assertJsonPath('data.eligible', true);
+    $this->postJson('/api/v1/sipzakat/calculations', [...$input, 'haulCompleted' => false])->assertOk()->assertJsonPath('data.amount', '0')->assertJsonPath('data.reason', 'haul_pending');
+    $this->postJson('/api/v1/sipzakat/calculations', [...$input, 'dueDebt' => '110000000'])->assertOk()->assertJsonPath('data.baseAmount', '0')->assertJsonPath('data.reason', 'below_nisab');
+    expect(Income::count())->toBe(1)->and(DB::table('sipzakat_events')->count())->toBe(0);
+});
+
+it('compares the exact monthly nisab and rounds fractional rupiah upward', function () {
+    $input = ['type' => 'income', 'period' => 'monthly', 'income' => '7083340', 'goldPricePerGram' => '1000001'];
+    $this->postJson('/api/v1/sipzakat/calculations', $input)->assertOk()->assertJsonPath('data.eligible', false)->assertJsonPath('data.nisabPeriod', '7083341');
+    $this->postJson('/api/v1/sipzakat/calculations', [...$input, 'income' => '7083341'])->assertOk()->assertJsonPath('data.eligible', true)->assertJsonPath('data.amount', '177084');
+    $this->postJson('/api/v1/sipzakat/calculations', [...$input, 'period' => 'yearly', 'income' => '80000000', 'additionalIncome' => '5000085'])->assertOk()->assertJsonPath('data.eligible', true)->assertJsonPath('data.amount', '2125003');
+});
+
+it('calculates fitrah using an explicit local value and rejects invalid or inaccessible calculations', function () {
+    $this->postJson('/api/v1/sipzakat/calculations', ['type' => 'fitrah', 'people' => 4, 'fitrahPerPerson' => '45000'])->assertOk()->assertJsonPath('data.amount', '180000')->assertJsonPath('data.nisabAnnual', null);
+    foreach ([['type' => 'fitrah', 'people' => 1.5, 'fitrahPerPerson' => '45000'], ['type' => 'income', 'period' => 'monthly', 'income' => '9000000000001', 'goldPricePerGram' => '1000000'], ['type' => 'income', 'period' => 'monthly', 'income' => 10000000, 'goldPricePerGram' => '1000000'], ['type' => 'maal', 'wealth' => '100000000', 'haulCompleted' => true, 'goldPricePerGram' => '0']] as $bad) {
+        $this->postJson('/api/v1/sipzakat/calculations', $bad)->assertUnprocessable();
+    }
+    Sanctum::actingAs(sipzakatActor('unrecognized'));
+    $this->postJson('/api/v1/sipzakat/calculations', ['type' => 'fitrah', 'people' => 1, 'fitrahPerPerson' => '45000'])->assertForbidden();
+    Sanctum::actingAs($this->admin);
+    DB::table('modules')->where('slug', 'sipzakat')->update(['is_active' => false]);
+    $this->postJson('/api/v1/sipzakat/calculations', ['type' => 'fitrah', 'people' => 1, 'fitrahPerPerson' => '45000'])->assertForbidden();
 });
 
 it('round trips all real backup records in isolated test storage when a private fixture is supplied', function () {

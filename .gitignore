@@ -65,3 +65,6 @@ academy-dev*.local.log
 /tools/rapat/__pycache__/
 /tools/sipzakat/__pycache__/
 /.tmp-uat/
+
+# Private SIP Zakat receipt preview containing the supplied signature.
+/output/pdf/sipzakat-contoh-bukti-setor.pdf

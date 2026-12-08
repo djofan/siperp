@@ -2,13 +2,17 @@
 
 namespace App\Modules\Sipzakat\Http\Controllers;
 
+use App\Modules\Sipzakat\Http\Requests\CalculateRequest;
 use App\Modules\Sipzakat\Http\Requests\ListRequest;
 use App\Modules\Sipzakat\Http\Resources\IncomeResource;
 use App\Modules\Sipzakat\Http\Resources\MuzakkiResource;
 use App\Modules\Sipzakat\Http\Resources\SummaryResource;
 use App\Modules\Sipzakat\Models\Income;
 use App\Modules\Sipzakat\Models\Muzakki;
+use App\Modules\Sipzakat\Services\ReceivingOfficers;
+use App\Modules\Sipzakat\Services\SignatureTemplate;
 use App\Modules\Sipzakat\Services\Workflow;
+use App\Modules\Sipzakat\Services\ZakatCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -16,6 +20,11 @@ use Illuminate\Validation\Rule;
 
 class WorkspaceController
 {
+    public function calculate(CalculateRequest $request, ZakatCalculator $calculator): SummaryResource
+    {
+        return new SummaryResource($calculator->calculate($request->validated()));
+    }
+
     public function overview(ListRequest $request): SummaryResource
     {
         $query = $this->incomeQuery($request);
@@ -50,7 +59,7 @@ class WorkspaceController
             $query->whereIn('kind', ['fund_types', 'programs', 'zakat_types', 'institution_types', 'jobs', 'provinces']);
         }
 
-        return new SummaryResource(['items' => $query->limit(300)->get(['kind', 'reference_id', 'name', 'parent_id'])->map(fn ($r) => ['kind' => $r->kind, 'id' => $r->reference_id, 'name' => $r->name, 'parentId' => $r->parent_id])->all()]);
+        return new SummaryResource(['receivingOfficers' => ReceivingOfficers::NAMES, 'items' => $query->limit(300)->get(['kind', 'reference_id', 'name', 'parent_id'])->map(fn ($r) => ['kind' => $r->kind, 'id' => $r->reference_id, 'name' => $r->name, 'parentId' => $r->parent_id])->all()]);
     }
 
     public function createReference(Request $request, Workflow $workflow)
@@ -155,6 +164,17 @@ class WorkspaceController
         return new IncomeResource(Income::with('muzakki')->findOrFail($id));
     }
 
+    public function incomeSignature(string $id, SignatureTemplate $template)
+    {
+        $bytes = $template->contentsFor(Income::findOrFail($id));
+
+        return response($bytes, 200, [
+            'Content-Type' => 'image/png',
+            'Content-Disposition' => 'inline; filename="irfandi-signature.png"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function saveIncome(Request $request, Workflow $workflow, ?string $id = null)
     {
         $workflow->writer($request);
@@ -165,7 +185,8 @@ class WorkspaceController
                     $fail('Nominal melebihi batas.');
                 }
             }],
-            'date' => [$required, 'required', 'date_format:Y-m-d'], 'status' => [$required, 'required', Rule::in(['paid', 'waiting', 'cancelled', 'invalid'])], 'notes' => ['nullable', 'string', 'max:5000']];
+            'date' => [$required, 'required', 'date_format:Y-m-d'], 'status' => [$required, 'required', Rule::in(['paid', 'waiting', 'cancelled', 'invalid'])], 'notes' => ['nullable', 'string', 'max:5000'],
+            'receivingOfficerName' => ['sometimes', 'nullable', 'string', Rule::in(ReceivingOfficers::NAMES)]];
         if ($id) {
             $rules['version'] = ['required', 'integer', 'min:1'];
             $rules['reason'] = ['required', 'string', 'min:5', 'max:2000'];
@@ -184,6 +205,9 @@ class WorkspaceController
             $payload = $income->payload ?? [];
             if (array_key_exists('notes', $data)) {
                 $payload['notes'] = $data['notes'];
+            }
+            if (array_key_exists('receivingOfficerName', $data)) {
+                $payload['receivingOfficerName'] = $data['receivingOfficerName'];
             }
             if (! $id) {
                 $income->code = 'SZ-'.strtoupper(str_replace('-', '', $income->id));

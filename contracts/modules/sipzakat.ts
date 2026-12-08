@@ -1,5 +1,13 @@
 export type ReferenceKind = 'fund_types' | 'programs' | 'zakat_types' | 'institution_types' | 'jobs' | 'provinces' | 'regencies' | 'districts';
 export interface Reference { kind: ReferenceKind; id: string; name: string; parentId: string | null }
+export interface ReferenceOptions { items: Reference[]; receivingOfficers: string[] }
+export type ZakatType = 'maal' | 'income' | 'fitrah';
+export interface ZakatCalculation {
+  type: ZakatType; period: 'monthly' | 'yearly' | null;
+  baseAmount: string; nisabAnnual: string | null; nisabPeriod: string | null;
+  ratePercent: string | null; amount: string; eligible: boolean;
+  reason: 'ready' | 'below_nisab' | 'haul_pending';
+}
 export interface Muzakki {
   id: string; name: string; typeId: string | null; version: number; legacyId: string | null; archived: boolean;
   phone: string | null; email: string | null; address: string | null; gender: string | null;
@@ -10,6 +18,8 @@ export interface Muzakki {
 export interface Income {
   id: string; code: string; muzakkiId: string; muzakkiName: string | null; fundTypeId: string; programId: string | null;
   amount: string; date: string; status: 'paid' | 'waiting' | 'cancelled' | 'invalid'; notes: string | null; version: number; legacyId: string | null;
+  receivingOfficerName: string | null;
+  signatureAvailable: boolean;
 }
 export interface Overview {
   role: string; canWrite: boolean; canManage: boolean; muzakkiCount: number; incomeCount: number;
