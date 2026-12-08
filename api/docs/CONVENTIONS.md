@@ -870,3 +870,41 @@ draft/needs_data (bukan bypass), verifier pada draft/needs_data/screening/review
 survey_assignment/survey_assigned/bypass_review untuk pengajuan sendiri. Call Center
 atau pembuat yang berwenang tidak harus menjadi uploaded_by untuk menghapus berkas
 intake yang belum dipakai. Pengunggah operasional tetap mengikuti aturan sebelumnya.
+
+Bantuan GET performance: hanya admin/superadmin, call_center, observer (multi-role
+diperiksa backend). from/to tanggal Jakarta; account ID CUID/UUID opsional, page 25/baris. casesPage paginasi terpisah
+untuk daftar pengajuan kind created/handled/submitted/handovers. Dibuat dari
+created_by; dikirim dari aktor submit; diproses adalah pengajuan unik dengan aksi
+tercatat (termasuk draf/komentar), bukan jumlah selesai; handovers dari aktor
+handover. Semua hitungan ini mengikuti periode.
+Aktivitas dan survei diterima/dikirim unik per akun mengikuti periode; tugas survei
+dan penyaluran aktif seluruh tanggal. Terlambat mengikuti pengingat survei. Durasi
+dari pasangan penugasan/perbaikan dan pengiriman oleh akun yang sama; null jika
+tidak ada pasangan. Antrean peran adalah bersama, bukan tugas pribadi. Identitas
+petugas allowlist; audit hanya metadata, tidak ada isi terenkripsi atau PII pemohon.
+Akun historis/nonaktif tetap tampil. Cache private no-store. Tidak mengubah data.
+
+Performa taskPage: tugas pribadi dipaginasi terpisah 25/baris, urutan terlambat
+lebih dahulu lalu penugasan terlama; tidak ada batas umur tugas. activeIntakes
+meliputi draf/needs_data milik pembuat. Santunan terpisah tetap pada menu Santunan.
+
+Proposal/pengajuan lainnya (intakeType other): draft/needs_data --submit-->
+screening (review tahap 1 oleh Call Center) --screen_pass--> review2
+(review Approver dan penetapan dana) --approve dengan amount--> approved,
+lalu penyalur, pengajuan dana, pencairan dan penyerahan seperti biasa.
+Call Center dapat menolak tahap 1 atau meminta kelengkapan. Approver dapat
+menolak atau menyetujui sekaligus menetapkan nominal; tidak melewati survei.
+Status kode dan histori lama dipertahankan, label kontekstual dibedakan
+dari pengajuan perorangan. reports/full menambah intakeType untuk label Excel.
+Notifikasi proposal menyebut tahap dan pemilik proses yang benar.
+
+Review tahap 1 proposal juga dapat dilakukan role approver, chair, dan
+survey_approver, selain Call Center/admin/superadmin. Izin screen_pass,
+screen_reject dan request_data diperiksa backend hanya untuk proposal pada
+screening; pengajuan perorangan tidak diperluas. Antrean review-proposal dan
+task=proposal_review memakai cakupan yang sama dengan taskCounts.proposal_review,
+tanpa batas umur tugas. Menu tidak dirangkap jika akun juga Call Center/admin.
+Pemeriksa selain admin tidak boleh memutuskan proposal sendiri; Call Center
+tetap memakai aturan pembuat yang telah berlaku. Pengingat dan notifikasi
+memakai penerima sesuai izin ini. Penetapan dana tetap Approver/Ketua, bukan
+survey_approver saja. Tidak ada migration atau perubahan status massal.

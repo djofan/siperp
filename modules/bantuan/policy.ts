@@ -9,7 +9,7 @@ export const href = (view = "") => `/admin/bantuan${view ? "/"+view : ""}`;
 export const finalStates = ["completed","rejected_screening","rejected_t1","rejected_t2","rejected_bypass","cancelled","returned"];
 export interface NavEntry {
   key:string; label:string; icon:string; group:string; states?:string[];
-  description?:string; task?:"survey"|"distribution"; source?:"santunan";
+  description?:string; task?:"survey"|"distribution"|"proposal_review"; source?:"santunan";
 }
 export const menuGroups = [
   {key:"menu-penerimaan",group:"01 · Pengajuan",label:"Penerimaan pengajuan",description:"Buat pengajuan, periksa data, dan lengkapi draft.",icon:"file"},
@@ -26,6 +26,7 @@ const process=(key:string,label:string,group:string,states:string[],roles:string
 export const processMenus:ProcessEntry[]=[
   process("draft","Draft pengajuan","01 · Pengajuan",["draft"],["call_center","verifier","requester"],"Lengkapi draft dan foto wajib, lalu kirim pengajuan.","file"),
   process("screening","Review Call Center","01 · Pengajuan",["screening"],["call_center"],"Periksa pengajuan dari Petugas Pengajuan. Teruskan ke Approver, minta kelengkapan, atau catat penolakan."),
+  process("review-proposal","Review tahap 1 proposal","02 · Persetujuan",["screening"],["approver","chair","survey_approver"],"Periksa proposal, tolak atau setujui tahap 1 untuk diteruskan ke Approver penetapan dana.","check","proposal_review"),
   process("perlu-dilengkapi","Perlu dilengkapi","01 · Pengajuan",["needs_data"],["call_center","verifier","requester"],"Baca alasan pengembalian, lengkapi data, lalu kirim ulang.","file"),
   process("review-tahap-1","Persetujuan tahap 1","02 · Persetujuan",["review1"],["approver","chair","survey_approver"],"Tinjau pengajuan call center atau hasil screening. Setujui sebelum penugasan verifikator.","check"),
   process("review-langsung","Persetujuan langsung","02 · Persetujuan",["bypass_review"],["approver","chair"],"Tinjau pengajuan jalur langsung dan tetapkan keputusan serta nominal.","check"),
@@ -34,7 +35,7 @@ export const processMenus:ProcessEntry[]=[
   process("monitor-survei","Monitor survei","03 · Survei",["survey_assigned"],["call_center"],"Pantau kunjungan petugas, kirim pengingat, atau ganti verifikator bila diperlukan.","clock"),
   process("review-tahap-2","Persetujuan hasil survei","03 · Survei",["survey_submitted"],["approver","chair"],"Periksa hasil survei dan tetapkan nominal, tolak, atau minta survei ulang.","check"),
   process("review-survei-cc","Periksa hasil survei","03 · Survei",["survey_cc_review"],["call_center"],"Periksa hasil kunjungan dan data pemohon. Koreksi isian sebelum meneruskannya ke Approver.","clipboard"),
-  process("review-ulang","Tinjau ulang nominal","03 · Survei",["review2"],["approver","chair"],"Tinjau alasan pengembalian atau penolakan dana, lalu tetapkan keputusan baru.","check"),
+  process("review-ulang","Review Approver & nominal","02 · Persetujuan",["review2"],["approver","chair"],"Tinjau proposal yang lolos tahap 1 atau pengajuan yang perlu peninjauan nominal. Tolak atau setujui sekaligus tetapkan dana.","check"),
   process("penugasan-penyalur","Tentukan penyalur","04 · Dana bantuan",["approved"],["call_center"],"Pilih petugas penyalur agar bantuan dapat diajukan dananya.","users"),
   process("dana-siap","Perlu diajukan dananya","04 · Dana bantuan",["fund_ready"],["fund_requester"],"Ajukan di web dana terpisah, lalu tandai Dana diajukan di detail pengajuan.","wallet"),
   process("dana-diajukan","Menunggu keputusan dana","04 · Dana bantuan",["fund_submitted"],["fund_requester"],"Setelah ada keputusan di web dana, tandai Dana disetujui atau Dana ditolak di sini.","clock"),
@@ -49,12 +50,13 @@ export const processMenus:ProcessEntry[]=[
 function singleNavigation(viewer:Pick<BantuanViewer,"role"|"canBypass">):NavEntry[]{
   if(!Object.prototype.hasOwnProperty.call(homeByRole,viewer.role))return [];
   if(viewer.role==="observer")return [
+    {key:"performa",label:"Performa",icon:"chart",group:"Umum",description:"Beban tugas dan aktivitas setiap akun petugas."},
     {key:"",label:"Dashboard",icon:"layout",group:"Umum",description:"Ringkasan seluruh pengajuan bantuan."},
     {key:"berjalan",label:"Pengajuan Berjalan",icon:"inbox",group:"Umum",description:"Pantau seluruh pengajuan yang masih diproses."},
     {key:"pengajuan",label:"Semua pengajuan",icon:"files",group:"Umum",description:"Lihat semua pengajuan, dokumen, dan riwayat. Tambahkan catatan internal jika diperlukan."},
     {key:"mustahiq",label:"Data Mustahiq",icon:"users",group:"Umum",description:"Lihat profil dan riwayat bantuan tanpa mengubah data."},
     {key:"pengajuan-dana",label:"Pengajuan dana",icon:"wallet",group:"Umum",description:"Pantau kelompok pengajuan dana dan hasilnya."},
-    ...processMenus.filter(item=>item.key!=="survei").map(item=>({...item,task:undefined,description:`Pantau ${item.label.toLowerCase()}. Akses baca saja.`})),
+    ...processMenus.filter(item=>item.key!=="survei"&&item.key!=="review-proposal").map(item=>({...item,task:undefined,description:`Pantau ${item.label.toLowerCase()}. Akses baca saja.`})),
   ];
   if(viewer.role==="volunteer")return [{key:"proses",label:"Pekerjaan saya",icon:"inbox",group:"Umum"},{...processMenus.find(item=>item.key==="penyaluran")!,group:"Umum"},{key:"santunan",label:"Santunan saya",icon:"hand",group:"Umum",source:"santunan",states:["transfer_pending","handover_pending"],description:"Lanjutkan laporan santunan yang sudah ditransfer dan ditugaskan kepada Anda."}];
   const items:NavEntry[]=[
@@ -66,6 +68,7 @@ function singleNavigation(viewer:Pick<BantuanViewer,"role"|"canBypass">):NavEntr
   if(!["verifier","volunteer"].includes(viewer.role))items.push({key:"mustahiq",label:"Data Mustahiq",icon:"users",group:"Umum",description:"Profil penerima dan riwayat bantuan."});
   if(["admin","call_center","requester"].includes(viewer.role))items.push({key:"pengajuan/baru",label:"Pengajuan baru",icon:"plus",group:"01 · Pengajuan"});
   if(viewer.canBypass&&["admin","call_center","verifier"].includes(viewer.role))items.push({key:"pengajuan/langsung",label:"Pengajuan langsung",icon:"plus",group:"01 · Pengajuan"});
+  if(["admin","call_center"].includes(viewer.role))items.push({key:"performa",label:"Performa",icon:"chart",group:"Umum",description:"Beban tugas dan aktivitas setiap akun petugas."});
   items.push(...processMenus.filter(item=>viewer.role==="admin"||item.roles.includes(viewer.role)));
   if(["admin","treasurer","chair","verifier"].includes(viewer.role))items.push({key:"santunan",label:"Santunan",icon:"hand",group:"Umum",source:"santunan",states:["transfer_pending","handover_pending"],description:"Catat transfer atau laporan penyerahan santunan sesuai tugas Anda."});
   if(["admin","fund_requester","treasurer","chair"].includes(viewer.role))items.push({key:"pengajuan-dana",label:"Pengajuan dana",icon:"wallet",group:"Umum",description:"Buat kartu pengajuan dana dari beberapa pemohon dan pantau total serta hasilnya."});
@@ -84,15 +87,15 @@ export function navigation(viewer:RoleViewer&Pick<BantuanViewer,"canBypass">):Na
     merged.set(item.key,previous?{...item,states:previous.states??item.states,task:previous.task??item.task,source:previous.source??item.source}:item);
   }
   const canSeeAll=rolesOf(viewer).some(role=>!["requester","verifier","volunteer"].includes(role));
-  return [...merged.values()].map(item=>item.key==="pengajuan"&&rolesOf(viewer).length>1?{...item,label:"Semua pengajuan"}:item.key==="berjalan"?{...item,description:canSeeAll?"Pantau semua pengajuan yang masih diproses.":"Pantau pengajuan terkait Anda yang masih diproses."}:item);
+  return [...merged.values()].filter(item=>item.key!=="review-proposal"||!rolesOf(viewer).some(role=>["admin","call_center"].includes(role))).map(item=>item.key==="pengajuan"&&rolesOf(viewer).length>1?{...item,label:"Semua pengajuan"}:item.key==="berjalan"?{...item,description:canSeeAll?"Pantau semua pengajuan yang masih diproses.":"Pantau pengajuan terkait Anda yang masih diproses."}:item);
 }
 export function sidebarNavigation(viewer:RoleViewer&Pick<BantuanViewer,"canBypass">):NavEntry[]{
   // Keep general monitoring separate from the personal workspace of field staff.
   const primaryByRole:Record<string,string[]>={
-    observer:["","berjalan","pengajuan","mustahiq","pengajuan-dana"],
+    observer:["performa","","berjalan","pengajuan","mustahiq","pengajuan-dana"],
     survey_approver:["","berjalan","pengajuan","proses","mustahiq"],
-    admin:["","pengajuan","berjalan","proses","mustahiq","pengajuan-dana","laporan","santunan","tim","pengaturan","audit"],
-    call_center:["","pengajuan","berjalan","proses","mustahiq","laporan"],
+    admin:["performa","","pengajuan","berjalan","proses","mustahiq","pengajuan-dana","laporan","santunan","tim","pengaturan","audit"],
+    call_center:["performa","","pengajuan","berjalan","proses","mustahiq","laporan"],
     requester:["","pengajuan","proses"],
     verifier:["","pengajuan","proses","santunan"],
     volunteer:["santunan","proses","penyaluran"],
@@ -104,7 +107,7 @@ export function sidebarNavigation(viewer:RoleViewer&Pick<BantuanViewer,"canBypas
   const main=rolesOf(viewer).flatMap(role=>primaryByRole[role]??[]);
   const priorities:Record<string,string[]>={
     call_center:["screening","penugasan-survei","review-survei-cc","penugasan-penyalur"], requester:["draft","perlu-dilengkapi"],
-    verifier:["survei","penyaluran"],survey_approver:["review-tahap-1"],approver:["review-tahap-1","review-tahap-2"],chair:["review-tahap-1","review-tahap-2"],
+    verifier:["survei","penyaluran"],survey_approver:["review-proposal","review-tahap-1"],approver:["review-proposal","review-tahap-1","review-tahap-2"],chair:["review-proposal","review-tahap-1","review-tahap-2"],
     fund_requester:["dana-siap","dana-diajukan"],treasurer:["pencairan","penyaluran"],
   };
   const entries=navigation(viewer).filter(item=>main.includes(item.key)||rolesOf(viewer).some(role=>(priorities[role]??[]).includes(item.key)));
@@ -158,7 +161,9 @@ export function nextStep(status:string, source="online", intakeRole?:string|null
   if(intakeType==="other"){
     const custom:Record<string,[string,string,string]>={
       draft:["Lengkapi pengajuan lainnya","Isi data pelapor, masalah, dan detail kebutuhan. Lampiran awal opsional.","Pembuat pengajuan"],
-      review2:["Periksa kebutuhan dan tetapkan nominal","Data sudah diperiksa Call Center. Tentukan nominal tanpa tahap survei.","Approver / Ketua Yayasan"],
+      screening:["Review tahap 1 proposal","Penyetuju tahap 1 atau Call Center memeriksa proposal, kebutuhan, dan dokumen. Tolak, minta kelengkapan, atau setujui tahap 1 agar masuk review Approver.","Penyetuju Tahap 1 / Call Center"],
+      needs_data:["Lengkapi proposal","Pembuat pengajuan memperbaiki data sesuai catatan pemeriksa tahap 1 lalu mengirim ulang untuk review tahap 1.","Pembuat pengajuan"],
+      review2:["Review Approver & tetapkan nominal dana","Proposal sudah lolos tahap 1. Approver dapat menolak atau menyetujui sekaligus menetapkan nominal. Setelah disetujui, tentukan penyalur lalu lanjutkan pengajuan dana dan pencairan. Tidak melalui survei.","Approver / Ketua Yayasan"],
       fund_approved:["Catat transfer kepada penyalur","Isi bank, rekening, nama penerima, hubungan, nominal, tanggal, dan bukti transfer.","Bendahara LAZSIP"],
       completed:["Laporan penyerahan tersimpan","Bantuan telah diserahkan dan laporan tercatat.","Selesai"],
     };

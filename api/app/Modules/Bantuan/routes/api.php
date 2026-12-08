@@ -25,6 +25,7 @@ Route::post('funding-requests/{id}/decision', [FundingRequestController::class, 
 
 Route::get('viewer', [C::class, 'viewer']);
 Route::put('active-role', [C::class, 'switchRole']);
+Route::get('performance', \App\Modules\Bantuan\Http\Controllers\PerformanceController::class);
 Route::get('dashboard', [C::class, 'dashboard']);
 Route::get('export', [C::class, 'export']);
 Route::get('applications', [C::class, 'index']);

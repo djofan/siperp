@@ -42,7 +42,10 @@ class Journal
             'cancel' => 'Pengajuan dibatalkan', 'request_data' => 'Data perlu dilengkapi',
         ][$action] ?? $action;
         if (($row->applicant['intakeType'] ?? null) === 'other') {
-            if ($eventAction === 'screen_pass') $action = 'Pengajuan lainnya menunggu penetapan nominal';
+            if ($eventAction === 'submit') $action = 'Proposal menunggu review tahap 1 oleh penyetuju tahap 1 atau Call Center';
+            if ($eventAction === 'screen_pass') $action = 'Proposal lolos tahap 1, menunggu review dan penetapan dana Approver';
+            if ($eventAction === 'screen_reject') $action = 'Proposal ditolak pada tahap 1';
+            if ($eventAction === 'review_reject') $action = 'Proposal ditolak oleh Approver';
             if ($eventAction === 'disburse') $action = 'Dana diterima penyalur, silakan lengkapi laporan penyerahan';
             if ($eventAction === 'other_report') $action = 'Laporan penyaluran tambahan disimpan';
         }
@@ -52,6 +55,7 @@ class Journal
             ->where('modules.slug', 'bantuan')->get(['module_access.user_id', 'module_access.role', 'bantuan_staff.roles'])
             ->filter(function ($member) use ($row, $roles) {
                 $grants = Access::expandRoles($member->role, $member->roles);
+                if ($row->status === 'screening' && ProposalReview::isProposal($row) && !ProposalReview::eligible($row, $member->user_id, $grants)) return false;
                 if ($row->status === 'survey_cc_review' && $member->user_id === $row->verifier_id) return false;
                 if ($row->status === 'survey_submitted' && in_array($member->user_id, [$row->created_by, $row->verifier_id], true)) return false;
                 return (bool) array_intersect($grants, $roles);

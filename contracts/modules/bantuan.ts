@@ -33,6 +33,15 @@ export const bantuanStatuses: Record<string, string> = {
   rejected_screening: "Ditolak screening", rejected_t1: "Ditolak tahap 1", rejected_t2: "Ditolak tahap 2",
   rejected_bypass: "Ditolak langsung", cancelled: "Dibatalkan",
 };
+/** Proposal/custom requests use the same persisted stages without a survey. */
+export function bantuanStatusLabel(status:string,intakeType?:string|null):string {
+  const proposal:Record<string,string>={screening:"Review tahap 1 · Proposal",review2:"Review Approver · penetapan dana",rejected_screening:"Ditolak tahap 1 · Proposal",rejected_t2:"Ditolak Approver"};
+  return (intakeType==="other"?proposal[status]:undefined)??bantuanStatuses[status]??status;
+}
+export function bantuanActionLabel(action:string,intakeType?:string|null,fallback?:string):string {
+  const proposal:Record<string,string>={screen_pass:"Setujui tahap 1 & kirim ke Approver",screen_reject:"Tolak proposal tahap 1",approve:"Setujui proposal & tetapkan dana",review_reject:"Tolak proposal",submit:"Kirim proposal untuk review tahap 1"};
+  return (intakeType==="other"?proposal[action]:undefined)??fallback??bantuanActionLabels[action]??action.replaceAll("_"," ");
+}
 export const documentLabels: Record<string, string> = {
   face: "Foto wajah", ktp: "Foto KTP", kk: "Foto KK", supporting: "Foto pendukung", survey_recipient: "Penerima saat survei", survey_front: "Tampak depan rumah",
   survey_inside: "Ruangan dalam (minimal 2)", survey_environment: "Rumah & lingkungan", survey_other: "Foto survei lainnya",
@@ -71,7 +80,7 @@ export interface AidPage { data: AidApplication[]; current_page: number; last_pa
 export interface AidDashboard {
   santunanTasks?: Record<string,number>;
   personal?:{created:number;surveyed:number;distributed:number;distributedAmount:number};
-  taskCounts?: { survey: Record<string, number>; distribution: Record<string, number> };
+  taskCounts?: { proposal_review?: Record<string,number>; survey: Record<string, number>; distribution: Record<string, number> };
   total: number; byStatus: Record<string, number>; byProgram: Record<string, number>; bySource: Record<string, number>;
   approvedAmount: number; disbursedAmount: number; completedAmount: number; overdue: number;
   tickets: { distributor_id: string | null; distribution_type: string; total: number; amount: number }[];

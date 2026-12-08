@@ -13,6 +13,15 @@ use Illuminate\Validation\ValidationException;
 
 class Whatsapp
 {
+    public static function taskFor(Application $row): ?array
+    {
+        if (ProposalReview::isProposal($row)) {
+            if ($row->status === 'screening') return [ProposalReview::ROLES, 'Review tahap 1 proposal'];
+            if ($row->status === 'review2') return [['approver', 'chair'], 'Review proposal dan tetapkan nominal dana'];
+        }
+        return self::TASKS[$row->status] ?? null;
+    }
+
     public static function isTaskEvent(string $action): bool
     {
         return str_starts_with($action, 'Pengingat:') || in_array($action, [
@@ -98,7 +107,7 @@ class Whatsapp
 
     private function recipient(Application $row, string $userId): ?string
     {
-        $task = self::TASKS[$row->status] ?? null;
+        $task = self::taskFor($row);
         if (! $task) return null;
         $member = DB::table('module_access')->join('modules', 'modules.id', '=', 'module_access.module_id')
             ->join('users', 'users.id', '=', 'module_access.user_id')
@@ -110,6 +119,7 @@ class Whatsapp
         $roles = Access::expandRoles($member->role, $member->roles);
         // Admin visibility alone is not a task assignment.
         if (! array_intersect($roles, $task[0])) return null;
+        if ($row->status === 'screening' && ProposalReview::isProposal($row) && !ProposalReview::eligible($row, $userId, $roles)) return null;
         if (! in_array('admin', $roles, true)) {
             if ($row->status === 'screening' && $row->intake_role === 'requester' && $row->created_by === $userId) return null;
             if ($row->status === 'survey_cc_review' && $row->verifier_id === $userId) return null;

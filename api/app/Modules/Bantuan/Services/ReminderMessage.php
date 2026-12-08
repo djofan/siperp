@@ -19,7 +19,7 @@ class ReminderMessage
     public static function details(Application $row): string
     {
         $message = $row->number." · ".$row->name."\nProgram: ".$row->program
-            ."\nTugas: ".(Whatsapp::TASKS[$row->status][1] ?? $row->status);
+            ."\nTugas: ".(Whatsapp::taskFor($row)[1] ?? $row->status);
         $problem = trim(preg_replace('/\s+/u', ' ', (string) ($row->applicant['problem'] ?? '')) ?? '');
         if ($problem !== '') $message .= "\nRingkasan: ".Str::limit($problem, 140);
         if ($row->status === 'survey_assigned') {

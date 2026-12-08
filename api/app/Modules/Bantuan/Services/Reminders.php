@@ -24,7 +24,7 @@ class Reminders
         $settings = json_decode(DB::table('bantuan_settings')->where('key', 'general')->value('value'), true);
         $count = 0;
         foreach (Application::whereIn('status', array_diff(array_keys(Whatsapp::TASKS), ['fund_ready', 'fund_submitted', 'disbursed', 'survey_assigned']))->cursor() as $row) {
-            [$roles, $task] = Whatsapp::TASKS[$row->status];
+            [$roles, $task] = Whatsapp::taskFor($row);
             $users = match ($row->status) {
                 'needs_data' => [$row->created_by],
                 'survey_assigned' => [$row->verifier_id],

@@ -309,6 +309,7 @@ class BantuanController
             ],
             'total' => (clone $q)->count(), 'byStatus' => (clone $q)->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status'),
             'taskCounts' => [
+                'proposal_review' => $access->has($request, ['admin', ...\App\Modules\Bantuan\Services\ProposalReview::ROLES]) ? $listing->task(clone $q, $request, $access, 'proposal_review')->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status') : [],
                 'survey' => $listing->task(clone $q, $request, $access, 'survey')->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status'),
                 'distribution' => $listing->task(clone $q, $request, $access, 'distribution')->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status'),
             ],

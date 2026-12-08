@@ -15,7 +15,7 @@ class ApplicationQuery
             'view' => 'nullable|in:ongoing',
             'status' => 'nullable|string|max:50', 'states' => 'nullable|string|max:500',
             'search' => 'nullable|string|max:191', 'program' => 'nullable|string|max:191', 'region' => 'nullable|string|max:191',
-            'source' => 'nullable|in:online,walk_in,bypass', 'task' => 'nullable|in:survey,distribution',
+            'source' => 'nullable|in:online,walk_in,bypass', 'task' => 'nullable|in:survey,distribution,proposal_review',
             'from' => 'nullable|date_format:Y-m-d', 'to' => ['nullable', 'date_format:Y-m-d', ...($request->filled('from') ? ['after_or_equal:from'] : [])],
             'dateField' => 'nullable|in:created,updated,disbursed,completed',
             'verifierId' => 'nullable|string|max:64', 'distributorId' => 'nullable|string|max:64', 'createdBy' => 'nullable|string|max:64',
@@ -69,6 +69,10 @@ class ApplicationQuery
 
     public function task(Builder $query, Request $request, Access $access, string $task): Builder
     {
+        if ($task === 'proposal_review') {
+            $access->allow($request, ProposalReview::ROLES);
+            return $query->whereIn('id', ProposalReview::ids($request, $access));
+        }
         if (! $access->has($request, ['admin'])) {
             if ($task === 'distribution') {
                 $query->where(function ($assigned) use ($request, $access) {

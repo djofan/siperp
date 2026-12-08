@@ -2130,8 +2130,8 @@ function bantuanOtherInput(): array
     ]];
 }
 
-it('routes custom requests through assigned distributor and completes only after handover', function (bool $manual) {
-    $requester = bantuanUser('requester');
+it('routes custom requests through assigned distributor and completes only after handover', function (bool $manual, string $creatorRole) {
+    $requester = $creatorRole === 'call_center' ? $this->cc : bantuanUser('requester');
     $distributor = bantuanUser('volunteer');
     $row = $this->actingAs($requester, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanOtherInput())->assertCreated()->json('data');
     $url = '/api/v1/bantuan/applications/'.$row['id'].'/actions/';
@@ -2162,7 +2162,7 @@ it('routes custom requests through assigned distributor and completes only after
         expect(Application::findOrFail($row['id'])->manual_process['last']['recordedBy'])->toBe($this->cc->id);
     } else $this->postJson($url.'handover',$handover)->assertOk()->assertJsonPath('data.status','completed');
     expect(Application::findOrFail($row['id'])->distributor_id)->toBe($distributor->id);
-})->with([false,true]);
+})->with([[false,'requester'],[true,'requester'],[false,'call_center']]);
 
 it('validates other application fields and prevents changing its route after submission', function () {
     $input = bantuanOtherInput();
@@ -2865,4 +2865,73 @@ it('does not permit amount correction while an active funding request holds its 
     $row->refresh();
     $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications/'.$id.'/actions/correct_amount', ['version' => $row->version, 'amount' => 2500000, 'reason' => 'Koreksi nominal card sesuai bukti', 'confirmation' => $row->number])->assertConflict();
     expect($row->refresh()->amount)->toBe(1000000);
+});
+
+
+it('exports the current persisted workflow stage even before a final aid outcome exists', function (string $status) {
+    $id = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
+    Application::findOrFail($id)->forceFill(['status' => $status])->save();
+    $this->getJson('/api/v1/bantuan/reports/full?status='.$status)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.status', $status);
+})->with(['draft', 'review1', 'survey_assigned', 'survey_cc_review', 'survey_submitted', 'fund_ready', 'fund_approved', 'disbursed', 'completed', 'rejected_t1', 'delivery_failed', 'returned', 'cancelled']);
+
+
+it('requires proposal stage-one review before approver rejection or amount approval', function (string $creatorRole, string $decision) {
+    $creator = $creatorRole === 'call_center' ? $this->cc : bantuanUser('requester');
+    $row = $this->actingAs($creator, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanOtherInput())->assertCreated()->json('data');
+    $url = '/api/v1/bantuan/applications/'.$row['id'].'/actions/';
+    $this->postJson($url.'submit', ['version' => 1])->assertOk()->assertJsonPath('data.status', 'screening');
+    $this->actingAs($this->approver, 'sanctum')->postJson($url.'approve', ['version' => 2, 'amount' => 2000000])->assertConflict();
+    $this->actingAs($this->verifier, 'sanctum')->postJson($url.'screen_pass', ['version' => 2])->assertNotFound();
+    $this->actingAs($this->cc, 'sanctum')->postJson($url.'screen_pass', ['version' => 2])->assertOk()->assertJsonPath('data.status', 'review2');
+    $message = DB::table('bantuan_notifications')->where('application_id', $row['id'])->where('user_id', $this->approver->id)->orderByDesc('created_at')->pluck('message')->implode(' ');
+    expect($message)->toContain('Proposal lolos tahap 1');
+    $this->postJson($url.'assign_survey', ['version' => 3, 'verifierId' => $this->verifier->id, 'surveyAddress' => 'Alamat contoh kegiatan proposal'])->assertConflict();
+    $this->actingAs($this->approver, 'sanctum');
+    if ($decision === 'reject') {
+        $this->postJson($url.'review_reject', ['version' => 3, 'reason' => 'Kebutuhan proposal belum dapat diprioritaskan'])->assertOk()->assertJsonPath('data.status', 'rejected_t2');
+    } else {
+        $this->postJson($url.'approve', ['version' => 3])->assertUnprocessable();
+        $this->postJson($url.'approve', ['version' => 3, 'amount' => 2000000])->assertOk()->assertJsonPath('data.status', 'approved')->assertJsonPath('data.amount', 2000000);
+    }
+    expect(Application::findOrFail($row['id'])->verifier_id)->toBeNull();
+})->with([['call_center', 'approve'], ['requester', 'approve'], ['call_center', 'reject'], ['requester', 'reject']]);
+
+
+it('shares proposal stage-one approval rejection and data requests with authorized reviewers only', function (string $role, string $decision) {
+    $row = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanOtherInput())->assertCreated()->json('data');
+    $url = '/api/v1/bantuan/applications/'.$row['id'].'/actions/';
+    $this->postJson($url.'submit', ['version' => 1])->assertOk();
+    Application::findOrFail($row['id'])->forceFill(['created_at' => now()->subDays(40)])->save();
+    $reviewer = bantuanUser($role);
+    $this->actingAs($reviewer, 'sanctum')->getJson('/api/v1/bantuan/dashboard')->assertOk()->assertJsonPath('data.taskCounts.proposal_review.screening', 1);
+    $this->getJson('/api/v1/bantuan/applications?task=proposal_review&states=screening')->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $row['id']);
+    $this->postJson($url.$decision, ['version' => 2, 'reason' => 'Dokumen dan kebutuhan proposal diperiksa petugas'])->assertOk()->assertJsonPath('data.status', ['screen_pass' => 'review2', 'screen_reject' => 'rejected_screening', 'request_data' => 'needs_data'][$decision]);
+    $this->getJson('/api/v1/bantuan/applications?task=proposal_review&states=screening')->assertOk()->assertJsonCount(0, 'data');
+    $this->getJson('/api/v1/bantuan/dashboard')->assertOk()->assertJsonMissingPath('data.taskCounts.proposal_review.screening');
+    expect(DB::table('bantuan_events')->where('application_id', $row['id'])->where('action', $decision)->value('actor_role'))->toBe($role);
+    if ($role === 'survey_approver' && $decision === 'screen_pass') $this->postJson($url.'approve', ['version' => 3, 'amount' => 2000000])->assertForbidden();
+})->with(['survey_approver', 'approver', 'chair'])->with(['screen_pass', 'screen_reject', 'request_data']);
+
+it('keeps proposal queues scoped and prevents self decisions or wider ordinary intake permissions', function () {
+    $creator = bantuanUser('requester');
+    $row = $this->actingAs($creator, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanOtherInput())->assertCreated()->json('data');
+    $url = '/api/v1/bantuan/applications/'.$row['id'].'/actions/';
+    $this->postJson($url.'submit', ['version' => 1])->assertOk();
+    bantuanRoles($creator, ['requester', 'survey_approver']);
+    $this->getJson('/api/v1/bantuan/applications?task=proposal_review')->assertOk()->assertJsonCount(0, 'data');
+    $this->postJson($url.'screen_pass', ['version' => 2])->assertForbidden();
+    $ordinary = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
+    Application::findOrFail($ordinary)->forceFill(['status' => 'screening'])->save();
+    $this->actingAs(bantuanUser('survey_approver'), 'sanctum')->getJson('/api/v1/bantuan/applications?task=proposal_review')->assertOk()->assertJsonCount(1, 'data');
+    $this->postJson('/api/v1/bantuan/applications/'.$ordinary.'/actions/screen_pass', ['version' => 1])->assertForbidden();
+    $this->actingAs($this->treasurer, 'sanctum')->getJson('/api/v1/bantuan/applications?task=proposal_review')->assertForbidden();
+});
+
+it('notifies eligible stage-one reviewers about proposal work', function () {
+    $reviewer = bantuanUser('survey_approver');
+    $row = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanOtherInput())->assertCreated()->json('data');
+    $this->postJson('/api/v1/bantuan/applications/'.$row['id'].'/actions/submit', ['version' => 1])->assertOk();
+    expect(DB::table('bantuan_notifications')->where('application_id', $row['id'])->where('user_id', $reviewer->id)->where('message', 'like', '%review tahap 1%')->exists())->toBeTrue();
+    $task = \App\Modules\Bantuan\Services\Whatsapp::taskFor(Application::findOrFail($row['id']));
+    expect($task[0])->toContain('call_center', 'approver', 'chair', 'survey_approver');
 });

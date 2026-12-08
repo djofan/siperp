@@ -8,11 +8,11 @@ import s from "./ApprovalAmount.module.css";
 export function ApprovalAmount({ row, required = true }: { row: AidDetail; required?:boolean }) {
   const id = useId();
   const [amount, setAmount] = useState(row.amount ? String(row.amount) : "");
-  const needs = String(row.survey?.needs || row.applicant.problem || "").trim();
+  const needs = String(row.survey?.needs || row.applicant.customBudget || row.applicant.problem || "").trim();
 
   return <section className={s.panel} aria-label="Penetapan nominal bantuan">
     <div className={s.entry}>
-      <div className={s.heading}><span className={s.icon}><Wallet size={22} strokeWidth={1.7}/></span><div><h3>Tetapkan bantuan</h3><p>Sesuaikan dengan hasil survei dan kebutuhan pemohon.</p></div></div>
+      <div className={s.heading}><span className={s.icon}><Wallet size={22} strokeWidth={1.7}/></span><div><h3>Tetapkan bantuan</h3><p>{row.intakeType==="other"?"Tetapkan dana berdasarkan kebutuhan dan rincian biaya proposal.":"Sesuaikan dengan hasil survei dan kebutuhan pemohon."}</p></div></div>
       <label className={s.label} htmlFor={id}>Nominal bantuan <span>*</span></label>
       <div className={s.amount}><span aria-hidden="true">Rp</span><input
         id={id} data-validation-key="amount" type="text" inputMode="numeric" autoComplete="off" placeholder="0" required={required}
@@ -26,6 +26,6 @@ export function ApprovalAmount({ row, required = true }: { row: AidDetail; requi
       <p id={`${id}-hint`} className={s.hint}>Masukkan nominal sesuai kebutuhan pemohon.</p>
       <small>Nominal ini menjadi acuan pengajuan dan pencairan dana.</small>
     </div>
-    <aside className={s.context}><span className={s.caption}><ClipboardList size={16}/> Kebutuhan pemohon</span><h4>{row.name}</h4><span className={s.program}>{row.program}</span><p>{needs || "Periksa data pemohon dan hasil survei sebelum menetapkan nominal bantuan."}</p></aside>
+    <aside className={s.context}><span className={s.caption}><ClipboardList size={16}/> Kebutuhan pemohon</span><h4>{row.name}</h4><span className={s.program}>{row.program}</span><p>{needs || "Periksa data dan dokumen pengajuan sebelum menetapkan nominal bantuan."}</p></aside>
   </section>;
 }

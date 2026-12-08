@@ -57,6 +57,8 @@ class Workflow
             $access = app(Access::class);
             $row = $access->find($request, $id, true);
             [$states, $roles, $next] = self::RULES[$action];
+            $other = ProposalReview::isProposal($row);
+            if ($other && in_array($action, ['screen_pass', 'screen_reject'], true)) $roles = ProposalReview::ROLES;
             $access->allow($request, $manual !== null ? ['call_center'] : $roles);
             abort_unless($row->version === $input['version'], 409, 'Data sudah berubah. Muat ulang sebelum melanjutkan.');
             abort_unless(! $states || in_array($row->status, $states, true), 409, 'Tindakan tidak sesuai tahap pengajuan.');
@@ -73,7 +75,7 @@ class Workflow
             if ($action === 'survey_revise') abort_unless($row->verifier_id === $request->user()->id, 403, 'Hanya verifikator yang ditugaskan dapat memperbaiki survei ini.');
             $own = $row->created_by === $request->user()->id;
             $roles = match ($action) {
-                'request_data' => $row->status === 'screening' ? ['call_center'] : ['approver', 'chair', 'survey_approver'],
+                'request_data' => $row->status === 'screening' ? ($other ? ProposalReview::ROLES : ['call_center']) : ['approver', 'chair', 'survey_approver'],
                 'survey_location' => ['call_center', ...($row->verifier_id === $request->user()->id ? ['verifier'] : [])],
                 'handover', 'delivery_fail' => $row->distribution_type === 'direct' ? ['treasurer']
                     : ($row->distribution_type === 'verifier' && $row->distributor_id === $request->user()->id ? ['verifier', 'volunteer'] : []),
@@ -97,6 +99,9 @@ class Workflow
             if ($action === 'cancel' && $role === 'requester') {
                 abort_unless($row->created_by === $request->user()->id && in_array($row->status, ['draft', 'needs_data', 'screening'], true), 403, 'Petugas Pengajuan hanya dapat membatalkan pengajuan sendiri sebelum review Call Center selesai.');
             }
+            if ($other && in_array($action, ['screen_pass', 'screen_reject'], true)) {
+                abort_unless(ProposalReview::eligible($row, $request->user()->id, [$role]), 403, 'Pemeriksaan tahap 1 proposal harus dilakukan petugas berwenang yang independen.');
+            }
             if ($row->intake_role === 'requester' && in_array($action, ['screen_pass', 'screen_reject'], true) && $role !== 'admin') {
                 abort_if($row->created_by === $request->user()->id, 403, 'Review Call Center harus dilakukan petugas lain.');
             }
@@ -112,7 +117,7 @@ class Workflow
                 abort_if($role !== 'admin' && ($row->created_by === $request->user()->id || $row->verifier_id === $request->user()->id), 403, 'Tidak boleh memutuskan pengajuan sendiri atau yang Anda survei.');
             }
             if ($action === 'request_data') {
-                abort_if($row->status === 'screening' && ! in_array($role, ['admin', 'call_center'], true), 403);
+                abort_if($row->status === 'screening' && ! in_array($role, $other ? ['admin', ...ProposalReview::ROLES] : ['admin', 'call_center'], true), 403);
                 abort_if($row->status === 'review1' && ! in_array($role, ['admin', 'approver', 'chair', 'survey_approver'], true), 403);
             }
             if ($action === 'submit') {
@@ -388,7 +393,7 @@ class Workflow
             }
             app(Journal::class)->record($request, $row, $action, $from, $details);
             $targets = match ($row->status) {
-                'screening' => ['call_center'],
+                'screening' => $other ? ProposalReview::ROLES : ['call_center'],
                 'review1' => ['approver', 'chair', 'survey_approver'],
                 'survey_submitted', 'bypass_review', 'review2' => ['approver', 'chair'],
                 'survey_cc_review' => ['call_center'],
