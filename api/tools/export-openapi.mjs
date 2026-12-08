@@ -9,6 +9,7 @@ import { applyRapatContract } from './rapat-contract.mjs';
 import { applyLazsipContributorContract } from './lazsip-contributor-contract.mjs';
 import { applySeoContract } from './seo-contract.mjs';
 import { applySipzakatContract } from './sipzakat-contract.mjs';
+import { applySelfProfileContract } from './self-profile-contract.mjs';
 
 // Preserve the existing partial Core/Academy contract as the baseline. Module
 // additions live here; openapi.json is generated, never edited by hand.
@@ -699,6 +700,7 @@ document.paths['/api/v1/bantuan/applications/{id}/actions/correct_amount']={post
 applyLazsipContributorContract(document);
 applySeoContract(document);
 applySipzakatContract(document);
+applySelfProfileContract(document);
 const output = `${JSON.stringify(document, null, 2)}\n`;
 const target = new URL('../docs/openapi.json', import.meta.url);
 if (process.argv.includes('--check')) {

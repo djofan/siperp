@@ -27,6 +27,7 @@ Route::middleware(['auth:sanctum', 'user.active'])->group(function (): void {
     Route::put('/{module}/participants/{id}', [ParticipantController::class, 'update'])->where('module', 'academy|teknisi');
     Route::delete('/{module}/participants/{id}', [ParticipantController::class, 'destroy'])->where('module', 'academy|teknisi');
     Route::get('/auth/me', [SessionController::class, 'show']);
+    Route::patch('/auth/profile', [SessionController::class, 'profile'])->middleware('throttle:10,1');
     Route::post('/auth/logout', [SessionController::class, 'destroy']);
     Route::put('/auth/password', [SessionController::class, 'password'])->middleware('throttle:5,1');
     Route::get('/core/module-accounts', [ManagedAccountController::class, 'index']);

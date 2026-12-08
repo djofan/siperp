@@ -1,3 +1,12 @@
+# Profil akun
+
+Menu Profil tersedia bagi setiap peran Keuangan. Pengguna dapat memperbarui nama
+akun SIPERP sendiri dan mengganti password dengan password saat ini serta
+konfirmasi. Password baru minimal 12 karakter, maksimal 72 byte UTF-8, berbeda
+dari sebelumnya. Sesi pada perangkat lain diakhiri setelah password disimpan.
+Nama yang diubah juga berlaku di modul lain yang memakai akun Core yang sama.
+Kode akun dan hak akses tetap dikelola admin. Tidak memerlukan migration.
+
 # Format cetak
 
 Dokumen Keuangan memakai judul Pengajuan Kas Keuangan, referensi tanpa nomor
@@ -8,6 +17,10 @@ dan nomor halaman. Format ini diuji di Chrome dengan header/footer browser aktif
 Data tanggal pengajuan, nominal, keputusan, referensi, dan arsip tetap dipertahankan.
 
 # Tampilan Keuangan
+
+Setelah keputusan approval atau revisinya berhasil disimpan, pengguna otomatis
+kembali ke Approval Saya dengan pesan sukses dan daftar terbaru. Jika API gagal,
+form keputusan tetap terbuka untuk diperiksa dan dicoba kembali.
 
 Ruang kerja memakai tema krem `#f6e9d9` dan hijau `#043222`, navigasi responsif,
 ringkasan, pengajuan terbaru, dan lonceng ringkasan approval milik akun. Dashboard
