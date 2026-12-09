@@ -17,7 +17,7 @@ const {navigation,canViewRoute,processInfo}=load('modules/bantuan/policy.ts');
 const {isWorkItem,queueCount}=load('modules/bantuan/workspace-guide.ts');
 const {taskScope}=load('modules/bantuan/task-scope.ts');
 const {applicationParams,defaultFilters}=load('modules/bantuan/list-filters.ts');
-const dashboard={byStatus:Object.fromEntries(['draft','needs_data','screening','review1','bypass_review','survey_assignment','survey_assigned','survey_cc_review','survey_submitted','review2','approved','fund_ready','fund_submitted','fund_approved','disbursed','delivery_failed'].map(status=>[status,7])),taskCounts:{survey:{survey_assigned:2},distribution:{disbursed:3,delivery_failed:1}},santunanTasks:{transfer_pending:2,handover_pending:3}};
+const dashboard={byStatus:Object.fromEntries(['draft','needs_data','screening','review1','bypass_review','survey_assignment','survey_assigned','survey_cc_review','survey_submitted','review2','approved','fund_ready','fund_submitted','fund_approved','disbursed','delivery_failed'].map(status=>[status,7])),taskCounts:{proposal_review:{screening:3},survey:{survey_assigned:2},distribution:{disbursed:3,delivery_failed:1}},santunanTasks:{transfer_pending:2,handover_pending:3}};
 
 test('all role subsets and primary-role orders preserve actionable queues and matching list scopes',()=>{
  const roles=Object.keys(bantuanRoles);let cases=0;

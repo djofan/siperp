@@ -4,7 +4,7 @@ import { formatNumericText } from "@/lib/number-format";
 
 import { useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Bell, Camera, Check, CheckCircle2, ChevronRight, ClipboardCheck, ClipboardList, Clock3, FileText, Files, HandHeart, History, Inbox, LayoutDashboard, LogOut, Menu, Plus, Search, Settings2, ShieldCheck, Upload, UsersRound, Wallet, X } from "lucide-react";
-import { bantuanStatuses } from "@/contracts/modules/bantuan";
+import { bantuanStatusLabel } from "@/contracts/modules/bantuan";
 import { lockPageScroll } from "../scroll-lock";
 import s from "./Workspace.module.css";
 
@@ -18,10 +18,10 @@ export function Button({variant="primary",className="",...props}:ButtonHTMLAttri
 export function Card({title,description,action,children,className=""}:{title?:string;description?:string;action?:ReactNode;children:ReactNode;className?:string}){
   return <section className={`${s.card} ${className}`}>{title&&<div className={s.cardHeader}><div><h2>{title}</h2>{description&&<p>{description}</p>}</div>{action}</div>}<div className={s.cardBody}>{children}</div></section>;
 }
-export function Badge({status}:{status:string}){
+export function Badge({status,intakeType}:{status:string;intakeType?:string}){
   const tone=status==="completed"?s.green:status.startsWith("rejected")||["cancelled","delivery_failed"].includes(status)?s.red:
     ["review1","survey_cc_review","survey_submitted","bypass_review","review2","fund_submitted","needs_data"].includes(status)?s.amber:"";
-  return <span className={`${s.badge} ${tone}`}>{bantuanStatuses[status]??status}</span>;
+  return <span className={`${s.badge} ${tone}`}>{bantuanStatusLabel(status,intakeType)}</span>;
 }
 export function Input({label,error,hint,...props}:InputHTMLAttributes<HTMLInputElement>&{label:string;error?:string;hint?:string}){
   const id=useId();return <label className={s.field} htmlFor={id}><span>{label}{props.required&&<em> *</em>}</span><input {...props} id={id} className={s.input} aria-invalid={!!error} aria-describedby={error||hint?id+"-help":undefined}/>{(error||hint)&&<small id={id+"-help"} className={error?s.fieldError:undefined}>{error??hint}</small>}</label>;

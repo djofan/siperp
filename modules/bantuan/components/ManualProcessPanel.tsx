@@ -4,7 +4,7 @@ import { RupiahNumberInput } from "@/components/ui/RupiahNumberInput";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { AidDetail, BantuanStaff, BantuanViewer } from "@/contracts/modules/bantuan";
-import { bantuanStatuses } from "@/contracts/modules/bantuan";
+import { bantuanStatusLabel } from "@/contracts/modules/bantuan";
 import { hasAnyRole, rolesOf } from "../permissions";
 import { manualStages, manualReasonActions } from "../manual-process";
 import { request, RequestError } from "../api/client";
@@ -69,7 +69,7 @@ export function ManualProcessPanel({row,viewer,staff,reload,onOpenChange}:{row:A
   <header className={s.header}><span className={s.icon}><ClipboardPen size={21}/></span><div><h3>Proses dilakukan di luar web?</h3><p>Catat hasil dari WhatsApp, Telegram, atau laporan petugas. Nama pelaksana tetap tercatat sesuai kegiatan sebenarnya.</p></div><button type="button" className={`${w.button} ${w.secondary}`} aria-expanded={open} onClick={()=>{setOpen(!open);onOpenChange?.(!open);setNotice("");requestAnimationFrame(()=>panel.current?.scrollIntoView({behavior:"smooth",block:"start"}));}}>{open?"Tutup pencatatan":"Catat proses manual"}<ChevronRight size={16}/></button></header>
   {notice&&<p role="status" className={s.success}>{notice}</p>}
   {open&&<form onSubmit={event=>void save(event)} className={s.form}>
-   <div className={s.context}><strong>{row.name}</strong><span>{row.number} · {bantuanStatuses[row.status]}</span></div>
+   <div className={s.context}><strong>{row.name}</strong><span>{row.number} · {bantuanStatusLabel(row.status,row.intakeType)}</span></div>
    <label className={w.field}>Proses yang akan dicatat<select className={w.input} value={action.action} onChange={event=>{setSelected(event.target.value);setError("");setFieldErrors({});}}>{options.map(option=><option key={option.action} value={option.action}>{option.label}</option>)}</select></label>
    {error&&<div role="alert" className={s.error}><strong>Pencatatan belum tersimpan</strong><p>{error}</p>{Object.keys(fieldErrors).length>0&&<ul>{Object.entries(fieldErrors).map(([key,values])=><li key={key}>{key.replace(/^manual\./,"")}: {values.join(" ")}</li>)}</ul>}</div>}
    <fieldset disabled={busy} className={s.fields} key={action.action}>

@@ -337,3 +337,39 @@ test("large application pages keep bulk disbursement and reminder requests withi
   const reminder=renderToStaticMarkup(React.createElement(BulkReminder,{rows:rows.map(r=>({...r,status:"survey_assigned"})),viewer:viewer("admin"),refreshing:false}));
   assert.match(reminder,/Siapkan 100 pengingat/);assert.match(reminder,/Maksimal 100 pengajuan teratas/);
 });
+
+
+test("proposal review labels follow Call Center stage one then Approver amount decision without survey",()=>{
+ const {bantuanStatusLabel,bantuanActionLabel}=load("contracts/modules/bantuan.ts");
+ const {getAvailableActions,getActionSectionLabel}=load("modules/bantuan/components/ActionPanel.tsx");
+ const {nextStep}=load("modules/bantuan/policy.ts");
+ const row={id:"proposal",intakeType:"other",intakeRole:"call_center",createdBy:"creator",source:"online",status:"screening",verifierId:null};
+ assert.match(bantuanStatusLabel("screening","other"),/Review tahap 1/);
+ assert.match(bantuanStatusLabel("review2","other"),/Review Approver/);
+ assert.equal(bantuanStatusLabel("screening","new"),"Review Call Center");
+ assert.equal(bantuanStatusLabel("review2","new"),"Review ulang nominal");
+ assert.match(bantuanActionLabel("screen_pass","other"),/Setujui tahap 1/);
+ assert.match(getActionSectionLabel(row,viewer("call_center")),/Review tahap 1/);
+ const stageOne=getAvailableActions(row,viewer("call_center"));
+ assert.ok(stageOne.some(action=>action.key==="screen_pass"&&action.label.includes("tahap 1")));
+ const stageTwo=getAvailableActions({...row,status:"review2"},viewer("approver"));
+ assert.ok(stageTwo.some(action=>action.key==="approve"&&action.label.includes("tetapkan dana")));
+ assert.ok(stageTwo.some(action=>action.key==="review_reject"));
+ assert.ok(!stageTwo.some(action=>["assign_survey","survey_again","review1_approve"].includes(action.key)));
+ assert.match(nextStep("screening","online","call_center","other").owner,/Penyetuju Tahap 1.*Call Center/);
+ assert.match(nextStep("review2","online","call_center","other").description,/Tidak melalui survei/);
+});
+
+
+test("proposal stage-one decisions are shared with stage-one approvers but not ordinary screening",()=>{
+ const {getAvailableActions}=load("modules/bantuan/components/ActionPanel.tsx");
+ const proposal={id:"proposal",intakeType:"other",intakeRole:"call_center",createdBy:"creator",source:"online",status:"screening",verifierId:null};
+ for(const role of ["survey_approver","approver","chair","call_center","admin"]){
+  const actions=getAvailableActions(proposal,viewer(role));
+  for(const key of ["screen_pass","screen_reject","request_data"])assert.ok(actions.some(action=>action.key===key),role+key);
+  if(["survey_approver","approver","chair"].includes(role)){
+   assert.ok(!getAvailableActions({...proposal,intakeType:"new"},viewer(role)).some(action=>action.key==="screen_pass"));
+   assert.ok(!getAvailableActions({...proposal,createdBy:"test"},viewer(role)).some(action=>action.key==="screen_pass"));
+  }
+ }
+});

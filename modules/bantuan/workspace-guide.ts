@@ -8,15 +8,15 @@ const tasks: Record<string, string[]> = {
   call_center: ["perlu-dilengkapi", "draft", "screening", "penugasan-survei", "review-survei-cc", "penugasan-penyalur"],
   verifier: ["perlu-dilengkapi", "draft", "survei", "penyaluran", "santunan"],
   volunteer: ["penyaluran", "santunan"],
-  survey_approver: ["review-tahap-1"],
-  approver: ["review-tahap-1", "review-langsung", "review-tahap-2", "review-ulang"],
-  chair: ["review-tahap-1", "review-langsung", "review-tahap-2", "review-ulang"],
+  survey_approver: ["review-proposal", "review-tahap-1"],
+  approver: ["review-proposal", "review-tahap-1", "review-langsung", "review-tahap-2", "review-ulang"],
+  chair: ["review-proposal", "review-tahap-1", "review-langsung", "review-tahap-2", "review-ulang"],
   fund_requester: ["dana-siap", "dana-diajukan"],
   treasurer: ["pencairan", "penyaluran", "gagal-salur", "santunan"],
 };
 export function isWorkItem(role: string | RoleViewer, item: NavEntry): boolean {
   if(typeof role!=="string")return rolesOf(role).some(value=>isWorkItem(value,item));
-  return role === "admin" ? !item.group.includes("Arsip") && item.key!=="monitor-survei" : (tasks[role] ?? []).includes(item.key);
+  return role === "admin" ? !item.group.includes("Arsip") && item.key!=="monitor-survei" && item.key!=="performa" : (tasks[role] ?? []).includes(item.key);
 }
 export function queueCount(viewer: BantuanViewer, dashboard: AidDashboard | null, item: NavEntry): number | null {
   if (!dashboard) return null;

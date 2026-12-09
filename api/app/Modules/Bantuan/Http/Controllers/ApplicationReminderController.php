@@ -64,7 +64,7 @@ class ApplicationReminderController
             $row = $access->find($request, $id, $send);
             abort_unless($row->status === $input['status'], 409, 'Tahap pengajuan sudah berubah. Muat ulang daftar terlebih dahulu.');
             abort_unless(isset(Whatsapp::TASKS[$row->status]), 409, 'Pengajuan ini tidak memiliki tugas yang perlu diingatkan.');
-            [$roles, $task] = Whatsapp::TASKS[$row->status];
+            [$roles, $task] = Whatsapp::taskFor($row);
             $assigned = match ($row->status) {
                 'needs_data' => $row->created_by,
                 'survey_assigned' => $row->verifier_id,
@@ -95,6 +95,7 @@ class ApplicationReminderController
                 ->get(['users.id', 'users.name', 'module_access.role', 'bantuan_staff.roles', 'bantuan_staff.phone'])->unique('id')->values();
             $current = $allMembers->filter(function ($member) use ($assigned, $roles, $row) {
                     if ($assigned) return $member->id === $assigned;
+                    if ($row->status === 'screening' && \App\Modules\Bantuan\Services\ProposalReview::isProposal($row) && !\App\Modules\Bantuan\Services\ProposalReview::eligible($row, $member->id, Access::expandRoles($member->role, $member->roles))) return false;
                     if ($row->status === 'survey_cc_review' && $member->id === $row->verifier_id) return false;
                     if (in_array($row->status, ['review1', 'survey_submitted', 'review2', 'bypass_review'], true) && in_array($member->id, [$row->created_by, $row->verifier_id], true)) return false;
                     return (bool) array_intersect(Access::expandRoles($member->role, $member->roles), $roles);

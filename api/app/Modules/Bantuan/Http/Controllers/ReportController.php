@@ -15,7 +15,7 @@ class ReportController
   return response()->json(['data'=>$rows->map(function($r)use($staff){$a=$r->applicant;$survey=$r->survey??[];$handover=$r->handover??[];
    return ['number'=>$r->number,'name'=>$r->name,'nik'=>$a['nik']??'','phone'=>$a['phone']??'','address'=>$a['street']??'',
     'province'=>$a['province']??'','city'=>$a['city']??'','district'=>$a['district']??'','village'=>$a['village']??'',
-    'program'=>$r->program,'source'=>$r->source,'status'=>$r->status,'problem'=>$a['problem']??'','needs'=>$survey['needs']??$a['bypassNeeds']??'',
+    'intakeType'=>$a['intakeType']??'new','program'=>$r->program,'source'=>$r->source,'status'=>$r->status,'problem'=>$a['problem']??'','needs'=>$survey['needs']??$a['bypassNeeds']??'',
     'job'=>$a['job']??'','income'=>$a['income']??null,'incomePeriod'=>$a['incomePeriod']??'','dependents'=>$a['dependentCount']??null,
     'amount'=>$r->amount,'paidAmount'=>$handover['amount']??null,'verifier'=>$r->manual_process['verifier']['name']??($staff[$r->verifier_id]??''),
     'distributor'=>$r->manual_process['distributor']['name']??($r->distribution_type==='direct'?'Bendahara langsung':($staff[$r->distributor_id]??'')),

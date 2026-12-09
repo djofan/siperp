@@ -275,3 +275,70 @@ terkait santunan/navigasi/foto/kartu lulus. Typecheck, lint file frontend yang b
 Pint file backend baru/utama, dan sinkronisasi OpenAPI lulus. Tes backend hanya
 SQLite dalam memori; tidak mengimpor dump atau mengubah database pengguna.
 Build lokal `npx next build --webpack` juga lulus. Belum commit/push atau deploy.
+
+## Performa petugas
+
+Menu `/admin/bantuan/performa` untuk superadmin, admin Bantuan, Call Center,
+dan Monitoring. Peran gabungan berlaku; akun lapangan tidak otomatis memperoleh
+akses. Semua petugas aktif, nonaktif, dan historis yang masih memiliki akun
+dapat ditelusuri. Tidak ada perubahan izin proses atau data pengajuan.
+
+- Periode tanggal Jakarta (default 30 hari), pencarian nama/kode/wilayah, filter
+  peran, dan urutan beban kerja, aktivitas, pengajuan dibuat/diproses atau survei.
+- Dibuat mengikuti created_by; dikirim mengikuti aktor submit; diproses adalah
+  pengajuan unik dengan tindakan tercatat termasuk draf/komentar. Angka ini
+  bukan ukuran kualitas atau jumlah kasus selesai. Penyerahan selesai dihitung
+  dari aktor handover. Pengajuan yang sama dapat diproses beberapa petugas.
+- Tugas pribadi mencakup draf/perlu dilengkapi milik pembuat, survei yang
+  ditugaskan, dan bantuan cair yang menunggu penyerahan penyalur. Tidak terpotong
+  filter periode. Antrean peran adalah pekerjaan bersama, tidak boleh dijumlahkan
+  antar akun. Bagian ini berfokus pengajuan; santunan terpisah tetap pada menunya.
+- Survei diterima/dikirim unik per akun per periode. Pengalihan tidak memberi
+  kredit penyelesaian kepada petugas lama. Durasi hanya dari pasangan penugasan/
+  permintaan perbaikan dan pengiriman akun yang sama; tanpa pasangan, tidak ada
+  durasi buatan. Terlambat mengikuti surveyReminderDays dan reset pengingat lama.
+- Klik nama petugas untuk rincian, daftar pengajuan berdasarkan jenis pekerjaan,
+  tugas yang belum selesai, dan riwayat tindakan. Ketiga daftar memiliki
+  paginasi terpisah 25 baris. Metadata audit tidak mengekspos isi terenkripsi,
+  kontak atau identitas pemohon.
+
+Fitur read-only, tanpa migration, transfer uang, atau pembaruan tugas.
+
+## Status pada laporan Excel
+
+Status bersumber dari `bantuan_applications.status` pada saat laporan diunduh,
+bukan hasil akhir yang dipilih manual pada Excel. Rekap selalu menampilkan
+status proses dan hasil bantuan, termasuk pengajuan yang masih berjalan. Dana
+di penyalur belum berarti bantuan sudah diserahkan. Tanggal penyerahan memakai
+completedAt yang tersimpan; tidak diganti tanggal pembuatan. Status lama yang
+tidak dikenal atau kosong ditandai perlu diperiksa, bukan dianggap selesai.
+
+Rekap memuat pembuat, verifikator, penyalur dan nominal dalam keterangan.
+Ringkasan memisahkan jumlah per tahap dan per hasil; rincian mempertahankan
+NIK/telepon sebagai teks, nominal sebagai angka dan tanggal sebagai tanggal
+Excel. Nominal belum diisi dibedakan dari angka nol. Format laporan tidak
+mengubah status atau riwayat pengajuan pada database.
+
+## Proposal / pengajuan lainnya
+
+Pembuat pengajuan atau Call Center mengirim proposal ke review tahap 1.
+Call Center atau petugas berhak persetujuan tahap 1 (Penyetuju Survei, Approver,
+Ketua Yayasan) dapat menolak, meminta kelengkapan, atau menyetujui tahap 1. Proposal yang lolos masuk review Approver. Approver menolak atau
+menyetujui sekaligus menentukan dana. Tidak ada penugasan atau hasil survei.
+Setelah disetujui, Call Center menentukan penyalur, Pengaju Dana mengajukan
+dana, Bendahara mencatat pencairan, lalu penyalur melaporkan penyerahan.
+
+Label di kartu, detail, tombol, riwayat, notifikasi dan Excel membedakan
+alur ini dari review survei perorangan. Kode screening/review2 dan data
+lama dipertahankan; tidak memerlukan migration atau pemindahan status massal.
+Persetujuan Approver tetap dilakukan petugas independen, bukan pembuat sendiri.
+
+Admin/superadmin tetap mempunyai akses pengelolaan. Izin screen_pass,
+screen_reject dan request_data diperiksa backend hanya untuk proposal pada
+screening; pengajuan perorangan tidak diperluas. Antrean review-proposal dan
+task=proposal_review memakai cakupan yang sama dengan taskCounts.proposal_review,
+tanpa batas umur tugas. Menu tidak dirangkap jika akun juga Call Center/admin.
+Pemeriksa selain admin tidak boleh memutuskan proposal sendiri; Call Center
+tetap memakai aturan pembuat yang telah berlaku. Pengingat dan notifikasi
+memakai penerima sesuai izin ini. Penetapan dana tetap Approver/Ketua, bukan
+survey_approver saja. Tidak ada migration atau perubahan status massal.

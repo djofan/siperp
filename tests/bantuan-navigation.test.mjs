@@ -110,7 +110,7 @@ test("archive ready-to-distribute card points to funds already held by the distr
 test("sidebar stays compact while the process launcher retains every authorized queue",()=>{
   for(const role of roles){
     const viewer={role,canBypass:true},sidebar=sidebarNavigation(viewer);
-    assert.ok(sidebar.length<=11,role);
+    assert.ok(sidebar.length<=(["admin","call_center","chair"].includes(role)?12:11),role);
     assert.ok(sidebar.length>=3,role);
     assert.ok(sidebar.some(item=>item.key==="proses"),role);
     assert.equal(canViewRoute(viewer,["proses"]),true);
@@ -181,4 +181,25 @@ test("other intake describes amount approval and completion without a survey ass
   assert.match(nextStep("completed","online","requester","other").title,/Laporan penyerahan/);
   assert.match(nextStep("completed","online","requester","other").description,/laporan tercatat/);
   assert.match(nextStep("survey_assigned","online","requester").owner,/Verifikator/);
+});
+
+test("performance menu and direct route are limited to admin, Call Center and monitoring including mixed roles",()=>{
+  for(const role of [...roles,"observer","survey_approver","volunteer"]){
+    const viewer={role,canBypass:false},allowed=["admin","call_center","observer"].includes(role);
+    assert.equal(navigation(viewer).some(item=>item.key==="performa"),allowed,role);
+    assert.equal(sidebarNavigation(viewer).some(item=>item.key==="performa"),allowed,role);
+    assert.equal(canViewRoute(viewer,["performa"]),allowed,role);
+  }
+  assert.equal(canViewRoute({role:"verifier",roles:["verifier","observer"],canBypass:false},["performa"]),true);
+});
+
+
+test("proposal reviewer queues are explicit and do not duplicate Call Center or admin work",()=>{
+ const {taskScope}=loadSource("modules/bantuan/task-scope.ts",{"./permissions":permissions});
+ for(const role of ["survey_approver","approver","chair"]){
+  const who={role,canBypass:false};assert.ok(sidebarNavigation(who).some(item=>item.key==="review-proposal"));
+  assert.equal(taskScope(who,"proposal_review"),"proposal_review");
+ }
+ for(const roles of [["admin"],["call_center","survey_approver"],["approver","call_center"]])assert.ok(!navigation({role:roles[0],roles,canBypass:false}).some(item=>item.key==="review-proposal"));
+ assert.ok(navigation({role:"observer",roles:["observer","survey_approver"],canBypass:false}).some(item=>item.key==="review-proposal"));
 });

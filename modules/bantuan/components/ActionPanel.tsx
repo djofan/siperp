@@ -12,7 +12,7 @@ import { rolesOf, hasRole } from "../permissions";
 
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type FormEvent, type Ref } from "react";
 import type { AidDetail, BantuanStaff, BantuanViewer } from "@/contracts/modules/bantuan";
-import { documentLabels } from "@/contracts/modules/bantuan";
+import { documentLabels, bantuanActionLabel } from "@/contracts/modules/bantuan";
 import { fieldMessage, request, RequestError } from "../api/client";
 import { focusActionProblem, nativeActionErrors, revealActionTarget, type ActionErrors } from "../action-feedback";
 import { preparePhotoUpload } from "../api/photos";
@@ -100,15 +100,16 @@ function actionsForRole(row:AidDetail,viewer:BantuanViewer){
   return actions.filter(a=>a.key!=="other_report"||row.intakeType==="other")
     .filter(a=>a.key!=="review1_reconsider"||row.source!=="bypass"&&row.intakeType!=="other"&&(!row.survey||Object.keys(row.survey).length===0)&&!row.fundingRequest)
     .filter(a=>row.intakeType!=="other"||!["survey_again"].includes(a.key))
-    .filter(a=>a.states.includes(row.status)&&(viewer.role==="admin"||a.roles.includes(viewer.role)))
+    .filter(a=>a.states.includes(row.status)&&(viewer.role==="admin"||a.roles.includes(viewer.role)||row.intakeType==="other"&&["screen_pass","screen_reject"].includes(a.key)&&["approver","chair","survey_approver"].includes(viewer.role)))
     .filter(a=>a.key!=="reopen"||
       (viewer.role!=="survey_approver"||row.status==="rejected_t1"||row.status==="cancelled"&&row.source!=="bypass"&&row.intakeType!=="other")&&
       (!(row.status==="rejected_t1"||row.status==="cancelled"&&row.source!=="bypass"&&row.intakeType!=="other")||viewer.role==="admin"||row.createdBy!==viewer.id&&row.verifierId!==viewer.id))
     .filter(a=>!row.fundingRequest||!["fund_approve","fund_reject","assign_distributor","revise_amount"].includes(a.key))
     .filter(a=>viewer.role!=="verifier"||!["submit","cancel"].includes(a.key)||row.createdBy===viewer.id&&row.source==="bypass"&&["draft","needs_data"].includes(row.status))
-    .filter(a=>a.key!=="request_data"||viewer.role==="admin"||(row.status==="screening"?viewer.role==="call_center":["approver","chair","survey_approver"].includes(viewer.role)))
+    .filter(a=>a.key!=="request_data"||viewer.role==="admin"||(row.status==="screening"?(viewer.role==="call_center"||row.intakeType==="other"&&["approver","chair","survey_approver"].includes(viewer.role)):["approver","chair","survey_approver"].includes(viewer.role)))
     .filter(a=>viewer.role!=="requester"||row.createdBy===viewer.id&&row.source!=="bypass"&&["draft","needs_data",...(a.key==="cancel"?["screening"]:[])].includes(row.status))
     .filter(a=>viewer.role==="admin"||!(row.intakeRole==="requester"&&row.createdBy===viewer.id&&["screen_pass","screen_reject"].includes(a.key)))
+    .filter(a=>row.intakeType!=="other"||!(["screen_pass","screen_reject"].includes(a.key)&&["approver","chair","survey_approver"].includes(viewer.role)&&(row.createdBy===viewer.id||row.verifierId===viewer.id)))
     .filter(a=>a.key!=="survey_revise"||row.verifierId===viewer.id)
     .filter(a=>viewer.role==="admin"||!(["survey_submit","survey_decline"].includes(a.key)&&row.verifierId!==viewer.id))
     .filter(a=>viewer.role==="admin"||!(["handover","delivery_fail"].includes(a.key)&&!(["verifier","volunteer"].includes(viewer.role)&&row.distributionType==="verifier"&&row.distributorId===viewer.id||viewer.role==="treasurer"&&row.distributionType==="direct")))
@@ -116,7 +117,7 @@ function actionsForRole(row:AidDetail,viewer:BantuanViewer){
 }
 
 export function getAvailableActions(row:AidDetail,viewer:BantuanViewer){
-  return [...new Map(rolesOf(viewer).flatMap(role=>actionsForRole(row,{...viewer,role})).map(action=>[action.key,action])).values()];
+  return [...new Map(rolesOf(viewer).flatMap(role=>actionsForRole(row,{...viewer,role})).map(action=>[action.key,action])).values()].map(action=>({...action,label:bantuanActionLabel(action.key,row.intakeType,action.label)}));
 }
 
 
@@ -132,6 +133,8 @@ export function getPrimaryAction(row:AidDetail,viewer:BantuanViewer){
 export function getActionSectionLabel(row:AidDetail,viewer:BantuanViewer){
   if(rolesOf(viewer).every(role=>role==="observer"))return "Catatan internal";
   const primary=getPrimaryAction(row,viewer);
+  if(row.intakeType==="other"&&primary?.key==="screen_pass")return "Review tahap 1 proposal";
+  if(row.intakeType==="other"&&primary?.key==="approve")return "Review Approver & penetapan dana";
   if(!primary)return row.survey?"Lihat hasil survei":"Status pengajuan";
   const labels:Record<string,string>={
     submit:"Kirim pengajuan",screen_pass:"Periksa pengajuan",review1_approve:"Persetujuan survei",
@@ -282,7 +285,7 @@ export function ActionPanel({ row, viewer, staff, reload, initialAction, ref }: 
       const updated = await request<typeof row>(`applications/${row.id}/actions/${key}`,{method:"POST",body:JSON.stringify({...values,version:row.version})});
       if(key==="assign_survey"){setAssignedRow(updated);return;}
       if(key==="comment"){setSavedNotice("Catatan internal berhasil disimpan.");submittedForm.reset();reload();}
-      else setSuccess(key==="survey_save"?"Draft survei tersimpan":key==="survey_review_save"?"Koreksi survei tersimpan":actions.find(action=>action.key===key)?.label??"Proses selesai");
+      else setSuccess(key==="survey_save"?"Draft survei tersimpan":key==="survey_review_save"?"Koreksi survei tersimpan":bantuanActionLabel(key,row.intakeType,actions.find(action=>action.key===key)?.label??"Proses selesai"));
     }catch(err){
       if(key==="comment")setCommentError(err instanceof Error?err.message:"Catatan belum tersimpan.");
       else reportFailure(err instanceof Error?err.message:"Tindakan belum berhasil disimpan.",err instanceof RequestError?err.fields:{},submittedForm);
@@ -314,7 +317,7 @@ export function ActionPanel({ row, viewer, staff, reload, initialAction, ref }: 
       <header className={d.header}><div><span>Tindakan yang dipilih</span><h3 id={regionId+"-title"}>{activeAction.label}</h3></div><button type="button" className={`${s.button} ${s.secondary}`} disabled={busy} onClick={closeAction}>Batal mengisi</button></header>
       <div className={d.form}>
       <div className={d.context}><ClipboardList size={21}/><div><strong>{row.name}</strong><span>{row.number} · {row.program}</span></div></div>
-      <div className={d.help} data-danger={Boolean(activeAction.danger)}>{activeAction.danger?<AlertCircle size={19}/>:<ShieldCheck size={19}/>}<p>{actionHelp[active]??"Lengkapi isian dan periksa kembali sebelum menyimpan."}</p></div>
+      <div className={d.help} data-danger={Boolean(activeAction.danger)}>{activeAction.danger?<AlertCircle size={19}/>:<ShieldCheck size={19}/>}<p>{row.intakeType==="other"&&active==="screen_pass"?"Setujui hasil pemeriksaan tahap 1. Proposal diteruskan ke Approver untuk ditolak atau disetujui sekaligus ditentukan dananya. Tidak melalui survei.":row.intakeType==="other"&&active==="approve"?"Periksa isi proposal, rincian biaya, dan dokumen. Isi nominal bantuan jika menyetujui. Setelah ini Call Center menentukan penyalur sebelum dana diajukan dan dicairkan.":actionHelp[active]??"Lengkapi isian dan periksa kembali sebelum menyimpan."}</p></div>
       <form id={actionFormId} ref={actionForm} onSubmit={perform} noValidate data-validated={Boolean(error)} className={surveyEntry?s.surveyForm:undefined}>
       {error&&<div className={d.error} ref={errorSummary} role="alert" tabIndex={-1}><div className={d.errorTitle}><AlertCircle size={18}/>Tindakan belum dapat disimpan</div><p>{error}</p>{Object.keys(fieldErrors).length>0&&<ul>{Object.entries(fieldErrors).map(([key,messages])=><li key={key}><button type="button" onClick={()=>{if(actionForm.current)focusActionProblem(actionForm.current,{[key]:messages},errorSummary.current);}}>{fieldLabel(key)}: {fieldMessage(messages[0]??"Periksa isian ini.")}</button></li>)}</ul>}</div>}
       <fieldset className={s.actionFields} disabled={busy}>
@@ -346,7 +349,7 @@ export function ActionPanel({ row, viewer, staff, reload, initialAction, ref }: 
     </fieldset>
       <div className={d.footer}><p>Periksa kembali isian. Perubahan disimpan setelah dikonfirmasi.</p><div className={d.buttons}>
         {surveyEntry&&<button type="button" className={`${s.button} ${s.secondary}`} disabled={busy} onClick={saveSurveyDraft}>{active==="survey_review_submit"?"Simpan koreksi":"Simpan draft survei"}</button>}
-        <button type="submit" className={d.confirm} data-danger={Boolean(activeAction.danger)} disabled={busy}>{busy?<LoaderCircle className={s.spin} size={16}/>:activeAction.danger?<AlertCircle size={16}/>:<Check size={16}/>} {busy?"Menyimpan…":confirmLabels[active]??"Konfirmasi & simpan"}</button>
+        <button type="submit" className={d.confirm} data-danger={Boolean(activeAction.danger)} disabled={busy}>{busy?<LoaderCircle className={s.spin} size={16}/>:activeAction.danger?<AlertCircle size={16}/>:<Check size={16}/>} {busy?"Menyimpan…":bantuanActionLabel(active,row.intakeType,confirmLabels[active]??"Konfirmasi & simpan")}</button>
       </div></div>
     </form></div></section>}
     <form className={ux.commentForm} onSubmit={event=>void perform(event,"comment")} aria-label="Catatan internal">
