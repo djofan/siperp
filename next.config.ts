@@ -5,6 +5,8 @@ import { publicSiteRewrites } from './lib/public-sites';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Keep Node-only Excel readers and optional storage adapters out of server bundles.
+  serverExternalPackages: ["exceljs"],
   experimental: {
     serverActions: { bodySizeLimit: "51mb" },
     // Allow Laravel's bounded iPaymu reconciliation (up to 240s) to complete.

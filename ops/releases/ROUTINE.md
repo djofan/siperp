@@ -236,3 +236,9 @@ Mode satu perintah diuji lokal dengan orkestrasi Bash asli dan layanan yang
 dimock: cleanup sebelum/sesudah aktivasi, kegagalan prepare/switch, pause
 migration, dan update yang sudah current. Ini bukan laporan eksekusi mode baru
 tersebut di VPS; uji instalasi setelah file tooling diperbarui.
+
+Security gate: kandidat baru menjalankan `php artisan security:check` setelah
+config cache dibuat, sebelum instalasi/build frontend, dan diperiksa ulang sebelum
+aktivasi bila kandidat menyediakan command tersebut. Jika gagal, perbaiki environment
+production yang disebutkan dan bangun ulang cache. Rilis lama tetap aktif; jangan
+mengganti APP_KEY untuk melewati pemeriksaan. Ini tidak menggantikan audit VPS.

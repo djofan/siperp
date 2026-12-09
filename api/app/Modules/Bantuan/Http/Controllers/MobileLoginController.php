@@ -4,6 +4,7 @@ namespace App\Modules\Bantuan\Http\Controllers;
 
 use App\Modules\Bantuan\Http\Resources\MobileTokenResource;
 use App\Modules\Core\Auth\AccountCodes;
+use App\Modules\Core\Auth\SessionScope;
 use App\Modules\Core\Auth\TokenIssuer;
 use App\Modules\Core\Http\Middleware\RequireModuleAccess;
 use App\Modules\Core\Http\Requests\LoginRequest;
@@ -17,6 +18,8 @@ class MobileLoginController
     {
         $user = AccountCodes::find($request->validated('code'));
         abort_unless($user && $user->is_active && Hash::check($request->validated('password'), $user->password_hash), 401, 'Kode akun atau password salah.');
+
+        abort_if(SessionScope::contributorOnly($user), 403, 'Akun kontributor harus masuk melalui portal kontributor LAZSIP.');
 
         // Login has no authenticated token yet. Authorize the verified account
         // with the same live module policy used by subsequent Bearer requests.

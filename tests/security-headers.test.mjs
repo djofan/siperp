@@ -18,9 +18,10 @@ function loadTs(file, context) {
 async function configuration(environment) {
   const shared = loadTs("lib/security-headers.ts", {});
   const seo = loadTs("lib/seo/policy.ts", {});
+  const publicSites = loadTs("lib/public-sites.ts", { process: { env: {} } });
   return loadTs("next.config.ts", {
     process: { env: { NODE_ENV: environment } },
-    require: (id) => id === "./lib/security-headers" ? shared : id === "./lib/seo/policy" ? seo : require(id),
+    require: (id) => id === "./lib/security-headers" ? shared : id === "./lib/seo/policy" ? seo : id === "./lib/public-sites" ? publicSites : require(id),
   }).default;
 }
 

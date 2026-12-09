@@ -908,3 +908,22 @@ Pemeriksa selain admin tidak boleh memutuskan proposal sendiri; Call Center
 tetap memakai aturan pembuat yang telah berlaku. Pengingat dan notifikasi
 memakai penerima sesuai izin ini. Penetapan dana tetap Approver/Ketua, bukan
 survey_approver saja. Tidak ada migration atau perubahan status massal.
+
+## Security boundaries (2026-12-09)
+
+CMS private endpoints for SIP, LAZSIP and SARSIP require a registered role:
+`admin` or a role configured in `modules.account_management.<module>.roles`.
+Unknown roles fail closed and are omitted from session module grants.
+Native `bantuan-mobile` tokens carry the `bantuan-mobile` ability and may access
+only Bantuan plus their own auth/me, logout, profile and password endpoints.
+Legacy tokens with that name are restricted too; Core browser sessions are unchanged.
+Login throttling combines five attempts per account/IP/minute with thirty attempts
+per IP/minute across account codes. Authenticated/cookie-setting/mutating API
+responses use Cache-Control no-store; API responses also use nosniff.
+Regression coverage: tests/Feature/SecurityBoundaryTest.php.
+
+Pemeriksaan keamanan production: `php artisan security:check` (read-only, exit 1
+bila debug/cookie/origin/URL/cache limiter/kunci enkripsi tidak memenuhi syarat).
+Release manager memanggilnya sebelum kandidat baru diproses dan sebelum aktivasi.
+Tidak mengekspos nilai konfigurasi dan tidak mengganti APP_KEY/env. CLI ini tidak
+menambah endpoint publik, tidak memeriksa firewall/OS, dan tidak mengganti audit VPS.

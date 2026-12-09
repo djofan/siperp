@@ -3,7 +3,7 @@
   "info": {
     "title": "Siperp API",
     "version": "1.0.0",
-    "description": "Partial API contract. Includes Core foundation and Academy participant registration; other runtime endpoints are defined by their module routes and tests."
+    "description": "Partial API contract. Includes Core foundation and Academy participant registration; other runtime endpoints are defined by their module routes and tests. Security: native bantuan-mobile tokens are restricted to Bantuan and own-account endpoints; CMS requires configured roles. Login limits: 5/account+IP/minute and 30/IP/minute. Sensitive API responses are non-cacheable. API browser protection includes nosniff, DENY framing, no-referrer, restricted CSP and HSTS on production HTTPS."
   },
   "servers": [
     {
