@@ -129,3 +129,16 @@ Artisan::command('payment:ipaymu-recover-session {transactionId} {--apply : Rest
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Artisan::command('security:check', function (\App\Support\SecurityConfiguration $security): int {
+    $failures = $security->failures();
+    foreach ($failures as $failure) {
+        $this->error($failure);
+    }
+    if ($failures !== []) {
+        return 1;
+    }
+    $this->info('Konfigurasi dasar production lulus. Pemeriksaan ini tidak menggantikan audit OS, jaringan, atau penetration test.');
+
+    return 0;
+})->purpose('Check production security configuration without exposing secrets or modifying data');

@@ -12,6 +12,6 @@ class TokenIssuer
     {
         $contributor = $name === 'lazsip-contributor' || preg_match('/^KZ[0-9]{3,}$/D', (string) $user->code);
 
-        return $user->createToken($contributor ? 'lazsip-contributor' : $name, $contributor ? ['lazsip-contributor'] : ['*'], $expiresAt ?? now()->addDays(7));
+        return $user->createToken($contributor ? 'lazsip-contributor' : $name, $contributor ? ['lazsip-contributor'] : ($name === 'bantuan-mobile' ? ['bantuan-mobile'] : ['*']), $expiresAt ?? now()->addDays(7));
     }
 }

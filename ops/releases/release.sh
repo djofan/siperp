@@ -215,6 +215,7 @@ prepare_release() {
   chown -R siperp:www-data "$DIR/api/bootstrap/cache"
   chmod 2770 "$DIR/api/bootstrap/cache"
   as_app bash -c 'set -e; cd "$1/api"; composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader; /usr/bin/php8.4 artisan config:cache' -- "$DIR"
+  app_php security:check
   as_app bash -c 'set -e; cd "$1"; npm ci --no-audit --no-fund' -- "$DIR"
   meta config "$ID"
   chown siperp:www-data "$DIR/ecosystem.release.json"
@@ -231,7 +232,10 @@ switch_release() {
   record "$OLD"
   OLD_DIR=$DIR
   record "$ID"
-  if [[ $kind == activate ]]; then meta inputs "$ID"; fi
+  if [[ $kind == activate ]]; then
+    meta inputs "$ID"
+    if [[ -f $DIR/api/app/Support/SecurityConfiguration.php ]]; then app_php security:check; fi
+  fi
   plan_now
   [[ $(node -p 'JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")).length' "$BASE/plans/$ID.json") == 0 ]] || { echo 'Pending migrations. Stop.' >&2; exit 1; }
   health "$WEB_PORT"

@@ -43,11 +43,12 @@ class AppServiceProvider extends ServiceProvider
         if (! $testingSqlite && ! $this->app->environment('local') && ! in_array($driver, ['mysql', 'mariadb'], true)) {
             throw new LogicException('The production API requires a MySQL or MariaDB database.');
         }
-        RateLimiter::for('login', function (Request $request): Limit {
+        RateLimiter::for('login', function (Request $request): array {
             $code = $request->input('code');
             $normalized = is_string($code) ? strtoupper(trim($code)) : '';
 
-            return Limit::perMinute(5)->by(hash('sha256', $normalized.'|'.$request->ip()));
+            return [Limit::perMinute(5)->by(hash('sha256', $normalized.'|'.$request->ip())),
+                Limit::perMinute(30)->by('login-ip:'.$request->ip())];
         });
         RateLimiter::for('affiliate-login', function (Request $request): Limit {
             $email = $request->input('email');

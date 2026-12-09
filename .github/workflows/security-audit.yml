@@ -1,0 +1,24 @@
+name: Security dependency audit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout without persisted credentials
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Audit JavaScript lockfile including development dependencies
+        run: npm audit --package-lock-only --audit-level=low
+      - name: Audit PHP lockfile without executing project plugins or scripts
+        run: composer --no-plugins --no-scripts audit --locked --working-dir=api --format=plain
