@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Middleware\PreventApiIndexing;
 use App\Modules\Core\Auth\SessionData;
 use App\Modules\Core\Auth\TokenIssuer;
 use App\Modules\Core\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -87,4 +89,18 @@ it('protects public API responses behind the HTTPS production proxy', function (
 it('does not enable HSTS on local HTTP development', function () {
     config(['app.env' => 'local', 'app.url' => 'http://localhost:8000']);
     $this->getJson('/api/v1/health')->assertOk()->assertHeaderMissing('Strict-Transport-Security');
+});
+
+it('preserves private download CSP alongside the general API policy', function () {
+    $privatePolicy = "sandbox; default-src 'none'";
+    $generalPolicy = "frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
+    $download = response('private fixture', 200, ['Content-Security-Policy' => $privatePolicy]);
+    $response = (new PreventApiIndexing)->handle(
+        Request::create('/api/v1/bantuan/documents/private-fixture'),
+        fn () => $download,
+    );
+
+    expect($response->headers->all('Content-Security-Policy'))->toBe([$privatePolicy, $generalPolicy]);
+    expect($response->headers->get('X-Content-Type-Options'))->toBe('nosniff');
+    expect($response->headers->get('X-Frame-Options'))->toBe('DENY');
 });
