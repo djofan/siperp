@@ -57,6 +57,7 @@ export interface AidApplication {
   manualVerifierName?:string|null; manualDistributorName?:string|null;
   shortLocation?: string;
   rejectionReason?: string | null;
+  surveySubmittedAt?: string | null;
   id: string; number: string; name: string; status: string; program: string; region: string; source: string; createdBy: string; intakeRole?: string | null;
   amount: number | null; verifierId: string | null; distributorId: string | null; distributionType: string | null;
   version: number; createdAt: string; updatedAt: string; disbursedAt: string | null; completedAt: string | null;

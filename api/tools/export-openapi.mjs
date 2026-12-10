@@ -362,7 +362,7 @@ document['x-bantuan-application-visibility'] = {
 // Compact location metadata for the authorized Bantuan listing; never full street/NIK/phone.
 document.components.schemas.BantuanApplicationSummary = {
   type: 'object', additionalProperties: true,
-  properties: { shortLocation: { type: 'string', maxLength: 100, description: 'District and city without administrative prefixes. Falls back to locality segments from applicant.street, then region. House numbers and the street line are excluded. Empty when unavailable.' } },
+  properties: { surveySubmittedAt: { type: ['string', 'null'], format: 'date-time', description: 'Latest recorded survey_submit event timestamp while awaiting Call Center survey review (survey_cc_review); null for other stages or missing history. Not application creation, survey visit date or last edit time.' }, shortLocation: { type: 'string', maxLength: 100, description: 'District and city without administrative prefixes. Falls back to locality segments from applicant.street, then region. House numbers and the street line are excluded. Empty when unavailable.' } },
 };
 
 document['x-bantuan-previous-aid'] = {field:'applicant.previousAidNotes',type:'string',maxLength:5000,requiredWhen:'applicant.previousAid is true on final intake or survey validation',description:'Describe when, assistance type and amount, and provider. Drafts allow incomplete notes; false permits empty notes.'};
