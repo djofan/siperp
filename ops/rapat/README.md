@@ -88,6 +88,41 @@ Sebelum mengganti model aplikasi, jalankan `check_local_minutes.py` dengan
 environment model pilihan; pertahankan assertion. Jangan menganggap JSON yang
 valid sebagai bukti faktualitas atau melemahkan tes agar model lolos.
 
+## Memori HTTP untuk berkas audio besar
+
+`install-audio-memory.sh` memasang pool PHP-FPM `siperp_rapat_audio` yang terpisah:
+256 MiB, `ondemand`, maksimal satu child, idle 10 detik, prioritas rendah.
+Hanya POST `/api/v1/rapat/meetings/{uuid}/media` dan GET/HEAD
+`/api/v1/rapat/media/{uuid}` yang diarahkan ke socket privat pool ini.
+GET detail, transcribe, modul lain dan pool `www` tetap pada konfigurasi semula.
+Tidak memakai PHP_VALUE per request pada pool bersama.
+
+Installer khusus server yang sudah diaudit: PHP-FPM 8.4, pool www-data dengan
+batas 128 MiB, worker Rapat aktif dengan PHP 256 MiB/CPU 100%/MemoryMax 2 GiB.
+Jika kondisi berbeda, installer berhenti untuk diperiksa. Worker, batas swap,
+PHP global, pm.max_children pool utama, database, .env, upload, DNS dan pointer
+rilis tidak diubah. Sebuah pool HTTP tambahan memisahkan anggaran unggah dari
+worker transkripsi. Batas API tetap 20 MiB per berkas; durasi bukan ukuran berkas.
+
+Sebelum memasang, installer memakai lock deployment, backup konfigurasi privat,
+uji PHP-FPM/Nginx sementara pada loopback, serta probe 128M/256M untuk memastikan
+rute modul lain tidak ikut memperoleh pool audio. Setelah syntax check, PHP-FPM
+dan Nginx di-reload secara graceful; tidak di-stop/restart dan worker tidak disentuh.
+Probe diulang pada socket sebenarnya, lalu health ERP/database diperiksa.
+Jika pemeriksaan gagal, konfigurasi dipulihkan dari backup; log privat menunjukkan jika
+pemulihan layanan masih perlu perhatian. Jangan memaksa kill proses untuk mempercepat.
+
+Aturan Nginx dan snippet dibuat bersamaan. Generator release manager memperoleh
+include opsional agar rilis berikutnya tetap memakai kebijakan audio; server
+yang belum memasang snippet tetap memakai socket utama seperti sebelumnya.
+Perubahan `routine.cjs` yang sama harus dipertahankan saat meng-upgrade tooling.
+Konfigurasi pool: https://www.php.net/manual/en/install.fpm.configuration.php
+FastCGI: https://nginx.org/en/docs/http/ngx_http_fastcgi_module.html#fastcgi_pass
+
+Uji kebijakan lokal: `python tests/rapat-audio-memory.test.py`.
+Uji runtime installer memerlukan root Linux dengan layanan di atas; uji lokal
+tidak membuktikan konfigurasi VPS sudah diterapkan atau ASR 3 jam aman di server.
+
 ## Memasang worker
 
 Prasyarat: release manager `/var/www/siperp-deploy/current`, akun siperp/group
