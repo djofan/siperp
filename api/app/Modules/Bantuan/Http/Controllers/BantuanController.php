@@ -78,6 +78,10 @@ class BantuanController
         $data = $listing->filters($request);
         $query = $listing->build($request, $access, $data);
         $rows = $listing->ordered(clone $query, $data)->paginate($data['perPage'] ?? 20);
+        $surveySubmissions = DB::table('bantuan_events')
+            ->whereIn('application_id', $rows->getCollection()->where('status', 'survey_cc_review')->pluck('id'))
+            ->where('action', 'survey_submit')->groupBy('application_id')
+            ->selectRaw('application_id, MAX(created_at) as submitted_at')->pluck('submitted_at', 'application_id');
         $rejected = $rows->getCollection()->filter(fn ($row) => str_starts_with($row->status, 'rejected'));
         $rejections = $rejected->isEmpty() ? collect() : DB::table('bantuan_events')
             ->whereIn('application_id', $rejected->pluck('id'))->where('to_status', 'like', 'rejected%')
@@ -94,11 +98,13 @@ class BantuanController
             'completedAmount' => (int) (clone $query)->where('status', 'completed')->cursor()->sum(fn ($row) => $row->handover['amount'] ?? $row->amount),
             'overdue' => (clone $query)->where('status', 'disbursed')->where('disbursed_at', '<', now()->subDays($this->settings()['distributionDays']))->count(),
         ] : null;
-        return response()->json(['data' => $rows->getCollection()->map(function ($row) use ($rejections, $access, $request) {
+        return response()->json(['data' => $rows->getCollection()->map(function ($row) use ($rejections, $surveySubmissions, $access, $request) {
             $event = $rejections->get($row->id)?->firstWhere('to_status', $row->status);
             $reason = $event ? (json_decode(Crypt::decryptString($event->details), true)['reason'] ?? null) : null;
             if ($reason && !$access->sensitive($request, $row)) $reason = preg_replace('/[0-9]{7,}/', '********', $reason);
-            return [...$this->summary($row), 'rejectionReason'=>$reason];
+            $submittedAt = $surveySubmissions->get($row->id);
+            return [...$this->summary($row), 'rejectionReason'=>$reason,
+                'surveySubmittedAt' => $submittedAt ? \Carbon\CarbonImmutable::parse($submittedAt, config('app.timezone'))->toIso8601String() : null];
         }), 'current_page' => $rows->currentPage(), 'last_page' => $rows->lastPage(), 'total' => $rows->total(), 'per_page' => $rows->perPage(), 'filterOptions' => $options, 'summary' => $summary]);
     }
 

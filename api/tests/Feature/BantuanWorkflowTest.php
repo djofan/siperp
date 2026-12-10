@@ -2935,3 +2935,19 @@ it('notifies eligible stage-one reviewers about proposal work', function () {
     $task = \App\Modules\Bantuan\Services\Whatsapp::taskFor(Application::findOrFail($row['id']));
     expect($task[0])->toContain('call_center', 'approver', 'chair', 'survey_approver');
 });
+
+it('lists the latest verifier submission time without confusing it with drafts or Call Center corrections', function () {
+    $id = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
+    Application::findOrFail($id)->forceFill(['status' => 'survey_cc_review', 'verifier_id' => $this->verifier->id])->save();
+    foreach ([['survey_submit', '2026-12-08 01:00:00'], ['survey_submit', '2026-12-09 02:30:00'], ['survey_review_save', '2026-12-10 08:00:00'], ['survey_save', '2026-12-10 09:00:00']] as [$action, $at]) {
+        DB::table('bantuan_events')->insert(['id' => (string) Str::uuid(), 'application_id' => $id, 'actor_id' => $this->verifier->id, 'actor_role' => 'verifier', 'action' => $action, 'from_status' => 'survey_assigned', 'to_status' => 'survey_cc_review', 'details' => Crypt::encryptString('{}'), 'created_at' => $at]);
+    }
+    $rows = $this->getJson('/api/v1/bantuan/applications?states=survey_cc_review')->assertOk()->json('data');
+    expect(collect($rows)->firstWhere('id', $id)['surveySubmittedAt'])->toBe('2026-12-09T02:30:00+00:00');
+    DB::table('bantuan_events')->where('application_id', $id)->where('action', 'survey_submit')->delete();
+    $rows = $this->getJson('/api/v1/bantuan/applications?states=survey_cc_review')->assertOk()->json('data');
+    expect(collect($rows)->firstWhere('id', $id)['surveySubmittedAt'])->toBeNull();
+    Application::findOrFail($id)->forceFill(['status' => 'survey_submitted'])->save();
+    $rows = $this->getJson('/api/v1/bantuan/applications?states=survey_submitted')->assertOk()->json('data');
+    expect(collect($rows)->firstWhere('id', $id)['surveySubmittedAt'])->toBeNull();
+});

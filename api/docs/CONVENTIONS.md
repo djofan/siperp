@@ -927,3 +927,9 @@ bila debug/cookie/origin/URL/cache limiter/kunci enkripsi tidak memenuhi syarat)
 Release manager memanggilnya sebelum kandidat baru diproses dan sebelum aktivasi.
 Tidak mengekspos nilai konfigurasi dan tidak mengganti APP_KEY/env. CLI ini tidak
 menambah endpoint publik, tidak memeriksa firewall/OS, dan tidak mengganti audit VPS.
+
+Bantuan listing: `surveySubmittedAt` nullable ISO datetime mengambil event
+`survey_submit` terbaru untuk status `survey_cc_review`. Pengambilan dibatasi ke
+ID pada halaman yang sudah lolos access scope, satu query agregat per halaman.
+Tidak memakai updated_at/tanggal kunjungan atau membuka detail survei terenkripsi.
+Data tanpa riwayat dan status lain mengembalikan null; UI tabel/kartu menampilkan WIB.

@@ -373,3 +373,17 @@ test("proposal stage-one decisions are shared with stage-one approvers but not o
   }
  }
 });
+
+test("survey review lists show the actual submission in WIB in both modes without inventing missing dates",()=>{
+  const {ApplicationList}=load("modules/bantuan/components/ApplicationList.tsx");
+  const record={id:"survey-time",number:"BNT-SURVEY-TIME",name:"Pemohon Contoh",status:"survey_cc_review",program:"Kesehatan",source:"online",region:"Bogor",amount:null,verifierId:null,distributorId:null,distributionType:null,createdBy:"cc",createdAt:"2026-11-01T00:00:00Z",updatedAt:"2026-12-10T12:00:00Z",surveySubmittedAt:"2026-12-09T02:30:00Z"};
+  for(const view of ["cards","table"]){
+    const render=row=>renderToStaticMarkup(React.createElement(ApplicationList,{page:{data:[row],current_page:1,last_page:1,total:1,per_page:20},staff:[],viewer:viewer("call_center"),view,refreshing:false,number:1,onPageChange(){},perPage:"20",onPerPageChange(){}}));
+    const html=render(record);
+    assert.match(html,/Hasil survei dikirim/);
+    assert.match(html,/dateTime="2026-12-09T02:30:00Z"/i);
+    assert.match(html,/9 Des 2026.*09[.:]30.*WIB/);
+    assert.match(render({...record,surveySubmittedAt:null}),/Waktu belum tercatat/);
+    assert.doesNotMatch(render({...record,status:"survey_assigned"}),/Hasil survei dikirim/);
+  }
+});
