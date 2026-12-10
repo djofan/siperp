@@ -922,6 +922,10 @@ per IP/minute across account codes. Authenticated/cookie-setting/mutating API
 responses use Cache-Control no-store; API responses also use nosniff.
 Regression coverage: tests/Feature/SecurityBoundaryTest.php.
 
+General API CSP is appended as a separate policy so endpoint-specific policies
+(such as sandbox/default-src for private attachments) remain enforced together.
+The global middleware must not replace the download policy.
+
 Pemeriksaan keamanan production: `php artisan security:check` (read-only, exit 1
 bila debug/cookie/origin/URL/cache limiter/kunci enkripsi tidak memenuhi syarat).
 Release manager memanggilnya sebelum kandidat baru diproses dan sebelum aktivasi.
