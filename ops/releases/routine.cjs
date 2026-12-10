@@ -178,7 +178,7 @@ function cli() {
     location = /index.php {
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $document_root/index.php;
-        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+        ${fs.existsSync('/etc/nginx/snippets/siperp-rapat-audio.conf') ? 'include /etc/nginx/snippets/siperp-rapat-audio.conf;' : 'fastcgi_pass unix:/run/php/php8.4-fpm.sock;'}
         fastcgi_read_timeout 300s;
     }
     location ~ \\.php$ { return 404; }
