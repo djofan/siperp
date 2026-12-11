@@ -21,7 +21,7 @@ export default async function PenyaluranBantuanDetailPage({ params }: { params: 
           {item.location && <span className="break-words">{item.location}</span>}
         </div>
       </header>
-      <ImagePlaceholder variant="activity" src={item.image} alt={item.title} naturalSize className={`w-full rounded-2xl ${item.image ? "" : "aspect-[4/3] sm:aspect-[16/9]"}`} />
+      <ImagePlaceholder variant="activity" src={item.image} alt={item.title} className="aspect-[4/3] w-full rounded-2xl sm:aspect-[16/9]" imgClassName="object-center" />
       <p className="mt-6 whitespace-pre-line break-words text-base leading-relaxed text-sip-primary-900/75">{item.description}</p>
       <SipGallery photos={item.documentationPhotos ?? []} title={item.title} kind="activity" />
     </div>
