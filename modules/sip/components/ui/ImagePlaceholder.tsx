@@ -13,18 +13,20 @@ export function ImagePlaceholder({
   alt = "",
   className = "",
   imgClassName = "",
+  naturalSize = false,
 }: {
   variant?: Variant;
   src?: string | null;
   alt?: string;
   className?: string;
   imgClassName?: string;
+  naturalSize?: boolean;
 }) {
   if (src) {
     return (
       <div className={`overflow-hidden bg-sip-primary-50 ${className}`}>
         {/* eslint-disable-next-line @next/next/no-img-element -- URL gambar bebas dari admin, belum lewat image storage terkelola */}
-        <img src={src} alt={alt} loading="lazy" className={`h-full w-full object-cover ${imgClassName}`} />
+        <img src={src} alt={alt} loading="lazy" className={`${naturalSize ? "block h-auto w-full" : "h-full w-full object-cover"} ${imgClassName}`} />
       </div>
     );
   }
