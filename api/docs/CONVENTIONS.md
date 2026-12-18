@@ -1,3 +1,18 @@
+Keuangan Daftar Akun: GET /keuangan/accounts dan PATCH /keuangan/accounts/{id}
+hanya Superadmin aktif. Daftar paginasi 25, filter nama/kode, private/no-store dan
+tanpa password/hash. Admin Core, akun lintas modul dan peran tidak dikenal tampil
+read-only; modul nonaktif tidak dapat dimutasi. PATCH dikelola service Core,
+whitelist version/code/password/password_confirmation, throttle 5/menit.
+Version HMAC opaque mengikat identitas/kode/hash saat formulir dibuka; stale 409.
+Kode boleh huruf saja (misalnya Admin/Bendahara), tanpa kewajiban angka/tanda.
+Tetap 3–32 karakter tanpa spasi; huruf besar/kecil dianggap sama. Kode
+dinormalisasi uppercase dan unik terhadap seluruh kode/alias login; awalan
+SASIP/AMSIP/KZ/ARCH- dilindungi. Perubahan kode menghentikan alias lama milik target.
+Password opsional minimal 12 karakter/maksimal 72 byte UTF-8 dan dikonfirmasi.
+Hanya kredensial serta sesi akun terpilih yang diubah; user ID, nama, aktivasi,
+hak akses, pengajuan dan approval tetap. Audit tanpa password/hash. Tidak ada
+migration atau akun baru. Kontrak: tools/keuangan-accounts-contract.mjs.
+
 # Konvensi REST API Siperp
 
 Profil mandiri Core: PATCH `/auth/profile` memerlukan sesi Sanctum dan user aktif;

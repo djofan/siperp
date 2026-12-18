@@ -16,3 +16,9 @@ export type FinanceApprovalDetail = FinanceApproval & {expense:FinanceExpense;hi
 export type FinancePage<T> = {items:T[];page:number;pages:number;total:number};
 export type FinanceRule = {id:string;version:number;minAmount:string;maxAmount:string;active:boolean;approverIds:string[]};
 export type FinanceSettings = { programs:{id:string;name:string;archived:boolean}[]; sources: {id:string;name:string;archived:boolean}[]; categories:{id:string;name:string;archived:boolean}[];approvers:{id:string;name:string}[];rules:FinanceRule[]};
+
+export type FinanceAccount = {
+  id: string; name: string; code: string; active: boolean; roles: string[]; roleLabel: string;
+  canEdit: boolean; restriction: string | null; version: string | null;
+};
+export type FinanceAccountPage = FinancePage<FinanceAccount> & { readOnly: boolean };

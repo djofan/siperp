@@ -5,11 +5,11 @@ import { formatNumericText } from "@/lib/number-format";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Wallet, LayoutDashboard, FileText, CheckCheck, Settings, ArrowLeft, Menu, X, LogOut, Bell, ArrowUpRight, UserRound } from "lucide-react";
+import { Wallet, LayoutDashboard, FileText, CheckCheck, Settings, ArrowLeft, Menu, X, LogOut, Bell, ArrowUpRight, UserRound, UsersRound } from "lucide-react";
 import type { KeuanganOverview } from "@/contracts/modules/keuangan";
 
-export function FinanceShell({ name, role, permissions, showCore, pendingApprovals, children }: {
-  name: string; role: string; permissions: KeuanganOverview["permissions"]; showCore: boolean; pendingApprovals: number | null; children: React.ReactNode;
+export function FinanceShell({ name, role, permissions, showCore, showAccounts, pendingApprovals, children }: {
+  name: string; role: string; permissions: KeuanganOverview["permissions"]; showCore: boolean; showAccounts?: boolean; pendingApprovals: number | null; children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -34,6 +34,7 @@ export function FinanceShell({ name, role, permissions, showCore, pendingApprova
     { href: "/admin/keuangan/pengeluaran", label: "Pengajuan Keuangan", icon: FileText },
     ...(permissions.readApprovals ? [{ href: "/admin/keuangan/approval", label: "Approval Saya", icon: CheckCheck }] : []),
     ...(permissions.readMasters ? [{ href: "/admin/keuangan/pengaturan", label: "Program & Pengaturan", icon: Settings }] : []),
+    ...(showAccounts ? [{ href: "/admin/keuangan/akun", label: "Daftar Akun", icon: UsersRound }] : []),
     { href: "/admin/keuangan/profil", label: "Profil", icon: UserRound },
   ];
   const active = [...nav].reverse().find(item => pathname === item.href || pathname.startsWith(item.href + "/"));
