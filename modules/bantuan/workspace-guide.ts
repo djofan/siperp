@@ -5,7 +5,7 @@ import { taskScope } from "./task-scope";
 
 const tasks: Record<string, string[]> = {
   requester: ["perlu-dilengkapi", "draft"],
-  call_center: ["perlu-dilengkapi", "draft", "screening", "penugasan-survei", "review-survei-cc", "penugasan-penyalur"],
+  call_center: ["perlu-dilengkapi", "draft", "screening", "review-tahap-1", "penugasan-survei", "review-survei-cc", "penugasan-penyalur"],
   verifier: ["perlu-dilengkapi", "draft", "survei", "penyaluran", "santunan"],
   volunteer: ["penyaluran", "santunan"],
   survey_approver: ["review-proposal", "review-tahap-1"],

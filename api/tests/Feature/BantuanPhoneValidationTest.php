@@ -10,8 +10,8 @@ beforeEach(function () {
     $this->actingAs(bantuanUser('call_center'), 'sanctum');
 });
 
-it('rejects invalid applicant and optional reporter telephone numbers even on drafts', function (mixed $number) {
-    foreach (['phone', 'reporterPhone'] as $field) {
+it('rejects invalid optional reporter telephone numbers even on drafts', function (mixed $number) {
+    foreach (['reporterPhone'] as $field) {
         foreach ([false, true] as $draft) {
             $input = bantuanInput();
             $input['applicant'][$field] = $number;
@@ -55,3 +55,17 @@ it('accepts WhatsApp direction markers without treating a valid number as invali
     $input['applicant']['reporterPhone'] = "\u{2066}+62 812 3456 7890\u{2069}";
     $this->postJson('/api/v1/bantuan/applications', $input)->assertCreated();
 });
+
+
+it('preserves required free text applicant contact details', function (string $phone) {
+    $input = bantuanInput();
+    $input['applicant']['phone'] = $phone;
+    $id = $this->postJson('/api/v1/bantuan/applications', $input)->assertCreated()->json('data.id');
+    $this->getJson('/api/v1/bantuan/applications/'.$id)->assertOk()->assertJsonPath('data.applicant.phone', $phone);
+})->with(['Tidak punya no HP', '0819289829279 ( Anaknya )']);
+
+it('requires applicant contact text and rejects oversized or nontext values', function (mixed $phone) {
+    $input = bantuanInput();
+    $input['applicant']['phone'] = $phone;
+    $this->postJson('/api/v1/bantuan/applications', $input)->assertUnprocessable()->assertJsonValidationErrors('applicant.phone', 'error.details');
+})->with(['', '   ', null, str_repeat('a', 192), 'array' => [['08123456789']]]);

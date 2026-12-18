@@ -81,7 +81,7 @@ export interface AidPage { data: AidApplication[]; current_page: number; last_pa
 export interface AidDashboard {
   santunanTasks?: Record<string,number>;
   personal?:{created:number;surveyed:number;distributed:number;distributedAmount:number};
-  taskCounts?: { proposal_review?: Record<string,number>; survey: Record<string, number>; distribution: Record<string, number> };
+  taskCounts?: { stage_one_review?: Record<string,number>; proposal_review?: Record<string,number>; survey: Record<string, number>; distribution: Record<string, number> };
   total: number; byStatus: Record<string, number>; byProgram: Record<string, number>; bySource: Record<string, number>;
   approvedAmount: number; disbursedAmount: number; completedAmount: number; overdue: number;
   tickets: { distributor_id: string | null; distribution_type: string; total: number; amount: number }[];

@@ -57,6 +57,8 @@ class Workflow
             $access = app(Access::class);
             $row = $access->find($request, $id, true);
             [$states, $roles, $next] = self::RULES[$action];
+            $ownStageOneApproval = in_array($action, ['review1_approve', 'screen_pass'], true) && StageOneReview::canApproveOwn($row, $request->user()->id, $access->roles($request));
+            if ($ownStageOneApproval) $roles = array_unique([...$roles, ...ProposalReview::ROLES]);
             $other = ProposalReview::isProposal($row);
             if ($other && in_array($action, ['screen_pass', 'screen_reject'], true)) $roles = ProposalReview::ROLES;
             $access->allow($request, $manual !== null ? ['call_center'] : $roles);
@@ -100,10 +102,11 @@ class Workflow
                 abort_unless($row->created_by === $request->user()->id && in_array($row->status, ['draft', 'needs_data', 'screening'], true), 403, 'Petugas Pengajuan hanya dapat membatalkan pengajuan sendiri sebelum review Call Center selesai.');
             }
             if ($other && in_array($action, ['screen_pass', 'screen_reject'], true)) {
-                abort_unless(ProposalReview::eligible($row, $request->user()->id, [$role]), 403, 'Pemeriksaan tahap 1 proposal harus dilakukan petugas berwenang yang independen.');
+                abort_unless(ProposalReview::eligible($row, $request->user()->id, [$role]), 403, 'Pemeriksaan tahap 1 proposal hanya dapat dilakukan petugas berwenang.');
+                if ($action === 'screen_reject') abort_if($role !== 'admin' && $role !== 'call_center' && ($row->created_by === $request->user()->id || $row->verifier_id === $request->user()->id), 403, 'Penolakan proposal sendiri harus dilakukan petugas lain.');
             }
             if ($row->intake_role === 'requester' && in_array($action, ['screen_pass', 'screen_reject'], true) && $role !== 'admin') {
-                abort_if($row->created_by === $request->user()->id, 403, 'Review Call Center harus dilakukan petugas lain.');
+                abort_if($row->created_by === $request->user()->id && !$ownStageOneApproval, 403, 'Review Call Center harus dilakukan petugas lain.');
             }
             $reason = null;
             if (in_array($action, ['screen_reject', 'request_data', 'review1_reject', 'review1_reconsider', 'review_reject', 'survey_again', 'survey_return', 'survey_decline', 'fund_reject', 'delivery_fail', 'cancel', 'reopen', 'comment', 'revise_amount'], true)) {
@@ -114,7 +117,7 @@ class Workflow
                 // Approval decisions still require an independent Approver.
             }
             if (in_array($action, ['review1_approve', 'review1_reject', 'approve', 'revise_amount', 'review_reject', 'survey_again'], true)) {
-                abort_if($role !== 'admin' && ($row->created_by === $request->user()->id || $row->verifier_id === $request->user()->id), 403, 'Tidak boleh memutuskan pengajuan sendiri atau yang Anda survei.');
+                abort_if($role !== 'admin' && !$ownStageOneApproval && ($row->created_by === $request->user()->id || $row->verifier_id === $request->user()->id), 403, 'Tidak boleh memutuskan pengajuan sendiri atau yang Anda survei.');
             }
             if ($action === 'request_data') {
                 abort_if($row->status === 'screening' && ! in_array($role, $other ? ['admin', ...ProposalReview::ROLES] : ['admin', 'call_center'], true), 403);

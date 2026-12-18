@@ -96,11 +96,15 @@ export function DocumentUpload({ row, viewer, reload }: { row: AidDetail; viewer
   </div></section>;
 }
 
+export function canApproveOwn(row:AidDetail,viewer:BantuanViewer){
+  return row.createdBy===viewer.id&&row.verifierId!==viewer.id&&["call_center","approver","chair","survey_approver"].includes(viewer.role);
+}
+
 function actionsForRole(row:AidDetail,viewer:BantuanViewer){
   return actions.filter(a=>a.key!=="other_report"||row.intakeType==="other")
     .filter(a=>a.key!=="review1_reconsider"||row.source!=="bypass"&&row.intakeType!=="other"&&(!row.survey||Object.keys(row.survey).length===0)&&!row.fundingRequest)
     .filter(a=>row.intakeType!=="other"||!["survey_again"].includes(a.key))
-    .filter(a=>a.states.includes(row.status)&&(viewer.role==="admin"||a.roles.includes(viewer.role)||row.intakeType==="other"&&["screen_pass","screen_reject"].includes(a.key)&&["approver","chair","survey_approver"].includes(viewer.role)))
+    .filter(a=>a.states.includes(row.status)&&(viewer.role==="admin"||a.roles.includes(viewer.role)||["review1_approve","screen_pass"].includes(a.key)&&canApproveOwn(row,viewer)||row.intakeType==="other"&&["screen_pass","screen_reject"].includes(a.key)&&["approver","chair","survey_approver"].includes(viewer.role)))
     .filter(a=>a.key!=="reopen"||
       (viewer.role!=="survey_approver"||row.status==="rejected_t1"||row.status==="cancelled"&&row.source!=="bypass"&&row.intakeType!=="other")&&
       (!(row.status==="rejected_t1"||row.status==="cancelled"&&row.source!=="bypass"&&row.intakeType!=="other")||viewer.role==="admin"||row.createdBy!==viewer.id&&row.verifierId!==viewer.id))
@@ -108,12 +112,12 @@ function actionsForRole(row:AidDetail,viewer:BantuanViewer){
     .filter(a=>viewer.role!=="verifier"||!["submit","cancel"].includes(a.key)||row.createdBy===viewer.id&&row.source==="bypass"&&["draft","needs_data"].includes(row.status))
     .filter(a=>a.key!=="request_data"||viewer.role==="admin"||(row.status==="screening"?(viewer.role==="call_center"||row.intakeType==="other"&&["approver","chair","survey_approver"].includes(viewer.role)):["approver","chair","survey_approver"].includes(viewer.role)))
     .filter(a=>viewer.role!=="requester"||row.createdBy===viewer.id&&row.source!=="bypass"&&["draft","needs_data",...(a.key==="cancel"?["screening"]:[])].includes(row.status))
-    .filter(a=>viewer.role==="admin"||!(row.intakeRole==="requester"&&row.createdBy===viewer.id&&["screen_pass","screen_reject"].includes(a.key)))
-    .filter(a=>row.intakeType!=="other"||!(["screen_pass","screen_reject"].includes(a.key)&&["approver","chair","survey_approver"].includes(viewer.role)&&(row.createdBy===viewer.id||row.verifierId===viewer.id)))
+    .filter(a=>viewer.role==="admin"||a.key==="screen_pass"&&canApproveOwn(row,viewer)||!(row.intakeRole==="requester"&&row.createdBy===viewer.id&&["screen_pass","screen_reject"].includes(a.key)))
+    .filter(a=>row.intakeType!=="other"||a.key==="screen_pass"&&canApproveOwn(row,viewer)||!(["screen_pass","screen_reject"].includes(a.key)&&["approver","chair","survey_approver"].includes(viewer.role)&&(row.createdBy===viewer.id||row.verifierId===viewer.id)))
     .filter(a=>a.key!=="survey_revise"||row.verifierId===viewer.id)
     .filter(a=>viewer.role==="admin"||!(["survey_submit","survey_decline"].includes(a.key)&&row.verifierId!==viewer.id))
     .filter(a=>viewer.role==="admin"||!(["handover","delivery_fail"].includes(a.key)&&!(["verifier","volunteer"].includes(viewer.role)&&row.distributionType==="verifier"&&row.distributorId===viewer.id||viewer.role==="treasurer"&&row.distributionType==="direct")))
-    .filter(a=>viewer.role==="admin"||!(["review1_approve","review1_reject","approve","revise_amount","review_reject","survey_again"].includes(a.key)&&(row.verifierId===viewer.id||row.createdBy===viewer.id)));
+    .filter(a=>viewer.role==="admin"||a.key==="review1_approve"&&canApproveOwn(row,viewer)||!(["review1_approve","review1_reject","approve","revise_amount","review_reject","survey_again"].includes(a.key)&&(row.verifierId===viewer.id||row.createdBy===viewer.id)));
 }
 
 export function getAvailableActions(row:AidDetail,viewer:BantuanViewer){

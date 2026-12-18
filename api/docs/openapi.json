@@ -827,7 +827,7 @@
         "minLength": 8,
         "maxLength": 30,
         "pattern": "^\\+?[0-9 ()-]+$",
-        "description": "Applicant phone and optional reporterPhone on application create/update: 8–15 digits, optional leading + (international code cannot start with 0), spaces/hyphens and balanced numeric area-code parentheses. Letters, extensions and invalid digit counts return 422. Enforced on drafts too when present; reporterPhone remains nullable. Formatting is preserved."
+        "description": "Optional reporterPhone on application create/update: 8–15 digits, optional leading + (international code cannot start with 0), spaces/hyphens and balanced numeric area-code parentheses. Letters, extensions and invalid digit counts return 422. Enforced on drafts too when present; reporterPhone remains nullable. Formatting is preserved."
       },
       "SipDocumentationPhoto": {
         "type": "object",
@@ -4958,6 +4958,12 @@
             }
           }
         }
+      },
+      "BantuanApplicantPhone": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 191,
+        "description": "Required on completed intake, optional on drafts. Free text: a telephone number with family/contact notes or Tidak punya nomor HP. Preserved verbatim."
       },
       "SipzakatMuzakki": {
         "type": "object",
@@ -17836,7 +17842,8 @@
               "enum": [
                 "survey",
                 "distribution",
-                "proposal_review"
+                "proposal_review",
+                "stage_one_review"
               ]
             }
           }
@@ -18148,7 +18155,7 @@
             "bearerAuth": []
           }
         ],
-        "description": "Application byStatus and taskCounts.survey/distribution retain existing access and assignment scopes. Additive taskCounts.proposal_review counts only screening-stage proposals eligible for the current reviewer, excluding unauthorized self decisions; the applications task=proposal_review filter uses the identical scope without an age cutoff. Roles: admin, Call Center, approver, chair, survey_approver. Empty for other dashboard viewers. Additive santunanTasks counts transfer_pending for Admin/Treasurer, and handover_pending only for Admin or the assigned primary Volunteer/eligible companion. Completed santunan excluded; no age limit. These task counters are not period-filtered financial summaries. Consumers must treat missing task counter objects or failed reads as unknown, never zero. UI refreshes work counts alongside notifications every 15 seconds while visible, and on focus/visibility return.",
+        "description": "Application byStatus and taskCounts.survey/distribution retain existing access and assignment scopes. taskCounts.stage_one_review and applications?task=stage_one_review share eligible stage-one decisions, including own applications from any intake source for Call Center/stage-one approvers and excluding self-survey. Additive taskCounts.proposal_review counts only screening-stage proposals eligible for the current reviewer, excluding unauthorized self decisions; the applications task=proposal_review filter uses the identical scope without an age cutoff. Roles: admin, Call Center, approver, chair, survey_approver. Empty for other dashboard viewers. Additive santunanTasks counts transfer_pending for Admin/Treasurer, and handover_pending only for Admin or the assigned primary Volunteer/eligible companion. Completed santunan excluded; no age limit. These task counters are not period-filtered financial summaries. Consumers must treat missing task counter objects or failed reads as unknown, never zero. UI refreshes work counts alongside notifications every 15 seconds while visible, and on focus/visibility return.",
         "responses": {
           "200": {
             "description": "Data envelope with existing dashboard fields and santunanTasks",
@@ -21833,7 +21840,7 @@
         "amount decisions",
         "survey result approval",
         "bypass approval",
-        "self approval"
+        "self approval beyond stage one (or own survey)"
       ],
       "resolution": "First valid versioned decision wins; existing Approver and Chair retain first stage access"
     },
@@ -22074,8 +22081,16 @@
       "lazsip-contributor"
     ]
   },
+  "x-bantuan-stage-one-own-approval": {
+    "actions": [
+      "review1_approve",
+      "screen_pass"
+    ],
+    "allowed": "Call Center, survey_approver, approver and chair may approve their own application at stage one regardless of intake source, including online and proposals. Own assigned surveys remain excluded. Requester-only access cannot approve. Later financial approval and self rejection restrictions remain unchanged.",
+    "task": "stage_one_review provides matching eligible list and dashboard counts."
+  },
   "x-bantuan-phone-validation": {
-    "accepted": "8–15 digits in string form; local/international notation, spaces, hyphens, area-code parentheses. Invisible WhatsApp directional markers ignored; nonbreaking spaces accepted. Applicant and reporter errors identify their respective fields.",
+    "accepted": "8–15 digits in string form; local/international notation, spaces, hyphens, area-code parentheses. Invisible WhatsApp directional markers ignored; nonbreaking spaces accepted. Only optional reporterPhone uses this strict format; applicant.phone is required free text up to 191 characters, including family notes or no-phone explanations.",
     "frontend": "Reporter phone validated on step one; server draft-save errors mark fields and return to the affected step without discarding input."
   },
   "x-lazsip-contributors": {

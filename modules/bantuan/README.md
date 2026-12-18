@@ -335,10 +335,32 @@ Persetujuan Approver tetap dilakukan petugas independen, bukan pembuat sendiri.
 
 Admin/superadmin tetap mempunyai akses pengelolaan. Izin screen_pass,
 screen_reject dan request_data diperiksa backend hanya untuk proposal pada
-screening; pengajuan perorangan tidak diperluas. Antrean review-proposal dan
+screening; pengajuan perorangan lain tetap mengikuti izin sebelumnya. Antrean review-proposal dan
 task=proposal_review memakai cakupan yang sama dengan taskCounts.proposal_review,
 tanpa batas umur tugas. Menu tidak dirangkap jika akun juga Call Center/admin.
 Pemeriksa selain admin tidak boleh memutuskan proposal sendiri; Call Center
 tetap memakai aturan pembuat yang telah berlaku. Pengingat dan notifikasi
 memakai penerima sesuai izin ini. Penetapan dana tetap Approver/Ketua, bukan
 survey_approver saja. Tidak ada migration atau perubahan status massal.
+
+
+### Persetujuan pengajuan sendiri dan kontak pemohon
+
+Call Center dan penyetuju tahap 1 (survey_approver, approver, chair) boleh
+menyetujui pengajuan miliknya sendiri pada tahap 1 tanpa pembatasan sumber,
+termasuk online dan datang langsung (review1_approve) serta proposal
+(screen_pass). Akun pengaju tanpa peran penyetuju tidak memperoleh hak ini.
+Pengecualian tidak berlaku untuk survei yang ditugaskan kepada dirinya,
+penolakan sendiri, atau persetujuan dana pada tahap berikutnya.
+Akses pembuatan pengajuan tetap mengikuti peran pembuatan yang sudah berlaku.
+
+Menu Persetujuan tahap 1 memakai task=stage_one_review dan
+taskCounts.stage_one_review; proposal memakai task=proposal_review dan
+taskCounts.proposal_review agar daftar dan angka pekerjaannya konsisten.
+Call Center dapat menyetujui miliknya; pengajuan orang lain tetap mengikuti
+hak peran yang dimiliki. Versi, validasi data, dan riwayat audit tetap berlaku.
+
+applicant.phone wajib pada pengajuan lengkap, tetapi berupa teks maksimal
+191 karakter, misalnya Tidak punya no HP atau 0819289829279 (Anaknya).
+Draft boleh belum diisi. reporterPhone terpisah dan nomor WhatsApp petugas
+mempertahankan validasi nomor telepon yang berlaku.
