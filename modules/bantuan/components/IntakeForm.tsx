@@ -44,7 +44,7 @@ export const applicantFields: Field[] = [
   {key:"housing",label:"Status tempat tinggal",options:["Milik sendiri","Tinggalan orang tua","Kontrak-sewa","Menumpang","Lainnya"]},
   {key:"rent",label:"Biaya sewa (Rp)",type:"number",optional:true},
   {key:"rentPeriod",label:"Periode biaya sewa",options:["bulan","tahun"],optional:true},
-  {key:"job",label:"Pekerjaan"}, {key:"phone",label:"Nomor HP",type:"tel"},
+  {key:"job",label:"Pekerjaan"}, {key:"phone",label:"Nomor HP / keterangan",hint:"Boleh tulis Tidak punya nomor HP atau nomor keluarga, misalnya 0819289829279 (Anaknya).",placeholder:"Nomor HP atau keterangan jika tidak memiliki HP"},
   {key:"income",label:"Penghasilan",placeholder:"Contoh: Rp 50.000 sampai Rp 60.000, tidak menentu",hint:"Bisa nominal, rentang, atau keterangan jika penghasilan tidak tetap. Pilih periode penghasilan di samping."}, {key:"incomePeriod",label:"Periode penghasilan",options:["hari","pekan","bulan"]},
   {key:"dependentCount",label:"Jumlah tanggungan",type:"number"}, {key:"dependents",label:"Rincian tanggungan",optional:true,hint:"Isi nama, hubungan, umur, dan status setiap tanggungan."},
   {key:"prayer",label:"Sholat 5 waktu",options:["Ya","Jarang","Tidak"]}, {key:"smoking",label:"Merokok",options:["Ya","Jarang","Tidak"]},
@@ -66,7 +66,7 @@ export const customFields:Field[]=[
 ];
 export const otherReporterFields: Field[] = [
   {key:"name",label:"Nama pelapor"}, {key:"nik",label:"NIK pelapor",type:"nik"},
-  {key:"phone",label:"Nomor HP pelapor",type:"tel"},
+  {key:"phone",label:"Nomor HP pelapor / keterangan",hint:"Boleh nomor keluarga atau keterangan Tidak punya nomor HP."},
   {key:"reporterRelationship",label:"Hubungan dengan keperluan pengajuan"},
   {key:"street",label:"Alamat pelapor",type:"textarea",wide:true},
 ];
@@ -105,6 +105,7 @@ export function validateFields(fields:Field[],values:Values):Record<string,strin
     if((!f.optional||f.key==="previousAidNotes"&&values.previousAid===true||["rent","rentPeriod"].includes(f.key)&&isRentedHousing(values.housing))&&(value===undefined||value===null||typeof value==="string"&&value.trim()===""))errors[f.key]=["Kolom ini wajib diisi."];
     else if(f.key==="rent"&&isRentedHousing(values.housing)&&Number(value)<=0)errors[f.key]=["Isi biaya kontrak/sewa lebih dari Rp 0."];
     else if(f.type==="nik"&&!/^[0-9]{16}$/.test(String(value??"")))errors[f.key]=["NIK harus terdiri dari 16 digit angka."];
+    else if(f.key==="phone"&&String(value??"").length>191)errors[f.key]=["Nomor HP atau keterangannya maksimal 191 karakter."];
     else if(f.type==="tel"&&value!==undefined&&value!==null&&value!==""&&!isValidPhone(value))errors[f.key]=["Nomor telepon harus berisi 8–15 angka. Gunakan 08…, 021…, atau +62…. Format spasi, tanda hubung, dan kurung kode area diperbolehkan."];
     else if(f.type==="date"&&value&&new Date(String(value))>new Date())errors[f.key]=["Tanggal tidak boleh melewati hari ini."];
     else if(f.type==="number"&&value!==""&&value!==undefined&&value!==null&&(!Number.isInteger(Number(value))||Number(value)<0))errors[f.key]=["Masukkan angka bulat, minimal 0."];
@@ -130,7 +131,7 @@ export function Fields({fields,values,set,prefix="",required=true,errors={},orig
       {f.key==="dependents"?<DependentsEditor value={values.dependents} errors={errors} onChange={rows=>{set("dependents",rows);set("dependentCount",rows.length);}}/>:segmented?<div className={s.segmented} role="radiogroup" aria-label={f.label}>{options.map((o,i)=><button key={o} id={id+"-"+i} type="button" role="radio" aria-checked={String(values[f.key])===o} onClick={()=>{set(f.key,f.type==="boolean"?o==="true":o);if(f.key==="hasSktm")set("willingSktm","");blur(f.key);}}>{o==="true"?"Ya":o==="false"?f.key==="hasSktm"?"Belum":"Tidak":o}</button>)}</div>:
       f.options?<select id={id} className={s.input} name={id} value={String(values[f.key]??"")} aria-invalid={!!error} onBlur={()=>blur(f.key)} onChange={e=>set(f.key,e.target.value)}><option value="">Pilih…</option>{options.map(o=><option key={o} value={o}>{o.replaceAll("_"," ")}</option>)}</select>:
       f.type==="textarea"?<textarea id={id} className={s.input} name={id} placeholder={f.placeholder} aria-required={required&&(!f.optional||f.key==="previousAidNotes"&&values.previousAid===true)} value={String(values[f.key]??"")} aria-invalid={!!error} onBlur={()=>blur(f.key)} maxLength={f.key==="previousAidNotes"?5000:10000} onChange={e=>set(f.key,e.target.value)}/>:
-      <div className={rupiah?s.moneyInput:undefined}>{rupiah&&<span>Rp</span>}<input id={id} className={s.input} name={id} placeholder={f.placeholder} type={rupiah||f.type==="nik"?"text":f.type??"text"} inputMode={rupiah||f.type==="nik"||f.type==="number"?"numeric":undefined} maxLength={f.type==="nik"?16:f.type==="tel"?30:1000} max={f.type==="date"?today.toLocaleDateString("en-CA"):undefined} min={f.type==="number"?0:undefined} value={rupiah&&values[f.key]!==undefined&&values[f.key]!==""?Number(values[f.key]).toLocaleString("id-ID"):String(values[f.key]??"")} aria-invalid={!!error} onBlur={()=>blur(f.key)} onChange={e=>set(f.key,rupiah?e.target.value.replace(/[^0-9]/g,"")?Number(e.target.value.replace(/[^0-9]/g,"")):"":f.type==="number"?e.target.value===""?"":Number(e.target.value):e.target.value)}/></div>}
+      <div className={rupiah?s.moneyInput:undefined}>{rupiah&&<span>Rp</span>}<input id={id} className={s.input} name={id} placeholder={f.placeholder} type={rupiah||f.type==="nik"?"text":f.type??"text"} inputMode={rupiah||f.type==="nik"||f.type==="number"?"numeric":undefined} maxLength={f.key==="phone"?191:f.type==="nik"?16:f.type==="tel"?30:1000} max={f.type==="date"?today.toLocaleDateString("en-CA"):undefined} min={f.type==="number"?0:undefined} value={rupiah&&values[f.key]!==undefined&&values[f.key]!==""?Number(values[f.key]).toLocaleString("id-ID"):String(values[f.key]??"")} aria-invalid={!!error} onBlur={()=>blur(f.key)} onChange={e=>set(f.key,rupiah?e.target.value.replace(/[^0-9]/g,"")?Number(e.target.value.replace(/[^0-9]/g,"")):"":f.type==="number"?e.target.value===""?"":Number(e.target.value):e.target.value)}/></div>}
       {error?<small role="alert" className={s.fieldError}>{fieldMessage(error)}</small>:f.key==="birthDate"&&age!==null&&age>=0?<small>Usia {formatNumericText(age)} tahun</small>:f.hint&&<small>{f.hint}</small>}
     </div>;
   })}</div>;

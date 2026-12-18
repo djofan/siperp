@@ -110,7 +110,7 @@ test("all decisions and the internal comment form are visible without expanding 
   assert.match(html,/data-tone="danger"/);
 });
 
-test("staff application actions expose submission and early cancellation but never self review",()=>{
+test("staff application actions keep requester-only limits while allowing Call Center own early approval",()=>{
   const {getAvailableActions}=load("modules/bantuan/components/ActionPanel.tsx");
   const who=viewer("requester"),row={id:"aid",status:"draft",source:"online",intakeRole:"requester",createdBy:who.id};
   assert.deepEqual(Array.from(getAvailableActions(row,who),action=>action.key),["submit","cancel"]);
@@ -118,7 +118,8 @@ test("staff application actions expose submission and early cancellation but nev
   assert.deepEqual(Array.from(getAvailableActions({...row,status:"screening"},who),action=>action.key),["cancel"]);
   assert.equal(getAvailableActions({...row,status:"review1"},who).length,0);
   const review=getAvailableActions({...row,status:"screening"},viewer("call_center"));
-  assert.ok(review.every(action=>!["screen_pass","screen_reject"].includes(action.key)));
+  assert.ok(review.some(action=>action.key==="screen_pass"));
+  assert.ok(!review.some(action=>action.key==="screen_reject"));
   const otherReview=getAvailableActions({...row,status:"screening",createdBy:"other-staff"},viewer("call_center"));
   assert.ok(otherReview.some(action=>action.key==="screen_pass"));
   const {bantuanRoles}=load("contracts/modules/bantuan.ts");
@@ -258,7 +259,7 @@ test("filter queries keep queue boundaries and verifier assignment while validat
 
 test("sidebar uses a few informative primary menus while work counts include hidden queues",()=>{
   const {SidebarMenu}=load("modules/bantuan/components/SidebarMenu.tsx");
-  const html=renderToStaticMarkup(React.createElement(SidebarMenu,{viewer:viewer("call_center"),dashboard:{...stats,total:10,byStatus:{draft:1,needs_data:4,screening:2,survey_assignment:1,approved:2}},activeKey:"pengajuan",onNavigate(){}}));
+  const html=renderToStaticMarkup(React.createElement(SidebarMenu,{viewer:viewer("call_center"),dashboard:{...stats,taskCounts:{...stats.taskCounts,stage_one_review:{}},total:10,byStatus:{draft:1,needs_data:4,screening:2,survey_assignment:1,approved:2}},activeKey:"pengajuan",onNavigate(){}}));
   assert.match(html,/Cari dan pantau pengajuan sesuai akses Anda/);
   assert.match(html,/Prioritas sesuai tugas Anda/);
   const workLink=html.match(/<a[^>]*href="\/admin\/bantuan\/proses"[\s\S]*?<\/a>/)?.[0];
@@ -274,7 +275,7 @@ test("survey approver buttons are limited to early decisions and respect self ap
  const who=viewer("survey_approver"),row={id:"a1",status:"review1",source:"online",createdBy:"other",verifierId:null};
  assert.deepEqual(Array.from(getAvailableActions(row,who),a=>a.key).sort(),["request_data","review1_approve","review1_reject"]);
  for(const status of ["survey_submitted","review2","bypass_review","fund_approved"])assert.equal(getAvailableActions({...row,status},who).length,0);
- assert.ok(!getAvailableActions({...row,createdBy:who.id},who).some(a=>a.key==="review1_approve"));
+ assert.ok(getAvailableActions({...row,createdBy:who.id},who).some(a=>a.key==="review1_approve"));
  assert.ok(canViewRoute(who,["review-tahap-1"]));
  assert.ok(!canViewRoute(who,["review-tahap-2"]));
  const combined={...who,role:"fund_requester",roles:["fund_requester","survey_approver"]};
@@ -369,7 +370,7 @@ test("proposal stage-one decisions are shared with stage-one approvers but not o
   for(const key of ["screen_pass","screen_reject","request_data"])assert.ok(actions.some(action=>action.key===key),role+key);
   if(["survey_approver","approver","chair"].includes(role)){
    assert.ok(!getAvailableActions({...proposal,intakeType:"new"},viewer(role)).some(action=>action.key==="screen_pass"));
-   assert.ok(!getAvailableActions({...proposal,createdBy:"test"},viewer(role)).some(action=>action.key==="screen_pass"));
+   assert.ok(getAvailableActions({...proposal,createdBy:"test"},viewer(role)).some(action=>action.key==="screen_pass"));
   }
  }
 });
@@ -386,4 +387,31 @@ test("survey review lists show the actual submission in WIB in both modes withou
     assert.match(render({...record,surveySubmittedAt:null}),/Waktu belum tercatat/);
     assert.doesNotMatch(render({...record,status:"survey_assigned"}),/Hasil survei dikirim/);
   }
+});
+
+
+test("own stage-one approval across sources is available to Call Center and stage-one reviewers only",()=>{
+  const {getAvailableActions}=load("modules/bantuan/components/ActionPanel.tsx");
+  for(const role of ["call_center","survey_approver","approver","chair"]){
+    const who=viewer(role), row={id:"own",status:"review1",source:"walk_in",createdBy:who.id,documents:[]};
+    const has=(r,key="review1_approve")=>getAvailableActions(r,who).some(a=>a.key===key);
+    assert.equal(has(row),true,role);
+    assert.equal(has({...row,source:"online"}),true,role);
+    assert.equal(has({...row,source:"online",intakeType:"other",intakeRole:"requester",status:"screening"},"screen_pass"),true,role);
+    assert.equal(has({...row,verifierId:who.id}),false,role);
+    assert.equal(has({...row,status:"survey_submitted"},"approve"),false,role);
+  }
+  const who=viewer("call_center"), menu=navigation(who).find(m=>m.key==="review-tahap-1");
+  assert.ok(menu);
+  assert.equal(isWorkItem(who,menu),true);
+  assert.equal(queueCount(who,{...stats,taskCounts:{...stats.taskCounts,stage_one_review:{review1:2}}},menu),2);
+});
+
+test("applicant phone accepts explanations while remaining required",()=>{
+  const {validateFields,applicantFields}=load("modules/bantuan/components/IntakeForm.tsx");
+  const fields=applicantFields.filter(f=>f.key==="phone");
+  assert.equal(fields.length,1);
+  for(const phone of ["Tidak punya no HP","0819289829279 ( Anaknya )"])
+    assert.deepEqual(Object.keys(validateFields(fields,{phone})),[]);
+  assert.ok(validateFields(fields,{phone:" "}).phone);
 });

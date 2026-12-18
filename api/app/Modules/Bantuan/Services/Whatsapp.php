@@ -118,13 +118,14 @@ class Whatsapp
         if (! $member) return null;
         $roles = Access::expandRoles($member->role, $member->roles);
         // Admin visibility alone is not a task assignment.
-        if (! array_intersect($roles, $task[0])) return null;
+        if (! array_intersect($roles, $task[0]) && !($row->status === 'review1' && StageOneReview::canApproveOwn($row, $userId, $roles))) return null;
         if ($row->status === 'screening' && ProposalReview::isProposal($row) && !ProposalReview::eligible($row, $userId, $roles)) return null;
         if (! in_array('admin', $roles, true)) {
-            if ($row->status === 'screening' && $row->intake_role === 'requester' && $row->created_by === $userId) return null;
+            if ($row->status === 'screening' && $row->intake_role === 'requester' && $row->created_by === $userId && !StageOneReview::canApproveOwn($row, $userId, $roles)) return null;
             if ($row->status === 'survey_cc_review' && $row->verifier_id === $userId) return null;
             if (in_array($row->status, ['review1', 'survey_submitted', 'review2', 'bypass_review'], true)
-                && in_array($userId, [$row->created_by, $row->verifier_id], true)) return null;
+                && in_array($userId, [$row->created_by, $row->verifier_id], true)
+                && !($row->status === 'review1' && StageOneReview::canApproveOwn($row, $userId, $roles))) return null;
         }
         if ($row->status === 'needs_data' && $row->created_by !== $userId && ! in_array('call_center', $roles, true)) return null;
         if ($row->status === 'survey_assigned' && $row->verifier_id !== $userId) return null;

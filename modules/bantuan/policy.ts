@@ -9,7 +9,7 @@ export const href = (view = "") => `/admin/bantuan${view ? "/"+view : ""}`;
 export const finalStates = ["completed","rejected_screening","rejected_t1","rejected_t2","rejected_bypass","cancelled","returned"];
 export interface NavEntry {
   key:string; label:string; icon:string; group:string; states?:string[];
-  description?:string; task?:"survey"|"distribution"|"proposal_review"; source?:"santunan";
+  description?:string; task?:"survey"|"distribution"|"proposal_review"|"stage_one_review"; source?:"santunan";
 }
 export const menuGroups = [
   {key:"menu-penerimaan",group:"01 · Pengajuan",label:"Penerimaan pengajuan",description:"Buat pengajuan, periksa data, dan lengkapi draft.",icon:"file"},
@@ -28,7 +28,7 @@ export const processMenus:ProcessEntry[]=[
   process("screening","Review Call Center","01 · Pengajuan",["screening"],["call_center"],"Periksa pengajuan dari Petugas Pengajuan. Teruskan ke Approver, minta kelengkapan, atau catat penolakan."),
   process("review-proposal","Review tahap 1 proposal","02 · Persetujuan",["screening"],["approver","chair","survey_approver"],"Periksa proposal, tolak atau setujui tahap 1 untuk diteruskan ke Approver penetapan dana.","check","proposal_review"),
   process("perlu-dilengkapi","Perlu dilengkapi","01 · Pengajuan",["needs_data"],["call_center","verifier","requester"],"Baca alasan pengembalian, lengkapi data, lalu kirim ulang.","file"),
-  process("review-tahap-1","Persetujuan tahap 1","02 · Persetujuan",["review1"],["approver","chair","survey_approver"],"Tinjau pengajuan call center atau hasil screening. Setujui sebelum penugasan verifikator.","check"),
+  process("review-tahap-1","Persetujuan tahap 1","02 · Persetujuan",["review1"],["call_center","approver","chair","survey_approver"],"Tinjau pengajuan call center atau hasil screening. Setujui sebelum penugasan verifikator. Call Center dan penyetuju tahap 1 dapat menyetujui pengajuan yang dibuatnya sendiri, termasuk pengajuan online.","check","stage_one_review"),
   process("review-langsung","Persetujuan langsung","02 · Persetujuan",["bypass_review"],["approver","chair"],"Tinjau pengajuan jalur langsung dan tetapkan keputusan serta nominal.","check"),
   process("penugasan-survei","Tugaskan verifikator","03 · Survei",["survey_assignment"],["call_center"],"Pilih verifikator yang akan melakukan kunjungan sesuai wilayah.","users"),
   process("survei","Tugas survei saya","03 · Survei",["survey_assigned"],["verifier"],"Isi hasil kunjungan untuk pengajuan yang ditugaskan kepada Anda.","clipboard","survey"),
@@ -106,7 +106,7 @@ export function sidebarNavigation(viewer:RoleViewer&Pick<BantuanViewer,"canBypas
   };
   const main=rolesOf(viewer).flatMap(role=>primaryByRole[role]??[]);
   const priorities:Record<string,string[]>={
-    call_center:["screening","penugasan-survei","review-survei-cc","penugasan-penyalur"], requester:["draft","perlu-dilengkapi"],
+    call_center:["screening","review-tahap-1","penugasan-survei","review-survei-cc","penugasan-penyalur"], requester:["draft","perlu-dilengkapi"],
     verifier:["survei","penyaluran"],survey_approver:["review-proposal","review-tahap-1"],approver:["review-proposal","review-tahap-1","review-tahap-2"],chair:["review-proposal","review-tahap-1","review-tahap-2"],
     fund_requester:["dana-siap","dana-diajukan"],treasurer:["pencairan","penyaluran"],
   };
@@ -147,7 +147,7 @@ export function canViewRoute(viewer:RoleViewer&Pick<BantuanViewer,"canBypass"|"c
 }
 export function inboxStates(role:string):string[]{
   return ({admin:["screening","review1","survey_assignment","survey_cc_review","survey_submitted","bypass_review","approved","fund_ready","fund_submitted","fund_approved"],
-    call_center:["draft","needs_data","screening","survey_assignment","survey_cc_review","approved"], requester:["draft","needs_data"],
+    call_center:["draft","needs_data","screening","review1","survey_assignment","survey_cc_review","approved"], requester:["draft","needs_data"],
     survey_approver:["review1"],approver:["review1","survey_submitted","review2","bypass_review"],chair:["review1","survey_submitted","review2","bypass_review"],
     verifier:["survey_assigned","disbursed"],fund_requester:["fund_ready","fund_submitted"],treasurer:["fund_approved","disbursed","delivery_failed"]} as Record<string,string[]>)[role]??[];
 }

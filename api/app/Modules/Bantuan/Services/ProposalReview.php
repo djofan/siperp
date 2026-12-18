@@ -22,6 +22,7 @@ class ProposalReview
         if (! array_intersect($roles, self::ROLES)) {
             return false;
         }
+        if (StageOneReview::canApproveOwn($row, $userId, $roles)) return true;
         if ($row->created_by === $userId && $row->intake_role === 'requester') {
             return false;
         }

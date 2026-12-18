@@ -1340,7 +1340,7 @@ it('preserves self review safeguards across simultaneous operational grants', fu
     $id = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
     Application::findOrFail($id)->forceFill([$relationship => $user->id, 'status' => 'review1'])->save();
     $this->actingAs($user, 'sanctum');
-    foreach (['review1_approve', 'review1_reject'] as $action) {
+    foreach ($relationship === 'created_by' ? ['review1_reject'] : ['review1_approve', 'review1_reject'] as $action) {
         $this->postJson('/api/v1/bantuan/applications/'.$id.'/actions/'.$action, ['version' => 1, 'reason' => 'Alasan review lengkap.'])->assertForbidden();
     }
     Application::findOrFail($id)->forceFill(['status' => 'survey_submitted'])->save();
@@ -1766,7 +1766,7 @@ it('limits survey approvers to first stage decisions without changing an aid amo
     $this->actingAs($this->approver, 'sanctum')->postJson('/api/v1/bantuan/applications/'.$id.'/actions/review1_approve', ['version' => 1])->assertConflict();
 })->with([['review1_approve', 'survey_assignment'], ['review1_reject', 'rejected_t1'], ['request_data', 'needs_data']]);
 
-it('denies survey approvers later approval and self approval while preserving combined funding access', function () {
+it('allows survey approvers own early approval but denies later approval while preserving combined funding access', function () {
     $id = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
     $person = bantuanUser('fund_requester');
     bantuanRoles($person, ['fund_requester', 'survey_approver']);
@@ -1777,7 +1777,7 @@ it('denies survey approvers later approval and self approval while preserving co
         }
     }
     Application::findOrFail($id)->forceFill(['status' => 'review1', 'created_by' => $person->id])->save();
-    $this->postJson('/api/v1/bantuan/applications/'.$id.'/actions/review1_approve', ['version' => 1])->assertForbidden();
+    $this->postJson('/api/v1/bantuan/applications/'.$id.'/actions/review1_approve', ['version' => 1])->assertOk();
     $this->getJson('/api/v1/bantuan/funding-requests/ready')->assertOk();
     $this->getJson('/api/v1/bantuan/viewer')->assertJsonPath('data.roles.1', 'survey_approver');
 });
@@ -2912,17 +2912,17 @@ it('shares proposal stage-one approval rejection and data requests with authoriz
     if ($role === 'survey_approver' && $decision === 'screen_pass') $this->postJson($url.'approve', ['version' => 3, 'amount' => 2000000])->assertForbidden();
 })->with(['survey_approver', 'approver', 'chair'])->with(['screen_pass', 'screen_reject', 'request_data']);
 
-it('keeps proposal queues scoped and prevents self decisions or wider ordinary intake permissions', function () {
+it('includes authorized own proposals while preventing wider ordinary intake permissions', function () {
     $creator = bantuanUser('requester');
     $row = $this->actingAs($creator, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanOtherInput())->assertCreated()->json('data');
     $url = '/api/v1/bantuan/applications/'.$row['id'].'/actions/';
     $this->postJson($url.'submit', ['version' => 1])->assertOk();
     bantuanRoles($creator, ['requester', 'survey_approver']);
-    $this->getJson('/api/v1/bantuan/applications?task=proposal_review')->assertOk()->assertJsonCount(0, 'data');
-    $this->postJson($url.'screen_pass', ['version' => 2])->assertForbidden();
+    $this->getJson('/api/v1/bantuan/applications?task=proposal_review')->assertOk()->assertJsonCount(1, 'data');
+    $this->postJson($url.'screen_pass', ['version' => 2])->assertOk();
     $ordinary = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
     Application::findOrFail($ordinary)->forceFill(['status' => 'screening'])->save();
-    $this->actingAs(bantuanUser('survey_approver'), 'sanctum')->getJson('/api/v1/bantuan/applications?task=proposal_review')->assertOk()->assertJsonCount(1, 'data');
+    $this->actingAs(bantuanUser('survey_approver'), 'sanctum')->getJson('/api/v1/bantuan/applications?task=proposal_review')->assertOk()->assertJsonCount(0, 'data');
     $this->postJson('/api/v1/bantuan/applications/'.$ordinary.'/actions/screen_pass', ['version' => 1])->assertForbidden();
     $this->actingAs($this->treasurer, 'sanctum')->getJson('/api/v1/bantuan/applications?task=proposal_review')->assertForbidden();
 });
@@ -2951,3 +2951,43 @@ it('lists the latest verifier submission time without confusing it with drafts o
     $rows = $this->getJson('/api/v1/bantuan/applications?states=survey_submitted')->assertOk()->json('data');
     expect(collect($rows)->firstWhere('id', $id)['surveySubmittedAt'])->toBeNull();
 });
+
+
+it('allows own stage-one approval from every intake source without permitting later self approval', function (string $role, string $source) {
+    $actor = bantuanUser($role);
+    if ($role !== 'call_center') bantuanRoles($actor, [$role, 'requester']);
+    $input = bantuanInput();
+    $input['source'] = $source;
+    $input['applicant']['phone'] = 'Tidak punya no HP';
+    $id = $this->actingAs($actor, 'sanctum')->postJson('/api/v1/bantuan/applications', $input)->assertCreated()->json('data.id');
+    bantuanDoc($id, 'face');
+    bantuanDoc($id, 'ktp');
+    $this->postJson('/api/v1/bantuan/applications/'.$id.'/actions/submit', ['version' => 1])->assertOk()->assertJsonPath('data.status', 'review1');
+    $this->getJson('/api/v1/bantuan/dashboard')->assertOk()->assertJsonPath('data.taskCounts.stage_one_review.review1', 1);
+    $this->getJson('/api/v1/bantuan/applications?task=stage_one_review&states=review1')->assertOk()->assertJsonCount(1, 'data');
+    $this->postJson('/api/v1/bantuan/applications/'.$id.'/actions/review1_approve', ['version' => 2])->assertOk()->assertJsonPath('data.status', 'survey_assignment');
+    Application::findOrFail($id)->forceFill(['status' => 'survey_submitted'])->save();
+    $this->postJson('/api/v1/bantuan/applications/'.$id.'/actions/approve', ['version' => 3, 'amount' => 100000])->assertForbidden();
+})->with(['call_center', 'survey_approver', 'approver', 'chair'])->with(['online', 'walk_in']);
+
+it('limits Call Center stage-one approval to their own applications without a self survey', function (string $source, bool $own, bool $survey) {
+    $id = $this->actingAs($this->cc, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanInput())->assertCreated()->json('data.id');
+    Application::findOrFail($id)->forceFill(['status' => 'review1', 'source' => $source,
+        'created_by' => $own ? $this->cc->id : $this->approver->id,
+        'verifier_id' => $survey ? $this->cc->id : null])->save();
+    $this->getJson('/api/v1/bantuan/applications?task=stage_one_review&states=review1')->assertOk()->assertJsonCount(0, 'data');
+    $this->postJson('/api/v1/bantuan/applications/'.$id.'/actions/review1_approve', ['version' => 1])->assertForbidden();
+})->with([['online', false, false], ['walk_in', false, false], ['online', true, true], ['walk_in', true, true]]);
+
+
+it('allows each authorized creator to approve their own proposal at stage one only', function (string $role) {
+    $actor = bantuanUser($role);
+    bantuanRoles($actor, [$role, 'requester']);
+    $row = $this->actingAs($actor, 'sanctum')->postJson('/api/v1/bantuan/applications', bantuanOtherInput())->assertCreated()->json('data');
+    $url = '/api/v1/bantuan/applications/'.$row['id'].'/actions/';
+    $this->postJson($url.'submit', ['version' => 1])->assertOk()->assertJsonPath('data.status', 'screening');
+    $this->getJson('/api/v1/bantuan/applications?task=proposal_review')->assertOk()->assertJsonCount(1, 'data');
+    $this->getJson('/api/v1/bantuan/dashboard')->assertOk()->assertJsonPath('data.taskCounts.proposal_review.screening', 1);
+    $this->postJson($url.'screen_pass', ['version' => 2])->assertOk()->assertJsonPath('data.status', 'review2');
+    $this->postJson($url.'approve', ['version' => 3, 'amount' => 100000])->assertForbidden();
+})->with(['call_center', 'survey_approver', 'approver', 'chair']);

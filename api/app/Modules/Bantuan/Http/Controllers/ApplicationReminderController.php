@@ -95,6 +95,7 @@ class ApplicationReminderController
                 ->get(['users.id', 'users.name', 'module_access.role', 'bantuan_staff.roles', 'bantuan_staff.phone'])->unique('id')->values();
             $current = $allMembers->filter(function ($member) use ($assigned, $roles, $row) {
                     if ($assigned) return $member->id === $assigned;
+                    if ($row->status === 'review1' && \App\Modules\Bantuan\Services\StageOneReview::canApproveOwn($row, $member->id, Access::expandRoles($member->role, $member->roles))) return true;
                     if ($row->status === 'screening' && \App\Modules\Bantuan\Services\ProposalReview::isProposal($row) && !\App\Modules\Bantuan\Services\ProposalReview::eligible($row, $member->id, Access::expandRoles($member->role, $member->roles))) return false;
                     if ($row->status === 'survey_cc_review' && $member->id === $row->verifier_id) return false;
                     if (in_array($row->status, ['review1', 'survey_submitted', 'review2', 'bypass_review'], true) && in_array($member->id, [$row->created_by, $row->verifier_id], true)) return false;
