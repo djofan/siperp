@@ -280,6 +280,7 @@ export function BeneficiaryForm({
             <label className="text-sm font-medium text-lazsip-primary-900 dark:text-white">Status Pernikahan</label>
             <select value={values.maritalStatus} onChange={(e) => set("maritalStatus", e.target.value)} className={adminInputClass}>
               <option value="menikah" className="bg-white text-lazsip-primary-900 dark:bg-[#16191a] dark:text-white">Menikah</option>
+              <option value="belum-menikah" className="bg-white text-lazsip-primary-900 dark:bg-[#16191a] dark:text-white">Belum menikah</option>
               <option value="janda-cerai" className="bg-white text-lazsip-primary-900 dark:bg-[#16191a] dark:text-white">Janda (cerai)</option>
               <option value="janda-meninggal" className="bg-white text-lazsip-primary-900 dark:bg-[#16191a] dark:text-white">Janda (suami meninggal)</option>
               <option value="duda-cerai" className="bg-white text-lazsip-primary-900 dark:bg-[#16191a] dark:text-white">Duda (cerai)</option>

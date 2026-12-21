@@ -356,8 +356,8 @@ export function ActionPanel({ row, viewer, staff, reload, initialAction, ref }: 
         <button type="submit" className={d.confirm} data-danger={Boolean(activeAction.danger)} disabled={busy}>{busy?<LoaderCircle className={s.spin} size={16}/>:activeAction.danger?<AlertCircle size={16}/>:<Check size={16}/>} {busy?"Menyimpan…":bantuanActionLabel(active,row.intakeType,confirmLabels[active]??"Konfirmasi & simpan")}</button>
       </div></div>
     </form></div></section>}
-    <form className={ux.commentForm} onSubmit={event=>void perform(event,"comment")} aria-label="Catatan internal">
-      <label className={s.field}><span>Catatan internal<span aria-hidden="true" className="ml-1 text-red-600 dark:text-red-400">*</span></span><textarea className={s.input} name="reason" required minLength={5} maxLength={5000} placeholder="Tulis informasi untuk petugas berikutnya…" disabled={busy}/></label>
+    <form className={ux.commentForm} onSubmit={event=>{if(!String(new FormData(event.currentTarget).get("reason")??"").trim())return;void perform(event,"comment")}} aria-label="Catatan internal">
+      <label className={s.field}><span>Catatan internal <small>(opsional)</small></span><textarea className={s.input} name="reason" minLength={5} maxLength={5000} placeholder="Tulis informasi untuk petugas berikutnya…" disabled={busy}/></label>
       <p>Hanya untuk tim. Menambahkan catatan tidak mengubah status pengajuan.</p>
       {commentError&&<p role="alert" className={s.fieldError}>{commentError}</p>}
       <div><button type="submit" className={`${s.button} ${s.secondary}`} disabled={busy}>{busy?"Menyimpan…":"Simpan catatan"}</button></div>

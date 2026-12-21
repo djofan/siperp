@@ -105,6 +105,17 @@ class Access
             || (($row->applicant['intakeType'] ?? null) === 'other' && $this->has($request, ['volunteer']) && $row->distributor_id === $userId);
     }
 
+    public function canSeeInternalNotes(Request $request, Application $row): bool
+    {
+        if ($this->sensitive($request, $row)) return true;
+        if (! $this->has($request, ['requester', 'verifier', 'volunteer'])) return false;
+        $userId = $request->user()->id;
+
+        return ($this->has($request, ['requester']) && $row->created_by === $userId)
+            || ($this->has($request, ['verifier']) && in_array($userId, [$row->verifier_id, $row->distributor_id], true))
+            || ($this->has($request, ['volunteer']) && $row->distributor_id === $userId);
+    }
+
     public function canCorrectIntakeDocuments(Request $request, Application $row, string $kind): bool
     {
         if (!in_array($kind, ['face', 'ktp', 'kk', 'supporting'], true)) return false;
