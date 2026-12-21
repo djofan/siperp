@@ -118,6 +118,7 @@ class BantuanController
             : $access->find($request, $id);
         $applicant = $row->applicant;
         $sensitive = $access->sensitive($request, $row);
+        $canSeeInternalNotes = $access->canSeeInternalNotes($request, $row);
         if (! $sensitive) {
             $private = $applicant;
             $applicant = ['name' => $applicant['name'], 'nik' => substr($applicant['nik'], 0, 6).'xxxxxxxxxx',
@@ -133,10 +134,11 @@ class BantuanController
         }
         $events = DB::table('bantuan_events')->leftJoin('users', 'users.id', '=', 'bantuan_events.actor_id')->where('application_id', $id)
             ->orderBy('bantuan_events.created_at')->get(['bantuan_events.id', 'action', 'from_status', 'to_status', 'actor_role', 'bantuan_events.created_at', 'users.name as actorName', 'details'])
-            ->map(function ($event) use ($sensitive) {
+            ->map(function ($event) use ($sensitive, $canSeeInternalNotes) {
                 $details = json_decode(Crypt::decryptString($event->details), true);
                 $event->manual = $sensitive ? ($details['manual'] ?? null) : null;
                 $event->reason = $details['reason'] ?? null;
+                if ($event->action === 'comment' && ! $canSeeInternalNotes) $event->reason = null;
                 $event->previousAmount = $details['previousAmount'] ?? null;
                 $event->amount = $details['amount'] ?? null;
                 if ($event->reason && ! $sensitive) {
