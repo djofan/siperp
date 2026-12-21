@@ -1,0 +1,49 @@
+name: SIPERP release build
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_port:
+        description: Candidate API port from release.sh ci-port
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false
+    runs-on: ubuntu-22.04
+    timeout-minutes: 35
+    env:
+      CI_API_PORT: ${{ inputs.api_port }}
+      CI_PUBLIC_ENV: ${{ vars.SIPERP_PUBLIC_BUILD_ENV }}
+      CI_AGE_RECIPIENT: ${{ vars.SIPERP_BUILD_RECIPIENT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y age
+          npm ci --no-audit --no-fund
+      - name: Build and encrypt
+        run: |
+          umask 077
+          trap 'rm -f -- bundle.tar.gz' EXIT
+          [[ "$CI_AGE_RECIPIENT" =~ ^age1[0-9a-z]+$ ]]
+          node ops/releases/ci-build.cjs build
+          age -r "$CI_AGE_RECIPIENT" -o bundle.age bundle.tar.gz
+          sha256sum bundle.age | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: siperp-build-${{ github.sha }}
+          path: bundle.age
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0

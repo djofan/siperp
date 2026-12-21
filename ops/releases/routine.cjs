@@ -131,13 +131,18 @@ function cli() {
     const current = get(registry, registry.active);
     if (fs.realpathSync(`${BASE}/current`) !== current.path ||
       hash(fs.readFileSync('/etc/nginx/conf.d/siperp-release-routing.conf')) !== registry.routingHash) throw new Error('Deployment state drifted.');
+  } else if (command === 'ci-port') {
+    console.log(nextPort(registry.releases) + 5000);
   } else if (command === 'reserve') {
     if (registry.releases.filter(r => ['ready', 'active', 'retained'].includes(r.phase)).length >= 3) {
       throw new Error('Three releases retained; retire an eligible old release before building another.');
     }
-    const [id, commit] = args;
+    const [id, commit, expectedApiPort] = args;
     if (registry.releases.some(r => r.id === id)) throw new Error('Release ID already exists.');
     const port = nextPort(registry.releases);
+    if (expectedApiPort && expectedApiPort !== String(port + 5000)) {
+      throw new Error('Candidate API port changed; rebuild in CI using the current next port.');
+    }
     const record = checkRecord({ id, commit, path: `${BASE}/releases/${id}`, webPort: port, apiPort: port + 5000,
       name: `siperp-release-${id}`, phase: 'preparing', preparedFrom: registry.active,
       apiEnvHash: hash(fs.readFileSync('/var/www/siperp/api/.env')),

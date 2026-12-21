@@ -93,7 +93,7 @@ MODE=none
 CREATED_API=0
 CREATED_PM2=0
 finish() {
-  local result=$?
+  local result=${1:-$?}
   trap - EXIT
   if (( result != 0 )); then
     if [[ $MODE == prepare ]]; then
@@ -137,6 +137,10 @@ if [[ $ACTION == status ]]; then
   if [[ -f $BASE/attention-required ]]; then echo 'ATTENTION_REQUIRED: inspect the last operation before deploying.'; fi
   exit 0
 fi
+if [[ $ACTION == ci-port ]]; then
+  meta ci-port
+  exit 0
+fi
 [[ ! -f $BASE/attention-required ]] || { echo 'ATTENTION_REQUIRED: deployment is blocked pending inspection.' >&2; exit 1; }
 verify_services
 install -d -m 0700 "$BASE/plans"
@@ -147,10 +151,16 @@ build_release() {
   plan_now
   meta plan "$ID" "$BASE/plans/$ID.json"
   [[ $(meta count-plan "$ID") == 0 ]] || { meta phase "$ID" awaiting-migration; MODE=none; return 0; }
-  (( $(awk '/MemAvailable:/ {print $2}' /proc/meminfo) >= 2097152 )) || { echo 'Need 2 GiB available RAM for build.' >&2; return 1; }
+  if [[ ! -f $BASE/plans/$ID.ci-build ]]; then
+    (( $(awk '/MemAvailable:/ {print $2}' /proc/meminfo) >= 2097152 )) || { echo 'Need 2 GiB available RAM for build.' >&2; return 1; }
+  fi
   [[ ! -e $API_FILE && -z $(ss -H -ltn "( sport = :$WEB_PORT or sport = :$API_PORT )") ]] || { echo 'Candidate config/ports already in use.' >&2; return 1; }
   meta phase "$ID" building
-  as_app node "$HERE/runtime.cjs" build "$DIR"
+  if [[ -f $BASE/plans/$ID.ci-build ]]; then
+    [[ -s $DIR/.next/BUILD_ID && -s $DIR/.next/routes-manifest.json ]] || return 1
+  else
+    as_app node "$HERE/runtime.cjs" build "$DIR"
+  fi
   CREATED_API=1
   meta api-config "$ID" > "$API_FILE"
   chmod 0644 "$API_FILE"
@@ -172,6 +182,7 @@ build_release() {
 
 prepare_release() {
   REF=${1:-main}
+  local bundle=${2:-} expected_port='' build_id=''
   [[ $REF == main || $REF =~ ^[a-f0-9]{7,40}$ ]] || { echo 'Use main or a merged commit SHA.' >&2; exit 1; }
   [[ -z $(as_app git -C "$SOURCE" status --porcelain) ]] || { echo 'Source checkout has local changes; stop.' >&2; exit 1; }
   as_app git -C "$SOURCE" fetch --prune origin main
@@ -198,7 +209,11 @@ prepare_release() {
   done <<< "$BASES"
   (( $(df -Pk /var/www | awk 'NR==2 {print $4}') >= 5242880 )) || { echo 'Need 5 GiB disk available.' >&2; exit 1; }
   ID="$(date -u +%Y%m%d%H%M%S)-${SHA:0:12}"
-  meta reserve "$ID" "$SHA"
+  if [[ -n $bundle ]]; then
+    IFS=$'\t' read -r build_id expected_port < <(node "$HERE/ci-build.cjs" inspect "$bundle" "$SHA")
+    ID=$build_id
+  fi
+  meta reserve "$ID" "$SHA" "$expected_port"
   record "$ID"
   MODE=prepare
   [[ ! -e $DIR ]] || exit 1
@@ -219,6 +234,10 @@ prepare_release() {
   as_app bash -c 'set -e; cd "$1"; npm ci --no-audit --no-fund' -- "$DIR"
   meta config "$ID"
   chown siperp:www-data "$DIR/ecosystem.release.json"
+  if [[ -n $bundle ]]; then
+    node "$HERE/ci-build.cjs" install "$bundle" "$DIR" "$SHA" "$ID" "$API_PORT"
+    install -m 0600 /dev/null "$BASE/plans/$ID.ci-build"
+  fi
   meta phase "$ID" installed
   PHASE=installed
   build_release
@@ -339,6 +358,16 @@ update)
 prepare)
   prepare_release "${2:-main}"
   ;;
+prepare-ci)
+  [[ $# == 4 && $2 =~ ^[a-f0-9]{40}$ && $4 =~ ^[a-f0-9]{64}$ && -f $3 ]] || { echo 'Use prepare-ci SHA bundle.age SHA256.' >&2; exit 1; }
+  command -v age >/dev/null
+  CI_TMP=$(mktemp -d "$BASE/.ci-build.XXXXXX")
+  trap 'result=$?; rm -f -- "$CI_TMP/bundle.age" "$CI_TMP/bundle.tar.gz" || true; rmdir -- "$CI_TMP" || true; finish "$result"' EXIT
+  cp -- "$3" "$CI_TMP/bundle.age"
+  printf '%s  %s\n' "$4" "$CI_TMP/bundle.age" | sha256sum --check --status
+  age --decrypt -i /root/.config/siperp-ci/identity.txt -o "$CI_TMP/bundle.tar.gz" "$CI_TMP/bundle.age"
+  prepare_release "$2" "$CI_TMP/bundle.tar.gz"
+  ;;
 build)
   ID=${2:?Release ID required.}
   record "$ID"
@@ -385,5 +414,5 @@ retire)
   [[ ${3:-} == --ack-old-tabs-reload ]] || { echo 'Retirement may require old tabs to reload; use --ack-old-tabs-reload after review.' >&2; exit 1; }
   retire_release "${2:?Release ID required.}" manual
   ;;
-*) echo 'Commands: update [main|SHA] | init | status | prepare [main|SHA] | inspect ID | migrate ID TOKEN --reviewed-compatible | build ID | activate ID | rollback | retire ID --ack-old-tabs-reload' >&2; exit 1 ;;
+*) echo 'Commands: update [main|SHA] | init | status | prepare [main|SHA] | ci-port | prepare-ci SHA bundle.age SHA256 | inspect ID | migrate ID TOKEN --reviewed-compatible | build ID | activate ID | rollback | retire ID --ack-old-tabs-reload' >&2; exit 1 ;;
 esac
