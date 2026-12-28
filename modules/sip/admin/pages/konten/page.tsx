@@ -45,6 +45,8 @@ export default async function SipKontenUmumPage() {
         { key: "profilEyebrow", label: "Label kecil" },
         { key: "profilTitle", label: "Judul" },
         { key: "profilBody", label: "Deskripsi", multiline: true, rows: 2 },
+        { key: "profilProgramCount", label: "Angka Program Bantuan", hint: "Isi angka tampilan, misalnya 14, 14+, atau 200+. Kosongkan untuk mengikuti jumlah data Program Bantuan secara otomatis." },
+        { key: "profilPenyaluranCount", label: "Angka Bantuan Tersalurkan", hint: "Isi angka tampilan, misalnya 4, 4+, atau 1.000+. Kosongkan untuk mengikuti jumlah data Penyaluran Bantuan secara otomatis." },
       ],
       initialValue: initial.hero,
     },
