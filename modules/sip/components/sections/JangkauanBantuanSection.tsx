@@ -4,9 +4,16 @@ import { formatNumber } from "@/modules/sip/components/format";
 
 // Tampil/sembunyi (termasuk saat data masih kosong) diputuskan di halaman lewat jangkauanHasData().
 export function JangkauanBantuanSection({ content }: { content: Record<string, string> }) {
-  const verifikatorCount = Number(content.verifikatorCount) || 0;
-  const kotaCount = Number(content.kotaCount) || 0;
-  const provinsiCount = Number(content.provinsiCount) || 0;
+  const formatCount = (value: string | undefined) => {
+    const normalized = value?.trim() ?? "";
+    const match = normalized.match(/^(\d{1,3}(?:\.\d{3})*|\d+)\s*(\+)?$/);
+    if (!match) return "0";
+    const count = Number(match[1].replaceAll(".", ""));
+    return Number.isSafeInteger(count) ? `${formatNumber(count)}${match[2] ?? ""}` : "0";
+  };
+  const verifikatorCount = formatCount(content.verifikatorCount);
+  const kotaCount = formatCount(content.kotaCount);
+  const provinsiCount = formatCount(content.provinsiCount);
   const kotaList = splitLines(content.kotaList);
   const stats = [
     { value: verifikatorCount, label: "Verifikator SIP", icon: "M16 20v-1.5a4.5 4.5 0 0 0-4.5-4.5h-3A4.5 4.5 0 0 0 4 18.5V20m6-9a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm5.5-5.5a3 3 0 0 1 0 5.8M16 14.2a4.5 4.5 0 0 1 4 4.3V20" },
@@ -31,7 +38,7 @@ export function JangkauanBantuanSection({ content }: { content: Record<string, s
                   <path d={stat.icon} />
                 </svg>
               </span>
-              <p className="text-4xl font-bold tracking-tight text-sip-primary-900 sm:text-5xl">{formatNumber(stat.value)}</p>
+              <p className="text-4xl font-bold tracking-tight text-sip-primary-900 sm:text-5xl">{stat.value}</p>
               <p className="mt-2 text-sm text-sip-primary-900/55">{stat.label}</p>
             </div>
           ))}
