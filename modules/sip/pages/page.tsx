@@ -28,9 +28,9 @@ export default async function SipHomePage() {
     ]);
 
   const stats = [
-    { value: `${formatNumber(programList.length)}+`, label: "Program Bantuan" },
-    { value: `${formatNumber(penyaluranList.length)}+`, label: "Bantuan Tersalurkan" },
-  ].filter((stat) => !stat.value.startsWith("0"));
+    { value: hero.profilProgramCount?.trim() || (programList.length > 0 ? `${formatNumber(programList.length)}+` : ""), label: "Program Bantuan" },
+    { value: hero.profilPenyaluranCount?.trim() || (penyaluranList.length > 0 ? `${formatNumber(penyaluranList.length)}+` : ""), label: "Bantuan Tersalurkan" },
+  ].filter((stat) => stat.value !== "");
 
   return (
     <>

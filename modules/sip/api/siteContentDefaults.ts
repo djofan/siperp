@@ -32,6 +32,8 @@ export const SIP_SITE_CONTENT_DEFAULTS: Record<SipSiteContentSectionKey, Record<
     whatsappUrl: "",
     values: ["Amanah", "Transparan", "Tepat Sasaran", "Terverifikasi"].join("\n"),
     profilVisible: "true",
+    profilProgramCount: "",
+    profilPenyaluranCount: "",
     profilEyebrow: "Profil",
     profilTitle: "Menyalurkan kepedulian secara amanah dan tepat sasaran.",
     profilBody: "Dari verifikasi lapangan sampai penyaluran, SIP menjaga setiap bantuan sampai ke tangan yang membutuhkan.",
