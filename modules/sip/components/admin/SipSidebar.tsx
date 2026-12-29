@@ -8,6 +8,7 @@ import { SipMark } from "@/modules/sip/components/SipMark";
 const NAV_ITEMS = [
   { href: "/admin/sip", label: "Dashboard" },
   { href: "/admin/sip/konten", label: "Konten Umum" },
+  { href: "/admin/sip/divisi", label: "Divisi" },
   { href: "/admin/sip/program-bantuan", label: "Program Bantuan" },
   { href: "/admin/sip/penyaluran-bantuan", label: "Penyaluran Bantuan" },
   { href: "/admin/sip/berita", label: "Berita" },
@@ -108,3 +109,4 @@ export function SipSidebar({ userName, onNavigate }: { userName: string; onNavig
     </div>
   );
 }
+
