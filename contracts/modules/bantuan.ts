@@ -25,11 +25,11 @@ export const bantuanActionLabels: Record<string, string> = {
 };
 export const bantuanStatuses: Record<string, string> = {
   draft: "Draft", screening: "Review Call Center", needs_data: "Perlu dilengkapi", review1: "Review tahap 1",
-  survey_assignment: "Menunggu Verifikator", survey_assigned: "Sedang survei", survey_submitted: "Review tahap 2",
-  survey_cc_review: "Review survei Call Center",
-  review2: "Review ulang nominal", bypass_review: "Keputusan langsung", approved: "Tentukan penyalur",
-  fund_ready: "Perlu diajukan dananya", fund_submitted: "Dana sedang diajukan", fund_approved: "Siap dicairkan",
-  disbursed: "Dana di penyalur", completed: "Selesai", delivery_failed: "Gagal disalurkan", returned: "Dana dikembalikan",
+  survey_assignment: "Menunggu penugasan verifikator", survey_assigned: "Survei lapangan berlangsung", survey_submitted: "Menunggu keputusan nominal",
+  survey_cc_review: "Menunggu pemeriksaan Call Center",
+  review2: "Review Approver & penetapan nominal", bypass_review: "Menunggu keputusan langsung", approved: "Menunggu penetapan penyalur",
+  fund_ready: "Siap diajukan ke web dana", fund_submitted: "Dana sedang diproses di web dana", fund_approved: "Dana disetujui, siap dicairkan",
+  disbursed: "Dana sudah dicairkan ke penyalur", completed: "Bantuan selesai disalurkan", delivery_failed: "Penyaluran bermasalah", returned: "Dana sudah dikembalikan",
   rejected_screening: "Ditolak screening", rejected_t1: "Ditolak tahap 1", rejected_t2: "Ditolak tahap 2",
   rejected_bypass: "Ditolak langsung", cancelled: "Dibatalkan",
 };
