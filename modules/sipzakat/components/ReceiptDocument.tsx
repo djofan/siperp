@@ -14,7 +14,7 @@ export default function ReceiptDocument({income, muzakki, references}: {income: 
   const isZakat = fund.toLocaleLowerCase('id-ID').includes('zakat');
   const usesPercentageRate = isZakat && !/fitrah/i.test(`${program} ${income.notes ?? ''}`);
   const ratePercent = income.ratePercent || (usesPercentageRate ? '2.5' : null);
-  const baseAmount = income.baseAmount || (usesPercentageRate && ratePercent && Number(ratePercent) === 2.5 ? (BigInt(income.amount) * 40n).toString() : null);
+  const baseAmount = income.baseAmount || (usesPercentageRate && ratePercent && Number(ratePercent) === 2.5 ? (BigInt(income.amount) * BigInt(40)).toString() : null);
   const showSignature = income.status === 'paid' && income.receivingOfficerName === 'Muhamad Irfandi' && income.signatureAvailable;
   const date = new Intl.DateTimeFormat('id-ID', {dateStyle: 'long', timeZone: 'Asia/Jakarta'}).format(new Date(`${income.date}T00:00:00+07:00`));
   const blank = <span className={s.blankLine} aria-label="Belum dicatat"/>;
