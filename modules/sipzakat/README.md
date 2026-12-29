@@ -17,8 +17,10 @@ Kemenag/BAZNAS/LAZSIP, kontak dan izin operasional, garis oranye, identitas muza
 tabel setoran hijau, watermark, serta tanda tangan penerima dan penyetor.
 NIK, NPWZ, NPWP, alamat dan telepon mengikuti data muzakki. Nomor, tanggal, jenis
 dana, program dan nominal mengikuti penerimaan; terbilang tetap tersedia.
-Dasar pengenaan dan kadar belum tersimpan pada penerimaan, sehingga kolom itu
-kosong, tanpa menghitung balik atau mengasumsikan seluruh zakat berkadar 2,5%.
+Dasar pengenaan dan kadar yang tersimpan pada penerimaan ditampilkan apa adanya.
+Untuk setoran zakat selain fitrah tanpa dasar pengenaan, bukti menampilkan dasar
+sebelum zakat sebesar 40 kali nominal setor jika kadar tercatat atau tersirat 2,5%.
+Zakat fitrah dan dana nonzakat tidak diberi kadar 2,5% secara otomatis.
 Penerimaan bukan zakat memakai judul Bukti Setor Dana. Status belum Lunas tetap
 ditandai DRAF; tanda tangan privat hanya untuk Lunas dengan petugas yang sesuai.
 
