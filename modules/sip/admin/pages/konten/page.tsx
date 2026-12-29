@@ -146,6 +146,9 @@ export default async function SipKontenUmumPage() {
           { key: service.key+"Description", label: "Deskripsi singkat", multiline: true, rows: 3 },
           { key: service.key+"Activities", label: "Kegiatan dan layanan", multiline: true, rows: 5, hint: "Satu kegiatan per baris.", wide: true },
         ]),
+        { key: "academyNews", label: "Berita Divisi Pendidikan", multiline: true, rows: 6, hint: "Satu berita per baris. Format: Judul | Ringkasan", group: "Divisi Pendidikan" , wide: true },
+        { key: "academyAchievements", label: "Prestasi murid", multiline: true, rows: 6, hint: "Satu prestasi per baris. Format: Judul | Keterangan", wide: true },
+        { key: "academyRegistration", label: "Informasi pendaftaran", multiline: true, rows: 3, wide: true },
         { key: "faq", label: "Pertanyaan umum", multiline: true, rows: 8, hint: "Satu pasangan per baris: Pertanyaan | Jawaban", group: "FAQ", wide: true },
       ],
       initialValue: initial.layanan,
@@ -180,3 +183,4 @@ export default async function SipKontenUmumPage() {
     </div>
   );
 }
+
