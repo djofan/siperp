@@ -17,7 +17,7 @@ export interface Muzakki {
 }
 export interface Income {
   id: string; code: string; muzakkiId: string; muzakkiName: string | null; fundTypeId: string; programId: string | null;
-  amount: string; date: string; status: 'paid' | 'waiting' | 'cancelled' | 'invalid'; notes: string | null; version: number; legacyId: string | null;
+  amount: string; baseAmount: string | null; ratePercent: string | null; date: string; status: 'paid' | 'waiting' | 'cancelled' | 'invalid'; notes: string | null; version: number; legacyId: string | null;
   receivingOfficerName: string | null;
   signatureAvailable: boolean;
 }
@@ -26,3 +26,4 @@ export interface Overview {
   paidAmount: string; waitingCount: number; byFund: {fundTypeId: string; count: number; amount: string}[];
 }
 export interface Page<T> { data: T[]; meta: { current_page: number; last_page: number; per_page: number; total: number }; links: {first: string | null; last: string | null; prev: string | null; next: string | null} }
+
