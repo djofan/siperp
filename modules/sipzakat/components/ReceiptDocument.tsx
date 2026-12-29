@@ -21,8 +21,9 @@ export default function ReceiptDocument({income, muzakki, references}: {income: 
   return <main className={s.page}>
     <div className={s.toolbar}><Link href="/admin/sipzakat">← Kembali ke SIP Zakat</Link><PrintButton/></div>
     <article className={s.paper}>
+      <Image className={s.watermark} src="/sipzakat/receipt/lazsip-receipt-logo.png" alt="" aria-hidden="true" width={482} height={760} unoptimized loading="eager"/>
       <header className={s.header}>
-        <div className={s.logos}><Image src="/sipzakat/receipt/letterhead.png" alt="Logo LAZ SIP Membahagiakan Umat" width={721} height={467} unoptimized loading="eager"/></div>
+        <div className={s.logos}><Image src="/sipzakat/receipt/lazsip-receipt-logo.png" alt="Logo LAZ SIP Tunaikan Zakat Bahagiakan Umat" width={482} height={760} unoptimized loading="eager"/></div>
         <div className={s.letterhead}><h2>Lembaga Amil Zakat<br/>Solidaritas Insan Peduli</h2><dl>
           <div><dt>Alamat / Telepon</dt><dd>Cibubur Mansion Blok A2 no.15, Cileungsi, Kec. Cileungsi, Kabupaten Bogor, Jawa Barat 16820</dd></div>
           <div><dt>Email</dt><dd>lazsip.id@gmail.com</dd></div>
