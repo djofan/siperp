@@ -12,9 +12,11 @@ export default function ReceiptDocument({income, muzakki, references}: {income: 
   const program = reference('programs', income.programId);
   const status = {paid: 'Lunas', waiting: 'Menunggu', cancelled: 'Dibatalkan', invalid: 'Tidak valid'}[income.status];
   const isZakat = fund.toLocaleLowerCase('id-ID').includes('zakat');
+  const usesPercentageRate = isZakat && !/fitrah/i.test(`${program} ${income.notes ?? ''}`);
+  const ratePercent = income.ratePercent || (usesPercentageRate ? '2.5' : null);
+  const baseAmount = income.baseAmount || (usesPercentageRate && ratePercent && Number(ratePercent) === 2.5 ? (BigInt(income.amount) * 40n).toString() : null);
   const showSignature = income.status === 'paid' && income.receivingOfficerName === 'Muhamad Irfandi' && income.signatureAvailable;
   const date = new Intl.DateTimeFormat('id-ID', {dateStyle: 'long', timeZone: 'Asia/Jakarta'}).format(new Date(`${income.date}T00:00:00+07:00`));
-  const salutation = /perempuan|wanita|female|ibu/i.test(muzakki.gender ?? '') ? 'Ibu' : 'Bapak';
   const blank = <span className={s.blankLine} aria-label="Belum dicatat"/>;
   return <main className={s.page}>
     <div className={s.toolbar}><Link href="/admin/sipzakat">← Kembali ke SIP Zakat</Link><PrintButton/></div>
@@ -38,10 +40,10 @@ export default function ReceiptDocument({income, muzakki, references}: {income: 
         <div className={s.rule}/>
         <table className={s.fundTable} aria-label="Rincian setoran"><colgroup><col className={s.descriptionColumn}/><col className={s.baseColumn}/><col className={s.rateColumn}/><col className={s.amountColumn}/></colgroup>
           <thead><tr><th scope="col">Keterangan</th><th scope="col">Dasar Pengenaan {isZakat ? 'Zakat' : 'Dana'}<br/>(Rp)</th><th scope="col">Kadar<br/>(%)</th><th scope="col">Jumlah {isZakat ? 'Zakat' : 'Dana'}<br/>(Rp)</th></tr></thead>
-          <tbody><tr><td>{fund}{program !== '—' && <small>{program}</small>}</td><td>Rp {BigInt(income.baseAmount || income.amount).toLocaleString('id-ID')}</td><td>{income.ratePercent ? `${income.ratePercent.replace('.', ',')}%` : '—'}</td><td className={s.amount}>Rp {BigInt(income.amount).toLocaleString('id-ID')}</td></tr></tbody>
+          <tbody><tr><td>{fund}{program !== '—' && <small>{program}</small>}</td><td>{baseAmount ? `Rp ${BigInt(baseAmount).toLocaleString('id-ID')}` : '—'}</td><td>{ratePercent ? `${ratePercent.replace('.', ',')}%` : '—'}</td><td className={s.amount}>Rp {BigInt(income.amount).toLocaleString('id-ID')}</td></tr></tbody>
         </table>
         <p className={s.words}><strong>Terbilang:</strong> {terbilangRupiah(income.amount)}</p>
-        <p className={s.blessing}>Semoga Allah subhanahu wa ta&apos;ala memberikan pahala kepada {salutation} {muzakki.name} atas harta yang telah dikeluarkan dan menjadi berkah atas harta lainnya, aamiin allahumma aamiin.</p>
+        <p className={s.blessing}>Semoga Allah subhanahu wa ta&apos;ala memberikan pahala kepada {muzakki.name} atas harta yang telah dikeluarkan dan menjadi berkah atas harta lainnya, aamiin allahumma aamiin.</p>
         <div className={s.signatures}>
           <div className={s.rule}/>
           <div className={s.signatureGrid}>
