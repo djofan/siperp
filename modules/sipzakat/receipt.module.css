@@ -6,11 +6,7 @@
 .toolbar button:focus-visible, .toolbar a:focus-visible { outline: 3px solid #5f9c38; outline-offset: 3px; }
 .paper { width: 100%; max-width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff url('/sipzakat/receipt/watermark.svg') center top / 100% auto no-repeat; display: flex; flex-direction: column; box-shadow: 0 10px 45px #173e2914; }
 .header { display: grid; grid-template-columns: 36.4% minmax(0, 1fr); min-height: 50mm; }
-.logos { display: flex; align-items: flex-end; justify-content: center; padding: 0 9mm 7mm; background: white; overflow: hidden; }
-/* letterhead.png contains the source logos above the LAZSIP mark. The example
-   receipt only shows the LAZSIP mark in this left column, so crop the source
-   without introducing a second logo asset. */
-.logos img { display: block; width: 100%; height: 170%; max-width: none; object-fit: fill; object-position: center bottom; }
+.logos { display: flex; align-items: center; justify-content: center; padding: 0 9mm; background: white; overflow: hidden; }
 .letterhead { padding: 9mm 8mm 6mm; background: #73ae43; color: white; }
 .letterhead h2 { font-size: 25px; line-height: 1.08; font-weight: 700; margin: 0 0 13px; letter-spacing: -.025em; }
 .letterhead dl { margin: 0; font-size: 10.5px; line-height: 1.25; }
@@ -61,7 +57,7 @@
   .toolbar { font-size: 11px; } .toolbar button { padding: 10px; }
   .paper { min-height: 0; }
   .header { grid-template-columns: 1fr; }
-  .logos { padding: 20px; } .logos img { width: 200px; max-width: 100%; }
+  .logos { padding: 20px; }
   .letterhead { padding: 22px; } .letterhead h2 { font-size: 23px; }
   .letterhead dl { font-size: 11px; }
   .copyLabel { font-size: 13px; padding: 18px; }
