@@ -26,12 +26,12 @@ export default function ReceiptDocument({income, muzakki, references}: {income: 
           <div><dt>Izin Operasional</dt><dd>SK Kakanwil Kemenag Provinsi Jawa Barat No. 435 Tahun 2024</dd></div>
         </dl></div>
       </header>
-      <div className={s.copyLabel}><div className={s.statusGroup}><span className={income.status === 'paid' ? s.paidStatus : s.draftStatus}>{status}</span>{income.status !== 'paid' && <strong className={s.draftNotice}>DRAF - BUKAN BUKTI PEMBAYARAN LUNAS</strong>}</div><span>Lembar 1 Untuk Muzaki</span></div>
+      <div className={s.copyLabel}><div>{income.status !== 'paid' && <strong className={s.draftNotice}>DRAF - BUKAN BUKTI PEMBAYARAN LUNAS · {status}</strong>}</div><span>Lembar 1 Untuk Muzakki</span></div>
       <div className={s.body}>
         <div className={s.rule}/>
         <div className={s.receiptMeta}><div><h1>{isZakat ? 'Bukti Setor Zakat:' : 'Bukti Setor Dana:'}</h1><p>{income.code}</p></div><div><h2>Tanggal Setor:</h2><p>{date}</p></div></div>
         <dl className={s.details}>{[
-          ['Telah Terima Dari', muzakki.name], ['NIK', muzakki.nik], ['NPWZ', muzakki.npwz],
+          ['Telah diterima dari', muzakki.name], ['NPWZ', muzakki.npwz],
           ['NPWP', muzakki.npwp], ['Alamat', muzakki.address], ['Telepon', muzakki.phone],
         ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || blank}</dd></div>)}</dl>
         <div className={s.rule}/>
@@ -44,12 +44,13 @@ export default function ReceiptDocument({income, muzakki, references}: {income: 
         <div className={s.signatures}>
           <div className={s.rule}/>
           <div className={s.signatureGrid}>
-            <section className={s.signature}><h2>Diterima Oleh:</h2><div className={`${s.signatureSpace} ${showSignature ? s.signatureWithStamp : ''}`}>{showSignature && <SignatureImage key={income.id} incomeId={income.id}/>}</div><strong>{income.receivingOfficerName || '________________________'}</strong>{!income.receivingOfficerName && <small>Petugas belum dicatat</small>}</section>
+            <section className={s.signature}><h2>Pengesahan Petugas Amil<br/>Kab. Bogor, {date}</h2><div className={`${s.signatureSpace} ${showSignature ? s.signatureWithStamp : ''}`}>{showSignature && <SignatureImage key={income.id} incomeId={income.id}/>}</div><strong>{income.receivingOfficerName || '________________________'}</strong>{!income.receivingOfficerName && <small>Petugas belum dicatat</small>}</section>
             <section className={s.signature}><h2>Penyetor / Wajib {isZakat ? 'Zakat' : 'Dana'}</h2><div className={s.signatureSpace}/><strong>{muzakki.name}</strong></section>
           </div>
         </div>
       </div>
-      <footer className={s.footer}>SIP Zakat · ID catatan: {income.id} · {income.status === 'paid' ? 'Penerimaan ditandai lunas oleh petugas.' : 'Status penerimaan belum lunas.'}</footer>
+      <footer className={s.footer}>Kepada para muzakki, LAZSIP memberikan bukti setoran zakat sesuai dengan UU No 23 tahun 2011 pasal 23 ayat 1.<br/>Bukti setoran zakat ini dapat digunakan sebagai pengurang penghasilan kena pajak (UU No 23 tahun 2011 pasal 23 ayat 2).<br/>LAZSIP hanya menerima donasi dari sumber yang halal, tidak bertentangan dengan peraturan yang berlaku, dan bukan merupakan pencucian uang.<br/>Harta wajib zakat dimiliki secara sempurna (kepemilikan penuh).</footer>
     </article>
   </main>;
 }
+
