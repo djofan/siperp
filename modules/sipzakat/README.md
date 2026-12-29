@@ -24,6 +24,6 @@ Zakat fitrah dan dana nonzakat tidak diberi kadar 2,5% secara otomatis.
 Penerimaan bukan zakat memakai judul Bukti Setor Dana. Status belum Lunas tetap
 ditandai DRAF; tanda tangan privat hanya untuk Lunas dengan petugas yang sesuai.
 
-`public/sipzakat/receipt/` hanya berisi potongan kop logo dan path watermark yang
-diambil dari bagian tanpa tanda tangan pada PDF contoh. PDF asli dan gambar
+`public/sipzakat/receipt/` memuat logo LAZ SIP yang diberikan pengelola untuk kop
+dan watermark bukti setor. PDF asli dan gambar
 tanda tangan tidak menjadi aset publik. Tidak ada perubahan data atau migration.
