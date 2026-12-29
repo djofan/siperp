@@ -37,7 +37,7 @@ export default function ReceiptDocument({income, muzakki, references}: {income: 
         <div className={s.rule}/>
         <table className={s.fundTable} aria-label="Rincian setoran"><colgroup><col className={s.descriptionColumn}/><col className={s.baseColumn}/><col className={s.rateColumn}/><col className={s.amountColumn}/></colgroup>
           <thead><tr><th scope="col">Keterangan</th><th scope="col">Dasar Pengenaan {isZakat ? 'Zakat' : 'Dana'}<br/>(Rp)</th><th scope="col">Kadar<br/>(%)</th><th scope="col">Jumlah {isZakat ? 'Zakat' : 'Dana'}<br/>(Rp)</th></tr></thead>
-          <tbody><tr><td>{fund}{program !== '—' && <small>{program}</small>}</td><td>{blank}</td><td>{blank}</td><td className={s.amount}>{BigInt(income.amount).toLocaleString('id-ID')}</td></tr></tbody>
+          <tbody><tr><td>{fund}{program !== '—' && <small>{program}</small>}</td><td>{income.baseAmount ? `Rp ${BigInt(income.baseAmount).toLocaleString('id-ID')}` : blank}</td><td>{income.ratePercent ? `${income.ratePercent.replace('.', ',')}%` : blank}</td><td className={s.amount}>Rp {BigInt(income.amount).toLocaleString('id-ID')}</td></tr></tbody>
         </table>
         <p className={s.words}><strong>Terbilang:</strong> {terbilangRupiah(income.amount)}</p>
         {income.notes && <section className={s.notes}><h2>Keterangan tambahan</h2><p>{income.notes}</p></section>}
