@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Image from 'next/image';
 import type { Income, Muzakki, Reference } from '@/contracts/modules/sipzakat';
 import PrintButton from './PrintButton';
 import SignatureImage from './SignatureImage';
@@ -13,12 +14,13 @@ export default function ReceiptDocument({income, muzakki, references}: {income: 
   const isZakat = fund.toLocaleLowerCase('id-ID').includes('zakat');
   const showSignature = income.status === 'paid' && income.receivingOfficerName === 'Muhamad Irfandi' && income.signatureAvailable;
   const date = new Intl.DateTimeFormat('id-ID', {dateStyle: 'long', timeZone: 'Asia/Jakarta'}).format(new Date(`${income.date}T00:00:00+07:00`));
+  const salutation = /perempuan|wanita|female|ibu/i.test(muzakki.gender ?? '') ? 'Ibu' : 'Bapak';
   const blank = <span className={s.blankLine} aria-label="Belum dicatat"/>;
   return <main className={s.page}>
     <div className={s.toolbar}><Link href="/admin/sipzakat">← Kembali ke SIP Zakat</Link><PrintButton/></div>
     <article className={s.paper}>
       <header className={s.header}>
-        <div className={s.logos} aria-hidden="true" />
+        <div className={s.logos}><Image src="/sipzakat/receipt/lazsip-logo.jpeg" alt="LAZSIP Tunaikan Zakat Bahagiakan Umat" width={1600} height={576} unoptimized loading="eager"/></div>
         <div className={s.letterhead}><h2>Lembaga Amil Zakat<br/>Solidaritas Insan Peduli</h2><dl>
           <div><dt>Alamat / Telepon</dt><dd>Cibubur Mansion Blok A2 no.15, Cileungsi, Kec. Cileungsi, Kabupaten Bogor, Jawa Barat 16820</dd></div>
           <div><dt>Email</dt><dd>lazsip.id@gmail.com</dd></div>
@@ -39,6 +41,7 @@ export default function ReceiptDocument({income, muzakki, references}: {income: 
           <tbody><tr><td>{fund}{program !== '—' && <small>{program}</small>}</td><td>Rp {BigInt(income.baseAmount || income.amount).toLocaleString('id-ID')}</td><td>{income.ratePercent ? `${income.ratePercent.replace('.', ',')}%` : '—'}</td><td className={s.amount}>Rp {BigInt(income.amount).toLocaleString('id-ID')}</td></tr></tbody>
         </table>
         <p className={s.words}><strong>Terbilang:</strong> {terbilangRupiah(income.amount)}</p>
+        <p className={s.blessing}>Semoga Allah subhanahu wa ta&apos;ala memberikan pahala kepada {salutation} {muzakki.name} atas harta yang telah dikeluarkan dan menjadi berkah atas harta lainnya, aamiin allahumma aamiin.</p>
         <div className={s.signatures}>
           <div className={s.rule}/>
           <div className={s.signatureGrid}>

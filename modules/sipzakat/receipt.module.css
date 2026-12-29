@@ -7,6 +7,7 @@
 .paper { width: 100%; max-width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff url('/sipzakat/receipt/watermark.svg') center top / 100% auto no-repeat; display: flex; flex-direction: column; box-shadow: 0 10px 45px #173e2914; }
 .header { display: grid; grid-template-columns: 36.4% minmax(0, 1fr); min-height: 50mm; }
 .logos { display: flex; align-items: center; justify-content: center; padding: 0 9mm; background: white; overflow: hidden; }
+.logos img { display: block; width: 100%; height: auto; }
 .letterhead { padding: 9mm 8mm 6mm; background: #73ae43; color: white; }
 .letterhead h2 { font-size: 25px; line-height: 1.08; font-weight: 700; margin: 0 0 13px; letter-spacing: -.025em; }
 .letterhead dl { margin: 0; font-size: 10.5px; line-height: 1.25; }
@@ -39,6 +40,7 @@
 .fundTable td small { display: block; font-size: 11px; margin-top: 5px; }
 .fundTable .amount { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; }
 .words { font-size: 11px; font-style: italic; line-height: 1.6; margin: 10px 0 0; overflow-wrap: anywhere; }
+.blessing { font-size: 11px; font-style: italic; line-height: 1.6; margin: 7px 0 0; overflow-wrap: anywhere; }
 .notes { padding-top: 3mm; }
 .notes h2 { font-size: 11px; margin: 0 0 4px; break-after: avoid; }
 .notes p { margin: 0; font-size: 11px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; orphans: 3; widows: 3; }
