@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import type { Income, Muzakki, Reference } from '@/contracts/modules/sipzakat';
 import PrintButton from './PrintButton';
 import SignatureImage from './SignatureImage';
@@ -19,7 +18,7 @@ export default function ReceiptDocument({income, muzakki, references}: {income: 
     <div className={s.toolbar}><Link href="/admin/sipzakat">← Kembali ke SIP Zakat</Link><PrintButton/></div>
     <article className={s.paper}>
       <header className={s.header}>
-        <div className={s.logos}><Image src="/sipzakat/receipt/letterhead.png" alt="Kementerian Agama, BAZNAS, dan LAZSIP Membahagiakan Umat" width={721} height={467} unoptimized loading="eager"/></div>
+        <div className={s.logos} aria-hidden="true" />
         <div className={s.letterhead}><h2>Lembaga Amil Zakat<br/>Solidaritas Insan Peduli</h2><dl>
           <div><dt>Alamat / Telepon</dt><dd>Cibubur Mansion Blok A2 no.15, Cileungsi, Kec. Cileungsi, Kabupaten Bogor, Jawa Barat 16820</dd></div>
           <div><dt>Email</dt><dd>lazsip.id@gmail.com</dd></div>
@@ -37,10 +36,9 @@ export default function ReceiptDocument({income, muzakki, references}: {income: 
         <div className={s.rule}/>
         <table className={s.fundTable} aria-label="Rincian setoran"><colgroup><col className={s.descriptionColumn}/><col className={s.baseColumn}/><col className={s.rateColumn}/><col className={s.amountColumn}/></colgroup>
           <thead><tr><th scope="col">Keterangan</th><th scope="col">Dasar Pengenaan {isZakat ? 'Zakat' : 'Dana'}<br/>(Rp)</th><th scope="col">Kadar<br/>(%)</th><th scope="col">Jumlah {isZakat ? 'Zakat' : 'Dana'}<br/>(Rp)</th></tr></thead>
-          <tbody><tr><td>{fund}{program !== '—' && <small>{program}</small>}</td><td>{income.baseAmount ? `Rp ${BigInt(income.baseAmount).toLocaleString('id-ID')}` : blank}</td><td>{income.ratePercent ? `${income.ratePercent.replace('.', ',')}%` : blank}</td><td className={s.amount}>Rp {BigInt(income.amount).toLocaleString('id-ID')}</td></tr></tbody>
+          <tbody><tr><td>{fund}{program !== '—' && <small>{program}</small>}</td><td>Rp {BigInt(income.baseAmount || income.amount).toLocaleString('id-ID')}</td><td>{income.ratePercent ? `${income.ratePercent.replace('.', ',')}%` : '—'}</td><td className={s.amount}>Rp {BigInt(income.amount).toLocaleString('id-ID')}</td></tr></tbody>
         </table>
         <p className={s.words}><strong>Terbilang:</strong> {terbilangRupiah(income.amount)}</p>
-        {income.notes && <section className={s.notes}><h2>Keterangan tambahan</h2><p>{income.notes}</p></section>}
         <div className={s.signatures}>
           <div className={s.rule}/>
           <div className={s.signatureGrid}>
