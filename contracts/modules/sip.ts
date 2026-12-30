@@ -19,6 +19,7 @@ export interface SipProgramBantuan {
 }
 
 export interface SipNews {
+  division?: "lazsip" | "sarsip" | "pendidikan" | null;
   newsDate?: string | null;
   documentationPhotos?: SipDocumentationPhoto[] | null;
   id: string;
