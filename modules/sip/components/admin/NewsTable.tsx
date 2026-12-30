@@ -33,7 +33,7 @@ const STATUS_OPTIONS = [
   { value: "draft", label: "Draft" },
 ];
 
-export function NewsTable({ news }: { news: NewsRow[] }) {
+export function NewsTable({ news, basePath = "/admin/sip/berita" }: { news: NewsRow[]; basePath?: string }) {
   const router = useRouter();
   const [confirm, confirmDialog] = useSipConfirm();
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -132,7 +132,7 @@ export function NewsTable({ news }: { news: NewsRow[] }) {
                     </td>
                     <td className="px-4 py-3.5">
                       <SipRowActions
-                        onEdit={() => router.push(`/admin/sip/berita/${item.id}`)}
+                        onEdit={() => router.push(`${basePath}/${item.id}`)}
                         onDelete={() => handleDelete(item.id, item.title)}
                         deleting={deletingId === item.id}
                       />
@@ -150,7 +150,7 @@ export function NewsTable({ news }: { news: NewsRow[] }) {
               key={item.id}
               image={item.image}
               title={item.title}
-              onClick={() => router.push(`/admin/sip/berita/${item.id}`)}
+              onClick={() => router.push(`${basePath}/${item.id}`)}
               meta={
                 <>
                   {item.isPinned && (
@@ -165,7 +165,7 @@ export function NewsTable({ news }: { news: NewsRow[] }) {
               }
               topRight={
                 <SipOverlayActions
-                  onEdit={() => router.push(`/admin/sip/berita/${item.id}`)}
+                  onEdit={() => router.push(`${basePath}/${item.id}`)}
                   onDelete={() => handleDelete(item.id, item.title)}
                   deleting={deletingId === item.id}
                 />

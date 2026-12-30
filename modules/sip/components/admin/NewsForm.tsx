@@ -19,14 +19,17 @@ interface NewsFormValues {
   image: string;
   isPinned: boolean;
   status: string;
+  division?: string | null;
 }
 
 export function NewsForm({
   newsId,
   initialValues,
+  division,
 }: {
   newsId?: string;
   initialValues?: Partial<NewsFormValues>;
+  division?: "lazsip" | "sarsip" | "pendidikan";
 }) {
   const router = useRouter();
   const gallery = useDocumentationEditor(initialValues?.documentationPhotos ?? []);
@@ -58,7 +61,7 @@ export function NewsForm({
     const response = await fetch(url, {
       method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ newsDate: newsDate || null, documentationPhotos: gallery.photos, title, content, image, isPinned, status }),
+      body: JSON.stringify({ newsDate: newsDate || null, documentationPhotos: gallery.photos, title, content, image, isPinned, status, division: division ?? initialValues?.division ?? null }),
     });
 
     if (!response.ok) {
