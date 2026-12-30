@@ -186,6 +186,7 @@ class WorkspaceController
                 }
             }],
             'date' => [$required, 'required', 'date_format:Y-m-d'], 'status' => [$required, 'required', Rule::in(['paid', 'waiting', 'cancelled', 'invalid'])], 'notes' => ['nullable', 'string', 'max:5000'],
+            'baseAmount' => ['sometimes', 'nullable', 'string', 'regex:/^[1-9][0-9]{0,12}$/'], 'ratePercent' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:100'],
             'receivingOfficerName' => ['sometimes', 'nullable', 'string', Rule::in(ReceivingOfficers::NAMES)]];
         if ($id) {
             $rules['version'] = ['required', 'integer', 'min:1'];
@@ -209,6 +210,9 @@ class WorkspaceController
             if (array_key_exists('receivingOfficerName', $data)) {
                 $payload['receivingOfficerName'] = $data['receivingOfficerName'];
             }
+            foreach (['baseAmount', 'ratePercent'] as $key) {
+                if (array_key_exists($key, $data)) $payload[$key] = $data[$key];
+            }
             if (! $id) {
                 $income->code = 'SZ-'.strtoupper(str_replace('-', '', $income->id));
             }
@@ -223,3 +227,4 @@ class WorkspaceController
         return $id ? $resource : $resource->response()->setStatusCode(201)->header('Location', url('/api/v1/sipzakat/incomes/'.$result));
     }
 }
+

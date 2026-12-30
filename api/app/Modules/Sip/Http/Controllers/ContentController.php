@@ -23,6 +23,9 @@ class ContentController
         if ($request->route('resource') === 'news' && ! $request->route('admin')) {
             $query->where('status', 'published');
         }
+        if ($request->route('resource') === 'news' && $request->filled('division')) {
+            $query->where('division', $request->string('division')->toString());
+        }
 
         return $query;
     }
@@ -67,7 +70,7 @@ class ContentController
         $id = $request->route('id');
         $image = ['sometimes', 'nullable', 'string', 'max:191', 'regex:~^(?:/uploads/sip/[a-f0-9-]{36}\.(?:jpg|png|webp|gif|bmp|avif)|https?://[^\s]+)$~i'];
         $rules = match ($resource) {
-            'news' => ['newsDate' => 'sometimes|nullable|date_format:Y-m-d', 'title' => 'required|string|max:191', 'content' => 'required|string|max:1000000', 'image' => $image, 'isPinned' => 'required|boolean', 'status' => 'required|in:draft,published'],
+            'news' => ['newsDate' => 'sometimes|nullable|date_format:Y-m-d', 'division' => 'sometimes|nullable|in:lazsip,sarsip,pendidikan', 'title' => 'required|string|max:191', 'content' => 'required|string|max:1000000', 'image' => $image, 'isPinned' => 'required|boolean', 'status' => 'required|in:draft,published'],
             'program-bantuan' => ['title' => 'required|string|max:191', 'description' => 'required|string|max:1000000', 'slug' => ['required', 'string', 'max:191', Rule::unique('sip_program_bantuan', 'slug')->ignore($id)], 'image' => $image, 'campaignUrl' => 'sometimes|nullable|url:http,https|max:191', 'isPinned' => 'required|boolean'],
             'penyaluran-bantuan' => ['title' => 'required|string|max:191', 'description' => 'required|string|max:1000000', 'image' => $image, 'location' => 'sometimes|nullable|string|max:191', 'date' => 'required|date'],
             'laporan' => ['title' => 'required|string|max:191', 'type' => 'required|in:bulanan,tahunan', 'periodYear' => 'required|integer|min:1900|max:9999', 'periodMonth' => 'required_if:type,bulanan|nullable|integer|min:1|max:12', 'fileUrl' => 'required|string|max:191'],

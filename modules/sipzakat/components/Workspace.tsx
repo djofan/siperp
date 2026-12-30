@@ -97,7 +97,7 @@ export default function Workspace({initialOverview, initialReferences, receiving
   function open(type: typeof formType, row?: Income | Muzakki, defaults?: Draft) {
     setFormType(type); setEditing(row ?? null); setNotice(''); setDonorSearch('');
     const values: Draft = { requestId: crypto.randomUUID(), reason: '' };
-    if (type === 'income') Object.assign(values, {muzakkiId: '', fundTypeId: options('fund_types')[0]?.id ?? '', programId: '', amount: '', date: today(), status: 'paid', notes: '', receivingOfficerName: row ? '' : receivingOfficers[0] ?? ''});
+    if (type === 'income') Object.assign(values, {muzakkiId: '', fundTypeId: options('fund_types')[0]?.id ?? '', programId: '', amount: '', baseAmount: '', ratePercent: '', date: today(), status: 'paid', notes: '', receivingOfficerName: row ? '' : receivingOfficers[0] ?? ''});
     if (type === 'reference') Object.assign(values, {kind: 'programs', name: ''});
     if (row) for (const [key, value] of Object.entries(row)) if (value !== null) values[key] = String(value);
     setDraft({...values, ...defaults});
@@ -114,7 +114,7 @@ export default function Workspace({initialOverview, initialReferences, receiving
       payload.name = draft.name;
       payload.typeId = nullable(draft.typeId);
       for (const key of ['phone', 'email', 'address', 'gender', 'nik', 'npwp', 'npwz', 'birthPlace', 'birthDate', 'jobId', 'institutionId', 'provinceId', 'regencyId', 'districtId', 'haulDate', 'notes']) payload[key] = nullable(draft[key]);
-    } else if (formType === 'income') Object.assign(payload, {muzakkiId: draft.muzakkiId, fundTypeId: draft.fundTypeId, programId: nullable(draft.programId), amount: draft.amount, date: draft.date, status: draft.status, notes: nullable(draft.notes), ...(!editing || !('receivingOfficerName' in editing) || draft.receivingOfficerName !== (editing.receivingOfficerName ?? '') ? {receivingOfficerName: nullable(draft.receivingOfficerName)} : {})});
+    } else if (formType === 'income') Object.assign(payload, {muzakkiId: draft.muzakkiId, fundTypeId: draft.fundTypeId, programId: nullable(draft.programId), amount: draft.amount, baseAmount: nullable(draft.baseAmount), ratePercent: nullable(draft.ratePercent), date: draft.date, status: draft.status, notes: nullable(draft.notes), ...(!editing || !('receivingOfficerName' in editing) || draft.receivingOfficerName !== (editing.receivingOfficerName ?? '') ? {receivingOfficerName: nullable(draft.receivingOfficerName)} : {})});
     else Object.assign(payload, {kind: draft.kind, name: draft.name});
     try {
       const path = formType === 'muzakki' ? 'muzakkis' : formType === 'income' ? 'incomes' : 'references';
@@ -175,7 +175,7 @@ export default function Workspace({initialOverview, initialReferences, receiving
       {notice && !draft && <p className={s.notice} role="status">{notice}</p>}
       {tab === 'calculator' ? <ZakatCalculator canWrite={overview.canWrite} onUse={(result: ZakatCalculation) => {
         switchTab('incomes');
-        open('income', undefined, {amount: result.amount, status: 'waiting', fundTypeId: options('fund_types').find(row => row.name.trim().toLowerCase() === 'zakat')?.id ?? '', notes: `Zakat ${result.type === 'maal' ? 'mal' : result.type === 'income' ? 'penghasilan' : 'fitrah'}${result.type === 'income' ? ` (${result.period === 'monthly' ? 'bulanan' : 'tahunan'})` : ''}`});
+        open('income', undefined, {amount: result.amount, baseAmount: result.baseAmount, ratePercent: result.ratePercent ?? '', status: 'waiting', fundTypeId: options('fund_types').find(row => row.name.trim().toLowerCase() === 'zakat')?.id ?? '', notes: `Zakat ${result.type === 'maal' ? 'mal' : result.type === 'income' ? 'penghasilan' : 'fitrah'}${result.type === 'income' ? ` (${result.period === 'monthly' ? 'bulanan' : 'tahunan'})` : ''}`});
       }}/> : <>
       {tab !== 'muzakki' && tab !== 'settings' && <div className={s.stats}>{metrics.map(({label, value, hint, Icon}) => <section key={label}><div className={s.statLabel}><span>{label}</span><Icon size={18}/></div><strong>{loading ? '…' : value}</strong><small>{hint}</small></section>)}</div>}
       {tab !== 'settings' && <form className={s.filters} onSubmit={e => {e.preventDefault(); setQuery(search); setPage(1);}}>
@@ -200,3 +200,4 @@ export default function Workspace({initialOverview, initialReferences, receiving
     </fieldset>{notice && <p role="alert" className={s.notice}>{notice}</p>}<footer className={s.row}><button type="button" disabled={busy} onClick={close}>Tutup</button>{overview.canWrite && <button className={s.primary} disabled={busy} type="submit">{busy ? 'Menyimpan…' : editing ? 'Simpan koreksi' : 'Simpan'}</button>}</footer></form></dialog>
   </div>;
 }
+
