@@ -9,12 +9,13 @@ interface NewsCardProps {
   image: string | null;
   createdAt: Date;
   newsDate?: string | null;
+  division?: string | null;
   featured?: boolean;
 }
 
-export function NewsCard({ id, title, content, image, createdAt, newsDate, featured = false }: NewsCardProps) {
+export function NewsCard({ id, title, content, image, createdAt, newsDate, division, featured = false }: NewsCardProps) {
   return (
-    <Link href={`/berita/${id}`} className="group flex w-full flex-col rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-sip-primary-500 focus-visible:ring-offset-4">
+    <Link href={`/berita/${id}${division ? `?division=${encodeURIComponent(division)}` : ""}`} className="group flex w-full flex-col rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-sip-primary-500 focus-visible:ring-offset-4">
       <ImagePlaceholder
         variant="blog"
         src={image}

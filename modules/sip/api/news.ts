@@ -7,7 +7,7 @@ export async function getNewsById(id: string) {
   try { return await apiRequest<SipNews>(`sip/admin/news/${encodeURIComponent(id)}`); }
   catch (error) { if (error instanceof ApiError && error.status === 404) return null; throw error; }
 }
-export async function getPublishedNewsById(id: string) {
-  try { return await apiRequest<SipNews>(`sip/news/${encodeURIComponent(id)}`); }
+export async function getPublishedNewsById(id: string, division?: string) {
+  try { return await apiRequest<SipNews>(`sip/news/${encodeURIComponent(id)}${division ? `?division=${encodeURIComponent(division)}` : ""}`); }
   catch (error) { if (error instanceof ApiError && error.status === 404) return null; throw error; }
 }
