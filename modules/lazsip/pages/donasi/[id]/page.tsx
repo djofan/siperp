@@ -15,10 +15,16 @@ import { CampaignGallery } from "@/modules/lazsip/components/CampaignGallery";
 
 export default async function LazsipDonasiDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ ref?: string; refToken?: string }>;
 }) {
   const { id } = await params;
+  const { ref, refToken } = await searchParams;
+  const referralQuery = ref && refToken
+    ? `?ref=${encodeURIComponent(ref)}&refToken=${encodeURIComponent(refToken)}`
+    : "";
   const [campaign, feeRefs] = await Promise.all([getCampaignById(id), listPaymentFeeRefs()]);
 
   if (!campaign) {
@@ -43,6 +49,8 @@ export default async function LazsipDonasiDetailPage({
         uniqueCode={campaign.uniqueCode}
         feeRefs={feeRefs}
         isActive={campaign.status === "active"}
+        initialReferralCode={typeof ref === "string" ? ref.slice(0, 40) : undefined}
+        referralToken={typeof refToken === "string" ? refToken : undefined}
         articleTop={
           <>
             <div className={columnStyles.media}>
@@ -72,7 +80,7 @@ export default async function LazsipDonasiDetailPage({
           <RelatedCardsRow
             items={otherCampaigns}
             renderItem={(c) => (
-              <CampaignCard id={c.id} title={c.title} description={c.description} image={c.image} targetAmount={c.targetAmount} currentAmount={c.currentAmount} donorCount={c.donorCount} status={c.status} />
+              <CampaignCard id={c.id} title={c.title} description={c.description} image={c.image} targetAmount={c.targetAmount} currentAmount={c.currentAmount} donorCount={c.donorCount} status={c.status} referralQuery={referralQuery} />
             )}
           />
         </div>

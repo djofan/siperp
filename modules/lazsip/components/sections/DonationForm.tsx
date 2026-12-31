@@ -19,7 +19,7 @@ interface FeeRef {
   feePercentage: number | null;
 }
 
-export function DonationForm({ campaignId, uniqueCode, feeRefs }: { campaignId: string; uniqueCode: string; feeRefs: FeeRef[] }) {
+export function DonationForm({ campaignId, uniqueCode, feeRefs, initialReferralCode, referralToken }: { campaignId: string; uniqueCode: string; feeRefs: FeeRef[]; initialReferralCode?: string; referralToken?: string }) {
   const router = useRouter();
   const [transactionId, setTransactionId] = useState<string | null>(null);
   const checkoutKey = useRef<string | null>(null);
@@ -30,6 +30,7 @@ export function DonationForm({ campaignId, uniqueCode, feeRefs }: { campaignId: 
   const [nama, setNama] = useState("");
   const [kontak, setKontak] = useState("");
   const [email, setEmail] = useState("");
+  const [referralCode, setReferralCode] = useState(initialReferralCode ?? "");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -95,6 +96,8 @@ export function DonationForm({ campaignId, uniqueCode, feeRefs }: { campaignId: 
           amount: nominalNumber,
           coversFee: !isIpaymu && coversFee,
           paymentMethod,
+          referralCode: referralCode.trim() || null,
+          referralToken: referralToken || null,
         }),
       });
 
@@ -237,6 +240,12 @@ export function DonationForm({ campaignId, uniqueCode, feeRefs }: { campaignId: 
           className="rounded-full border border-lazsip-primary-200 bg-white px-4 py-2.5 text-sm text-lazsip-primary-900 outline-none focus:ring-2 focus:ring-lazsip-primary-400"
         />
         <p className="text-xs text-lazsip-primary-800/50">Isi minimal salah satu: WhatsApp atau email. Email dipakai kirim kode pelacakan &amp; bisa dipakai cek riwayat donasi kapan saja.</p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="donasi-referral" className="text-sm font-medium text-lazsip-primary-900">Kode referral kontributor <span className="font-normal text-lazsip-primary-800/50">(opsional)</span></label>
+        <input id="donasi-referral" value={referralCode} readOnly={Boolean(referralToken)} maxLength={40} onChange={(e) => setReferralCode(e.target.value.toUpperCase())} placeholder="Masukkan kode jika ada" className="rounded-full border border-lazsip-primary-200 bg-white px-4 py-2.5 text-sm text-lazsip-primary-900 outline-none focus:ring-2 focus:ring-lazsip-primary-400 read-only:bg-lazsip-primary-50" />
+        <p className="text-xs text-lazsip-primary-800/50">{referralToken ? "Kode referral dari link kontributor terkunci dan tidak dapat diubah." : "Kosongkan jika donasi dilakukan langsung dari website."}</p>
       </div>
 
       <label className="flex items-center gap-3">

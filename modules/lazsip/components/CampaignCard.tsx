@@ -15,11 +15,12 @@ interface CampaignCardProps {
   donorCount?: number;
   status?: string;
   featured?: boolean;
+  referralQuery?: string;
 }
 
-export function CampaignCard({ id, title, description, image, targetAmount, currentAmount, donorCount = 0, status = "active", featured = false }: CampaignCardProps) {
+export function CampaignCard({ id, title, description, image, targetAmount, currentAmount, donorCount = 0, status = "active", featured = false, referralQuery = "" }: CampaignCardProps) {
   const percent = targetAmount ? (currentAmount / targetAmount) * 100 : 0;
-  const detailHref = `/lazsip/donasi/${id}`;
+  const detailHref = `/lazsip/donasi/${id}${referralQuery}`;
   const isOpen = status === "active";
 
   if (featured) {
