@@ -52,6 +52,7 @@ Route::middleware(['auth:sanctum', 'user.active', 'module.access:lazsip'])->grou
     Route::post('contributors', [ContributorController::class, 'store']);
     Route::get('contributors/{id}', [ContributorController::class, 'show']);
     Route::put('contributors/{id}', [ContributorController::class, 'update']);
+    Route::delete('contributors/{id}', [ContributorController::class, 'destroy']);
     Route::get('contributors/{id}/transactions', [ContributorController::class, 'transactions']);
     Route::post('contributors/{id}/payouts', [ContributorController::class, 'payout'])->middleware('throttle:10,1');
     Route::post('contributors/{id}/documents', [ContributorController::class, 'upload'])->middleware('throttle:30,1');
