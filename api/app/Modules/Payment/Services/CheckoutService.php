@@ -87,7 +87,7 @@ class CheckoutService
         $donor = $this->donors->resolve($input['donorName'], $input['donorPhone'], $input['donorEmail']);
         $row = $this->transactions->create(['moduleSource' => $module, 'sourceType' => $source, 'sourceId' => $sourceId, 'fundType' => $fund, 'donorId' => $donor->id, 'isAnonymous' => $input['isAnonymous'], 'amount' => $amount, 'adminFee' => $fee, 'paymentMethod' => $method->method], $contributor?->id);
         if ($contributor) {
-            $referrals->record($row->id, $contributor, ! empty($input['referralToken']), $amount);
+            $referrals->record($row->id, $contributor, ! empty($input['referralToken']), $amount, $source);
         }
         if ($source === 'zakat' && $row->sourceId !== $sourceId) {
             $adapter->discardUnusedSource($source, $sourceId);

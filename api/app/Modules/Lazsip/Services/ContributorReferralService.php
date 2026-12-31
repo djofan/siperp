@@ -46,20 +46,21 @@ class ContributorReferralService
         if (! $code) {
             return null;
         }
-        if (($input['moduleSource'] ?? '') !== 'lazsip' || ($input['sourceType'] ?? '') !== 'zakat') {
-            throw ValidationException::withMessages(['referralCode' => 'Kode kontributor hanya dapat dipakai untuk pembayaran zakat LAZSIP.']);
+        if (($input['moduleSource'] ?? '') !== 'lazsip' || ! in_array($input['sourceType'] ?? '', ['zakat', 'campaign'], true)) {
+            throw ValidationException::withMessages(['referralCode' => 'Kode kontributor hanya dapat dipakai untuk pembayaran LAZSIP.']);
         }
 
         return $this->active($code);
     }
 
-    public function record(string $transactionId, Contributor $row, bool $fromLink, int $amount): void
+    public function record(string $transactionId, Contributor $row, bool $fromLink, int $amount, string $sourceType): void
     {
+        $rate = $sourceType === 'zakat' ? (int) $row->zakat_commission_rate : (int) $row->campaign_commission_rate;
         DB::table('lazsip_contributor_referrals')->insertOrIgnore([
             'transaction_id' => $transactionId, 'contributor_id' => $row->id, 'referral_code' => $row->referral_code,
             'source' => $fromLink ? 'link' : 'code', 'created_at' => now(),
-            'commission_rate' => $row->commission_rate,
-            'commission_amount' => intdiv($amount * (int) $row->commission_rate, 10000),
+            'commission_rate' => $rate,
+            'commission_amount' => intdiv($amount * $rate, 10000),
         ]);
     }
 }

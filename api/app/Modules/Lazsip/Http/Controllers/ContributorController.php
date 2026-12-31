@@ -23,10 +23,12 @@ class ContributorController
 
     private function input(Request $request): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'name' => 'required|string|min:2|max:191', 'email' => 'nullable|email|max:191',
             'phone' => ['required', 'string', 'regex:/^\+?[0-9]{8,15}$/D'], 'isActive' => 'required|boolean',
-            'commissionPercent' => 'required|numeric|min:0|max:100|decimal:0,2',
+            'commissionPercent' => 'sometimes|numeric|min:0|max:100|decimal:0,2',
+            'zakatCommissionPercent' => 'sometimes|numeric|min:0|max:100|decimal:0,2',
+            'campaignCommissionPercent' => 'sometimes|numeric|min:0|max:100|decimal:0,2',
             'loginPassword' => $this->passwordRules(),
             'profile' => 'sometimes|array:nik,birthPlace,birthDate,address,occupation,bankName,accountNumber,accountName,skNumber,skDate,notes',
             'profile.nik' => ['nullable', 'string', 'regex:/^[0-9]{16}$/D'],
@@ -37,6 +39,10 @@ class ContributorController
             'profile.accountNumber' => 'nullable|string|max:100', 'profile.accountName' => 'nullable|string|max:191',
             'profile.skNumber' => 'nullable|string|max:191', 'profile.notes' => 'nullable|string|max:5000',
         ]);
+        $legacy = (float) ($data['commissionPercent'] ?? 0);
+        $data['zakatCommissionPercent'] ??= $legacy;
+        $data['campaignCommissionPercent'] ??= $legacy;
+        return $data;
     }
 
     private function passwordRules(bool $required = false): array
@@ -64,7 +70,7 @@ class ContributorController
         $eligible = $this->eligible($row->id);
         $result = ['id' => $row->id, 'name' => $row->name, 'email' => $row->email, 'phone' => $row->phone, 'isActive' => $row->is_active,
             'hasLogin' => (bool) $row->user_id, 'loginCode' => $row->login_code, 'loginManaged' => app(ContributorAccountService::class)->canManage($row),
-            'commissionPercent' => $row->commission_rate / 100, 'referralCode' => $row->referral_code,
+            'commissionPercent' => $row->zakat_commission_rate / 100, 'zakatCommissionPercent' => $row->zakat_commission_rate / 100, 'campaignCommissionPercent' => $row->campaign_commission_rate / 100, 'referralCode' => $row->referral_code,
             'referralPath' => '/lazsip/r/'.$row->referral_code, 'createdAt' => $row->created_at->toISOString(),
             'paidTransactionCount' => (clone $eligible)->count(), 'paidZakatAmount' => (int) (clone $eligible)->sum('t.amount'),
             'commissionDue' => (int) (clone $eligible)->whereNull('r.payout_id')->sum('r.commission_amount'),
@@ -104,7 +110,7 @@ class ContributorController
             $row = DB::transaction(function () use ($data, $request): Contributor {
                 $row = new Contributor;
                 $row->forceFill(['name' => $data['name'], 'email' => $data['email'] ?? null, 'phone' => $data['phone'], 'is_active' => $data['isActive'],
-                    'commission_rate' => (int) round((float) $data['commissionPercent'] * 100), 'profile' => $data['profile'] ?? [], 'created_by' => $request->user()->id]);
+                    'commission_rate' => (int) round((float) $data['zakatCommissionPercent'] * 100), 'zakat_commission_rate' => (int) round((float) $data['zakatCommissionPercent'] * 100), 'campaign_commission_rate' => (int) round((float) $data['campaignCommissionPercent'] * 100), 'profile' => $data['profile'] ?? [], 'created_by' => $request->user()->id]);
                 app(ContributorAccountService::class)->save($row, $data);
                 $row->save();
 
@@ -126,7 +132,7 @@ class ContributorController
             DB::transaction(function () use ($id, $data): void {
                 $row = Contributor::whereKey($id)->lockForUpdate()->firstOrFail();
                 $row->forceFill(['name' => $data['name'], 'email' => $data['email'] ?? null, 'phone' => $data['phone'], 'is_active' => $data['isActive'],
-                    'commission_rate' => (int) round((float) $data['commissionPercent'] * 100), ...(array_key_exists('profile', $data) ? ['profile' => $data['profile']] : [])]);
+                    'commission_rate' => (int) round((float) $data['zakatCommissionPercent'] * 100), 'zakat_commission_rate' => (int) round((float) $data['zakatCommissionPercent'] * 100), 'campaign_commission_rate' => (int) round((float) $data['campaignCommissionPercent'] * 100), ...(array_key_exists('profile', $data) ? ['profile' => $data['profile']] : [])]);
                 app(ContributorAccountService::class)->save($row, $data);
                 $row->save();
                 if (! $row->is_active && $row->user) {
