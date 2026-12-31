@@ -51,7 +51,7 @@ class FinanceController
         $campaign = $request->route('source') === 'donations';
         $page = PaymentTransaction::with('donor:id,name')->where('module_source', 'lazsip')->where('source_type', $campaign ? 'campaign' : 'zakat')->orderByDesc('created_at')->orderBy('id')->paginate($request->integer('per_page', 100));
         $titles = $campaign ? LazsipCampaign::whereIn('id', $page->getCollection()->pluck('source_id'))->pluck('title', 'id') : LazsipZakatDetail::whereIn('id', $page->getCollection()->pluck('source_id'))->pluck('zakat_type', 'id');
-        $referrals = $campaign ? collect() : DB::table('lazsip_contributor_referrals as r')
+        $referrals = DB::table('lazsip_contributor_referrals as r')
             ->join('lazsip_contributors as c', 'c.id', '=', 'r.contributor_id')->whereIn('r.transaction_id', $page->getCollection()->pluck('id'))
             ->get(['r.transaction_id', 'r.referral_code', 'c.name'])->keyBy('transaction_id');
         $page->through(function ($row) use ($campaign, $titles, $referrals) {
@@ -61,6 +61,8 @@ class FinanceController
             $referral = $referrals->get($row->id);
             $data['referralCode'] = $referral?->referral_code;
             $data['contributorName'] = $referral?->name;
+            $data['contributorCommission'] = $referral ? (int) $referral->commission_amount : 0;
+            $data['netAmount'] = (int) $row->amount - $data['contributorCommission'];
             if ($row->status === 'pending' && $row->gatewayState === 'escrow') {
                 $data['status'] = 'escrow';
             }

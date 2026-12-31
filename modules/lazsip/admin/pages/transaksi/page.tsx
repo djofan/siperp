@@ -22,6 +22,10 @@ export default async function TransaksiPage() {
       paymentMethod: d.paymentMethod,
       status: d.status,
       createdAt: d.createdAt,
+      referralCode: (d as any).referralCode,
+      contributorName: (d as any).contributorName,
+      contributorCommission: (d as any).contributorCommission,
+      netAmount: (d as any).netAmount,
     })),
     ...paymentDonations.map((d) => ({
       source: "payment" as const,
@@ -35,6 +39,10 @@ export default async function TransaksiPage() {
       paymentMethod: d.paymentMethod,
       status: d.status,
       createdAt: d.createdAt,
+      referralCode: (d as any).referralCode,
+      contributorName: (d as any).contributorName,
+      contributorCommission: (d as any).contributorCommission,
+      netAmount: (d as any).netAmount,
     })),
     ...zakatPayments.map((z) => ({
       source: "zakat" as const,

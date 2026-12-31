@@ -26,6 +26,8 @@ export interface TransactionRow {
   createdAt: Date;
   referralCode?: string | null;
   contributorName?: string | null;
+  contributorCommission?: number;
+  netAmount?: number;
 }
 
 const formatRupiah = (value: number) => `Rp${value.toLocaleString("id-ID")}`;
@@ -172,7 +174,7 @@ export function TransactionTable({ rows, showTypeFilter = true, storageKey = "tr
                   <tr key={`${row.type}-${row.id}`} className="transition-colors hover:bg-lazsip-primary-50/40 dark:hover:bg-white/3">
                     <td className="px-4 py-3.5 text-lazsip-primary-800/50 dark:text-white/40">{formatNumericText(startIndex + index + 1)}</td>
                     <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-lazsip-primary-900 dark:text-white/80">{row.trackingCode}</td>
-                    <td className="px-4 py-3.5 font-medium text-lazsip-primary-900 dark:text-white">{row.label}{row.referralCode&&<p className="mt-1 text-xs font-normal text-lazsip-primary-700 dark:text-white/60">Kontributor: {row.contributorName} · {row.referralCode}</p>}</td>
+                    <td className="px-4 py-3.5 font-medium text-lazsip-primary-900 dark:text-white">{row.label}{row.referralCode&&<div className="mt-2 rounded-lg bg-lazsip-primary-50 px-2 py-1.5 text-xs font-normal dark:bg-white/5"><p className="font-semibold text-lazsip-primary-800 dark:text-white/80">Kontributor: {row.contributorName} · {row.referralCode}</p><p className="mt-1 text-lazsip-primary-800/65 dark:text-white/60">Kotor {formatRupiah(row.amount)} · Bagian {formatRupiah(row.contributorCommission ?? 0)} · Bersih {formatRupiah(row.netAmount ?? row.amount)}</p></div>}</td>
                     <td className="px-4 py-3.5 text-lazsip-primary-800/60 dark:text-white/60">{row.donorName}</td>
                     <td className="px-4 py-3.5 text-lazsip-primary-800/60 dark:text-white/60">{formatRupiah(row.amount)}</td>
                     <td className="px-4 py-3.5 text-lazsip-primary-800/60 dark:text-white/60">{row.paymentMethod}</td>

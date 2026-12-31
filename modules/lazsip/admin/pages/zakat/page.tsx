@@ -25,6 +25,8 @@ export default async function TransaksiZakatPage() {
       gateway: z.gateway,
       referralCode: z.referralCode,
       contributorName: z.contributorName,
+      contributorCommission: (z as any).contributorCommission,
+      netAmount: (z as any).netAmount,
       type: "zakat" as const,
       label: z.zakatType === "fitrah" ? "Zakat Fitrah" : "Zakat Maal",
       donorName: z.donorName,
