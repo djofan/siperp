@@ -51,7 +51,7 @@ class ContributorController
     private function ledger(string $id)
     {
         return DB::table('lazsip_contributor_referrals as r')->join('payment_transactions as t', 't.id', '=', 'r.transaction_id')
-            ->where('r.contributor_id', $id)->where('t.module_source', 'lazsip')->where('t.source_type', 'zakat');
+            ->where('r.contributor_id', $id)->where('t.module_source', 'lazsip')->whereIn('t.source_type', ['zakat', 'campaign']);
     }
 
     private function eligible(string $id)

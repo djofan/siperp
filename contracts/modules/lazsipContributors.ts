@@ -12,6 +12,6 @@ export interface ContributorOverview {
   monthlyPerformance:{month:string;amount:number;transactionCount:number;commission:number}[];
   bank:{bankName:string|null;accountNumber:string|null;accountName:string|null};
 }
-export interface OwnContributorTransaction {trackingCode:string;amount:number;status:string;isSimulation:boolean;paidAt:Date|null;createdAt:Date;commissionPercent:number;commissionAmount:number;commissionStatus:'paid'|'unpaid'|'ineligible';source:'link'|'code'}
+export interface OwnContributorTransaction {trackingCode:string;amount:number;status:string;isSimulation:boolean;paidAt:Date|null;createdAt:Date;commissionPercent:number;commissionAmount:number;commissionStatus:'paid'|'unpaid'|'ineligible';source:'link'|'code';sourceType:'zakat'|'campaign';sourceId:string}
 export interface ContributorProof {id:string;name:string;createdAt:Date}
 export interface ContributorTransaction { id:string; trackingCode:string; amount:number; status:string; gateway:string; paidAt:Date|null; createdAt:Date; commissionRate:number; commissionAmount:number; payoutId:string|null; source:"link"|"code" }

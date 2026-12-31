@@ -26,7 +26,7 @@ class ContributorPortalController
     private function ledger(Contributor $row)
     {
         return DB::table('lazsip_contributor_referrals as r')->join('payment_transactions as t', 't.id', '=', 'r.transaction_id')
-            ->where('r.contributor_id', $row->id)->where('t.module_source', 'lazsip')->where('t.source_type', 'zakat');
+            ->where('r.contributor_id', $row->id)->where('t.module_source', 'lazsip')->whereIn('t.source_type', ['zakat', 'campaign']);
     }
 
     public function access(Request $request)
@@ -105,7 +105,7 @@ class ContributorPortalController
         }
         $page = $query->orderByDesc('t.created_at')->orderBy('t.id')->paginate($request->integer('per_page', 20), [
             't.tracking_code as trackingCode', 't.amount', 't.status', 't.gateway', 't.paid_at as paidAt', 't.created_at as createdAt',
-            'r.commission_rate as commissionRate', 'r.commission_amount as commissionAmount', 'r.payout_id', 'r.source',
+            'r.commission_rate as commissionRate', 'r.commission_amount as commissionAmount', 'r.payout_id', 'r.source', 't.source_type as sourceType', 't.source_id as sourceId',
         ]);
         $page->through(function ($payment): array {
             $simulation = in_array($payment->gateway, ['simulation', 'ipaymu_sandbox'], true);
@@ -113,7 +113,8 @@ class ContributorPortalController
             return ['trackingCode' => $payment->trackingCode, 'amount' => (int) $payment->amount, 'status' => $payment->status,
                 'isSimulation' => $simulation, 'paidAt' => $payment->paidAt, 'createdAt' => $payment->createdAt,
                 'commissionPercent' => $payment->commissionRate / 100, 'commissionAmount' => (int) $payment->commissionAmount,
-                'commissionStatus' => $payment->payout_id ? 'paid' : ($payment->status === 'paid' && ! $simulation ? 'unpaid' : 'ineligible'), 'source' => $payment->source];
+                'commissionStatus' => $payment->payout_id ? 'paid' : ($payment->status === 'paid' && ! $simulation ? 'unpaid' : 'ineligible'), 'source' => $payment->source,
+                'sourceType' => $payment->sourceType, 'sourceId' => $payment->sourceId];
         });
 
         return response()->json($page)->header('Cache-Control', 'no-store, private');
