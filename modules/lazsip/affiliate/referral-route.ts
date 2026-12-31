@@ -8,10 +8,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
   if (!/^[A-Za-z0-9-]{4,40}$/.test(code)) return failure(404);
   try {
     const referral = await apiRequest<{ referralCode: string; referralToken: string }>(`lazsip/contributors/referrals/${encodeURIComponent(code)}`);
-    const destination = new URL("/lazsip/zakat", request.url);
+    const destination = new URL("/lazsip/donasi", request.url);
     destination.searchParams.set("ref", referral.referralCode);
     destination.searchParams.set("refToken", referral.referralToken);
-    destination.hash = "form";
     // Relative Location keeps the browser's real origin/port, including behind a
     // reverse proxy. request.url can contain Next's internal listening address.
     const response = new Response(null, { status: 307, headers: {
