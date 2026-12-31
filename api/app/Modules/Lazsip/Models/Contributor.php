@@ -20,7 +20,7 @@ class Contributor extends Model
 
     protected $guarded = ['*'];
 
-    protected $casts = ['is_active' => 'boolean', 'login_managed' => 'boolean', 'commission_rate' => 'integer', 'profile' => 'encrypted:array'];
+    protected $casts = ['is_active' => 'boolean', 'login_managed' => 'boolean', 'commission_rate' => 'integer', 'zakat_commission_rate' => 'integer', 'campaign_commission_rate' => 'integer', 'profile' => 'encrypted:array'];
 
     public function user(): BelongsTo
     {

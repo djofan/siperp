@@ -1,7 +1,7 @@
 export interface ContributorDocument { id:string; kind:"ktp"|"sk"|"supporting"|"payout"; name:string; size:number; createdAt:Date }
 export interface ContributorPayout { id:string; amount:number; paidAt:string; note:string|null; createdAt:Date }
 export interface LazsipContributor {
-  id:string; name:string; email:string|null; phone:string|null; isActive:boolean; commissionPercent:number;
+  id:string; name:string; email:string|null; phone:string|null; isActive:boolean; commissionPercent:number; zakatCommissionPercent?:number; campaignCommissionPercent?:number;
   referralCode:string; referralPath:string; createdAt:Date; paidTransactionCount:number; paidZakatAmount:number; commissionDue:number; commissionPaid:number;
   profile?:Record<string,string|null>; documents?:ContributorDocument[]; payouts?:ContributorPayout[];
   hasLogin?:boolean; loginCode?:string|null; loginManaged?:boolean;
