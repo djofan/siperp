@@ -4,6 +4,7 @@ import { describeApiProblem } from "@/lib/api-problem";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Check, X, RefreshCw } from "lucide-react";
 
 export function TransactionActions({
   id,
@@ -69,26 +70,24 @@ export function TransactionActions({
   }
 
   return (
-    <div className="ml-auto flex w-max min-w-32 flex-col items-stretch gap-2" aria-busy={isPending}>
+    <div className="ml-auto flex w-max flex-col items-end gap-2" aria-busy={isPending}>
       {error && <p role="alert" className="max-w-52 whitespace-normal text-xs leading-relaxed text-danger">{error}</p>}
-      {isGateway ? <button type="button" disabled={isPending} onClick={syncGateway} className="inline-flex min-h-9 items-center justify-center rounded-lg border border-lazsip-primary-300 bg-lazsip-primary-50 px-3 py-2 text-xs font-semibold text-lazsip-primary-900 disabled:opacity-50 dark:border-white/20 dark:bg-white/5 dark:text-white">{isPending ? "Memeriksa..." : "Sinkronkan iPaymu"}</button> : <>
+      {isGateway ? <button type="button" title="Sinkronkan iPaymu" aria-label="Sinkronkan iPaymu" disabled={isPending} onClick={syncGateway} className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-lazsip-primary-300 bg-lazsip-primary-50 text-lazsip-primary-900 disabled:opacity-50 dark:border-white/20 dark:bg-white/5 dark:text-white"><RefreshCw size={16} className={isPending ? "animate-spin" : ""}/></button> : <>
       <button
         type="button"
         onClick={() => simulate("paid")}
         disabled={isPending}
-        className="inline-flex min-h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 transition-colors hover:border-emerald-300 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300 dark:hover:bg-emerald-400/20"
+        title="Tandai lunas" aria-label="Tandai lunas" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 transition-colors hover:border-emerald-300 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-300 dark:hover:bg-emerald-400/20"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5 shrink-0"><path strokeLinecap="round" strokeLinejoin="round" d="m5 12 4 4L19 6" /></svg>
-        {actioning === "paid" ? "Memproses..." : "Tandai Lunas"}
+        <Check size={16}/>
       </button>
       <button
         type="button"
         onClick={() => simulate("failed")}
         disabled={isPending}
-        className="inline-flex min-h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition-colors hover:border-red-300 hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-400/25 dark:bg-red-400/10 dark:text-red-300 dark:hover:bg-red-400/20"
+        title="Tandai gagal" aria-label="Tandai gagal" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-700 transition-colors hover:border-red-300 hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-400/25 dark:bg-red-400/10 dark:text-red-300 dark:hover:bg-red-400/20"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-3.5 w-3.5 shrink-0"><path strokeLinecap="round" d="m6 6 12 12M18 6 6 18" /></svg>
-        {actioning === "failed" ? "Memproses..." : "Tandai Gagal"}
+        <X size={16}/>
       </button>
       </>}
     </div>

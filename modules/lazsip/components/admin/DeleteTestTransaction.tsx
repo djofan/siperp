@@ -30,7 +30,7 @@ export function DeleteTestTransaction({ row }: { row: TransactionRow }) {
     finally { setBusy(false); }
   }
   return <>
-    <button type="button" onClick={() => { setOpen(true); setCode(""); setConfirmed(false); setError(""); }} className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 dark:bg-red-400/10 dark:text-red-300 dark:hover:bg-red-400/20"><Trash2 size={14} />Hapus transaksi uji</button>
+    <button type="button" title="Hapus transaksi uji" aria-label="Hapus transaksi uji" onClick={() => { setOpen(true); setCode(""); setConfirmed(false); setError(""); }} className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-700 hover:bg-red-100 dark:bg-red-400/10 dark:text-red-300 dark:hover:bg-red-400/20"><Trash2 size={16} /></button>
     <Modal open={open} onClose={close} title="Hapus transaksi uji" className={styles.dialog}>
       <div className={styles.content}>
         <div className={styles.summary}>
