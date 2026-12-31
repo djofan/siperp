@@ -6,10 +6,11 @@ use App\Modules\Core\Models\User;
 use App\Support\HasPrismaCuid;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Contributor extends Model
 {
-    use HasPrismaCuid;
+    use HasPrismaCuid, SoftDeletes;
 
     protected $table = 'lazsip_contributors';
 

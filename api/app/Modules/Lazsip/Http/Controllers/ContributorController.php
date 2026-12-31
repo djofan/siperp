@@ -153,6 +153,35 @@ class ContributorController
         ]))->header('Cache-Control', 'no-store, private');
     }
 
+    public function destroy(Request $request, string $id)
+    {
+        $this->authorize($request);
+        $permanent = $request->boolean('permanent');
+        $row = DB::transaction(function () use ($id, $permanent, $request): Contributor {
+            $contributor = Contributor::with('user')->whereKey($id)->lockForUpdate()->firstOrFail();
+            if ($permanent) {
+                abort_unless(! $contributor->is_active, 422, 'Nonaktifkan akun terlebih dahulu sebelum menghapus permanen.');
+                abort_unless($request->input('confirmation') === $contributor->name, 422, 'Konfirmasi nama akun tidak sesuai.');
+                $hasHistory = DB::table('lazsip_contributor_referrals')->where('contributor_id', $id)->exists()
+                    || DB::table('lazsip_contributor_payouts')->where('contributor_id', $id)->exists()
+                    || DB::table('lazsip_contributor_documents')->where('contributor_id', $id)->exists();
+                abort_unless(! $hasHistory, 422, 'Akun ini memiliki riwayat. Gunakan Arsipkan akun agar audit tetap utuh.');
+            }
+            if ($contributor->user) {
+                $contributor->user->tokens()->where('name', 'lazsip-contributor')->delete();
+            }
+            $permanent ? $contributor->forceDelete() : $contributor->delete();
+            return $contributor;
+        }, 3);
+
+        Log::notice($permanent ? 'LAZSIP contributor permanently deleted by administrator.' : 'LAZSIP contributor archived by administrator.', [
+            'contributor_id' => $row->id,
+            'actor_id' => $request->user()->id,
+        ]);
+
+        return response()->json(['ok' => true]);
+    }
+
     public function payout(Request $request, string $id)
     {
         $this->authorize($request);
